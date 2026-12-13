@@ -28,16 +28,16 @@ Origen: [fuente] valor tomado de una fuente leída; [derivado] calculado a parti
 | Parámetro | Valor base | Rango | Origen |
 |---|---|---|---|
 | Radio de repulsión rr | 1 unidad | fijo | [fuente] Couzin 2002, Tabla 1 |
-| Ancho de la zona de orientación Δro | por elegir en la fase 1 | 0-15 unidades | [fuente] Couzin 2002, Tabla 1 (se barre en el experimento 1) |
-| Ancho de la zona de atracción Δra | por elegir en la fase 1 | 0-15 unidades | [fuente] Couzin 2002, Tabla 1 (se barre en el experimento 1) |
+| Ancho de la zona de orientación Δro | 5 (clase `Cardumen`) | 0-15 unidades | [fuente] Couzin 2002, Tabla 1 (barrido en el experimento 1) |
+| Ancho de la zona de atracción Δra | 10 (clase `Cardumen`) | 0-15 unidades | [fuente] Couzin 2002, Tabla 1 (barrido en el experimento 1) |
 | Campo de percepción α | 270° | 200-360° | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Tasa máxima de giro θ | 40 °/s | 10-100 °/s | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Velocidad s | 3 unidades/s | 1-5 unidades/s | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Ruido de dirección σ | 0.05 rad | 0-0.2 rad | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Paso de tiempo τ | 0.1 s | fijo | [fuente] Couzin 2002 (latencia de respuesta del pez) |
-| Equivalencia de 1 unidad | 1 longitud corporal de anchoveta | — | [supuesto] Couzin deja las unidades adimensionales; longitud real [por verificar] |
-| Número de anchovetas-agente | 1 000 | 800-2 000 | [supuesto] Couzin usa 10-100; cada agente representa un grupo de peces |
-| Vecinos percibidos k (memoria limitada) | por decidir | — | [supuesto] → LHS |
+| Equivalencia de 1 unidad | 1 longitud corporal = 14 cm | — | longitud común [fuente] FishBase; la equivalencia es [supuesto] (decisión C3) |
+| Número de anchovetas-agente | 300 (100 en el experimento 1) | — | [supuesto] decisión C2; 100 como la Fig. 3 [fuente] |
+| Vecinos percibidos | todas las visibles dentro de ra | — | [fuente] Couzin 2002 (decisión C1) |
 | Memoria de amenaza (pasos) | por decidir | — | [supuesto] → LHS |
 | Radio de detección del depredador | por decidir | — | [supuesto] → LHS |
 | Velocidad de huida | por decidir | — | [supuesto] → LHS |
@@ -150,3 +150,54 @@ A5 (menos plancton en El Niño), A6 (temperatura máxima de la anchoveta) y E4 (
 ## Autómatas pospuestos (13/12/2026)
 
 Se hizo un borrador de los diagramas de estados, pero se pospone a la fase 8, después de programar a los agentes (fases 3 y 4). El borrador queda fuera del repositorio.
+
+## Fase 2: cardumen (13/12/2026)
+
+### Decisiones
+
+- C1: regla métrica de Couzin, según la recomendación de `DECISIONES_PENDIENTES.md`.
+- C2 (supuesto de trabajo): 300 anchovetas-agente en el modelo y 100 en el diagrama de fases, como la Fig. 3 del paper.
+- C3 (supuesto de trabajo): 1 unidad = 14 cm. Con esto el cardumen de 300 peces mide solo 1.8-3.4 m de diámetro en un volumen de 600 m. Hay que revisarlo antes de la fase 4.
+- Se corrigió `REQUISITOS.md`: con la regla métrica cada pez no ve a "unas pocas" vecinas, sino a todas las que están dentro de su radio y su campo de visión.
+
+### Hecho
+
+- `codigo/modelo/anchoveta.py` (reglas de zonas y clase `Cardumen`) y `metricas.py`. El cálculo admite lotes de réplicas.
+- `verificar_cardumen.py`: 19 comprobaciones que pasan, incluida la comparación con la regla escrita pez por pez.
+- `codigo/experimentos/exp1_diagrama_fases.py` (series, diagrama de 16 × 16 con 30 réplicas e histéresis) y `medir_tiempos.py`.
+- Resultados en `resultados/exp1/` y figuras `f02_series_estados.png`, `f02_diagrama_fases.png` y `f02_histeresis.png`.
+
+### Resultados del experimento 1 (N = 100, espacio abierto)
+
+| Estado (Δro, Δra) | p | m | Réplicas fragmentadas |
+|---|---|---|---|
+| Enjambre (0, 10) | 0.18 | 0.19 | 1 de 30 |
+| Toro (1.5, 14) | 0.09 | 0.90 | 0 de 30 |
+| Paralelo dinámico (5, 10) | 0.90 | 0.03 | 0 de 30 |
+| Muy paralelo (12, 10) | 1.00 | 0.03 | 0 de 30 |
+
+Valores medios a los 500 s.
+
+- En el diagrama, el toro aparece con Δro de 1 a 2 y Δra de 11 a 15 (m de 0.81 a 0.89). En 40 de las 256 casillas el grupo se fragmenta en más de la mitad de las réplicas, todas con Δro o Δra bajos.
+- Memoria colectiva: con ro entre 1.75 y 3.5 y los mismos parámetros, el cardumen forma un toro si ro viene subiendo (m ≈ 0.9) y sigue paralelo si viene bajando (p ≈ 0.9, m ≤ 0.12). Ningún pez guarda esa historia: la conserva la disposición del grupo.
+
+### Diferencias y supuestos frente al paper
+
+- m se calcula con r_ic unitario (la ec. 5 impresa no lo normaliza); así va de 0 a 1 como en la Fig. 3.
+- El propio rumbo entra en la suma de orientación, como en el prototipo.
+- El paper no indica el paso de la rejilla ni la ventana de promedio: se usó paso 1 y los últimos 1000 de 5000 pasos [supuesto].
+- El cardumen se actualiza de forma síncrona (todos deciden con el estado anterior); el orden aleatorio queda para las aves.
+- Pendiente: comparar a la vista las figuras f02 con las Fig. 3 y 4 del PDF. Los valores de ro donde cambia el estado en la histéresis no se han cotejado con la Fig. 4.
+
+### Escala de tiempo (para la decisión E4)
+
+Tiempo por paso del cardumen dentro del ambiente, en un entorno de 2 núcleos en la nube (falta medirlo en la laptop con `medir_tiempos.py`):
+
+| Peces | ms por paso | Minutos por hora simulada |
+|---|---|---|
+| 100 | 0.34 | 0.2 |
+| 200 | 0.81 | 0.5 |
+| 300 | 1.63 | 1.0 |
+| 500 | 4.71 | 2.8 |
+
+El diagrama de fases completo tardó cerca de hora y media con 2 procesos.

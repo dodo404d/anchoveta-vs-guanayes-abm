@@ -1,0 +1,5 @@
+estado,delta_ro,delta_ra,replicas,replicas_fragmentadas
+Enjambre,0.0,10.0,30,1
+Toro,1.5,14.0,30,0
+Paralelo dinámico,5.0,10.0,30,0
+Muy paralelo,12.0,10.0,30,0

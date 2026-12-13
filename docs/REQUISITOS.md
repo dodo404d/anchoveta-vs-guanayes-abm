@@ -27,7 +27,7 @@ Reunidos de lo que pidió el profesor en clase (semana 13) y del mensaje del del
 
 | Requisito | Cómo se cubre |
 |---|---|
-| Emergencia con reglas simples y memoria limitada | Cada anchoveta solo ve a unas pocas vecinas y recuerda pocos pasos. Cardumen, bola de cebo y remolinos emergen sin estar programados. Las bandadas de caza de las aves emergen del realce local. |
+| Emergencia con reglas simples y memoria limitada | Cada anchoveta solo percibe a las vecinas dentro de un radio y de su campo de visión (ciega por detrás) y su única memoria es su rumbo; la memoria corta de la amenaza se agrega en la fase 3. Cardumen, bola de cebo y remolinos emergen sin estar programados. Las bandadas de caza de las aves emergen del realce local. |
 | Heurística de enjambre | Boids (Reynolds 1987) y el modelo de zonas de Couzin et al. (2002) |
 | 3D | Aire (aves) y columna de agua (peces), con la oxiclina que se hunde en El Niño |
 | Dos grupos opuestos | Anchovetas contra aves guaneras |

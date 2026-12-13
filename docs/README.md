@@ -17,7 +17,7 @@
 |---|---|---|
 | 0 | `fases/FASE_00_fuentes_y_parametros.md` (hecha) | — |
 | 1 | `fases/FASE_01_ambiente_3d.md` (hecha) | 0 |
-| 2 | `fases/FASE_02_cardumen.md` | 1 |
+| 2 | `fases/FASE_02_cardumen.md` (hecha) | 1 |
 | 3 | `fases/FASE_03_anchoveta_ambiente_y_huida.md` | 2 |
 | 4 | `fases/FASE_04_aves.md` | 3 |
 | 5 | `fases/FASE_05_escenarios_y_experimentos.md` | 4 |

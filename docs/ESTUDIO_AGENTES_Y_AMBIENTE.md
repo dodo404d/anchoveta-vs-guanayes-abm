@@ -139,7 +139,7 @@ Con más vecinos el cardumen se fragmenta menos, pero ni con 30 la regla topoló
 ## 6. Conclusiones y recomendaciones
 
 1. ☑ **Agentes:** anchoveta, guanay y piquero (A1). Los demás candidatos quedan descritos en la sección 3; el depredador submarino sería lo único que permitiría ver la bola de cebo.
-2. ☐ **Regla del cardumen (C1):** usar la regla métrica de Couzin, que es la que reproduce los estados del paper, con 200-300 anchovetas-agente (35-45 ms por paso). Si hace falta más velocidad, una regla híbrida (orientación con los k más cercanos y atracción hacia el centro de los visibles dentro de ra) o numba (T1).
+2. ☑ **Regla del cardumen (C1):** usar la regla métrica de Couzin, que es la que reproduce los estados del paper, con 200-300 anchovetas-agente (35-45 ms por paso). Si hace falta más velocidad, una regla híbrida (orientación con los k más cercanos y atracción hacia el centro de los visibles dentro de ra) o numba (T1).
 3. ☐ **Profundidad dinámica (fase 3; depende de A6):** la anchoveta no debe tener una profundidad fija por escenario, sino una preferencia sobre la oxiclina más las fuerzas sociales y de huida. Así el umbral de El Niño puede emerger o no, y eso se mide.
 4. ☐ **Realce local (fase 4):** ya muestra un efecto grande en el prototipo; en el modelo final se debe medir con el cardumen 3D real.
 5. ☑ **Ambiente:** superficie, oxiclina, fondo a 250 m, isla, parches de plancton, ciclo día-noche y temperatura. Sin obstáculos físicos adicionales (D1, D2, D3, D4, D6, A3; hecho en la fase 1).

@@ -36,6 +36,9 @@ python descargar_perfiles.py      # datos crudos (WOA23 y botellas de IMARPE)
 python procesar_perfiles.py       # perfiles por escenario
 cd ../modelo
 python verificar_ambiente.py      # comprobaciones y figuras del ambiente
+python verificar_cardumen.py      # comprobaciones del cardumen
+cd ../..
+python codigo/experimentos/exp1_diagrama_fases.py   # experimento 1 (tarda; ver codigo/experimentos)
 ```
 
-El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 y 1. Los prototipos del estudio previo están en `pruebas/`.
+El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0, 1 y 2. Los prototipos del estudio previo están en `pruebas/`.
