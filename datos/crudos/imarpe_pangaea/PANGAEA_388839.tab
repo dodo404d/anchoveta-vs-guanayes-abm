@@ -1,0 +1,27 @@
+/* DATA DESCRIPTION:
+Citation:	IMARPE; Moron, Octavio; Sanchez, Sonia; Girón, Margarita; Solis, Juana; Blascovic, Verónica (2006): Physical oceanography and nutrients measured on water bottle samples at station Callao_0697_11, Peru [dataset]. Instituto del Mar del Peru, PANGAEA, https://doi.org/10.1594/PANGAEA.388839
+Related to:	IMARPE; Moron, Octavio; Sanchez, Sonia; Girón, Margarita; Solis, Juana; Blascovic, Verónica (1998): Monitoreo Oceanográfico Pesquero en Áreas Seleccionadas (MOPAS 9706) Paita, Chimbote, Callao, Pisco, Ilo. Instituto del Mar del Perú (IMARPE), 83
+Project(s):	Climate variability and El Niño Southern Oscillation (CENSOR) (URI: https://cordis.europa.eu/project/id/511071)
+Funding:	Sixth Framework Programme of the European Commission (FP6), grant/award no. 511071: Climate variability and El Niño Southern Oscillation (URI: https://cordis.europa.eu/project/id/511071)
+Coverage:	LATITUDE: -12.170667 * LONGITUDE: -77.386000
+	DATE/TIME START: 1997-06-20T11:40:00 * DATE/TIME END: 1997-06-20T11:40:00
+	MINIMUM DEPTH, water: 0 m * MAXIMUM DEPTH, water: 100 m
+Event(s):	Callao_0697_11 * LATITUDE: -12.170667 * LONGITUDE: -77.386000 * DATE/TIME: 1997-06-20T11:40:00 * LOCATION: off Peru * CAMPAIGN: Historical_Peru * METHOD/DEVICE: Bottle, Niskin (NIS)
+Parameter(s):	DEPTH, water [m] (Depth water) * GEOCODE
+	Temperature, water [°C] (Temp) * PI: Moron, Octavio * METHOD/DEVICE: Thermometer
+	Salinity (Sal) * PI: Moron, Octavio * METHOD/DEVICE: Salinometer, inductive
+	Oxygen [µmol/l] (O2) * PI: Moron, Octavio * METHOD/DEVICE: Oxygen, Winkler (Culberson, 1991, WOCE Report 68/91)
+	Phosphate [µmol/l] ([PO4]3-) * PI: Moron, Octavio
+	Silicate [µmol/l] (Si(OH)4) * PI: Moron, Octavio
+	Nitrate [µmol/l] ([NO3]-) * PI: Moron, Octavio
+	Nitrite [µmol/l] ([NO2]-) * PI: Moron, Octavio
+License:	Creative Commons Attribution 3.0 Unported (CC-BY-3.0) (URI: https://creativecommons.org/licenses/by/3.0/)
+Size:	42 data points
+*/
+Depth water [m]	Temp [°C]	Sal	O2 [µmol/l]	[PO4]3- [µmol/l]	Si(OH)4 [µmol/l]	[NO3]- [µmol/l]	[NO2]- [µmol/l]
+0	23.6	35.10	206.33	3.52	4.94	3.71	2.40
+10	23.5	35.06	203.65	3.04	4.72	3.69	1.99
+25	23.5	35.06	204.10	2.20	6.29	5.69	0.95
+50	23.2	35.07	188.47	0.36	6.74	6.47	0.69
+75	22.2	35.06	144.70	1.48	6.92	10.20	0.16
+100	19.6	35.10	112.10	3.22	13.44	10.60	0.41

@@ -1,0 +1,241 @@
+"""
+Ambiente 3D del modelo: volumen de aire y agua, límites, isla, perfiles por
+escenario (oxiclina y temperatura), ciclo día-noche y campo de plancton.
+
+El ambiente no es un agente: no decide nada. Solo responde consultas de los
+agentes (¿esto es agua?, ¿qué temperatura hay aquí?, ¿cuánto plancton hay?) y
+se actualiza en cada paso (el plancton se consume y se recupera).
+
+Convención de ejes: x y y horizontales, z hacia arriba. z = 0 es la superficie
+del mar, z < 0 es agua y z > 0 es aire.
+"""
+
+import csv
+import numpy as np
+
+import parametros as P
+
+
+def leer_perfiles(ruta=P.RUTA_PERFILES):
+    """Lee el CSV de perfiles: devuelve un diccionario columna -> arreglo."""
+    columnas = {}
+    with open(ruta, encoding="utf-8") as archivo:
+        lector = csv.DictReader(archivo)
+        for fila in lector:
+            for clave, valor in fila.items():
+                columnas.setdefault(clave, []).append(float(valor))
+    return {clave: np.array(valores) for clave, valores in columnas.items()}
+
+
+class Ambiente:
+    """Estado del ambiente para un escenario de El Niño."""
+
+    def __init__(self, escenario="normal", generador=None, profundidad_oxiclina=None):
+        """
+        escenario: 'normal', 'nino_moderado' o 'nino_fuerte'.
+        profundidad_oxiclina: si se da, reemplaza la del escenario (barrido de la fase 5).
+        """
+        if escenario not in P.ESCENARIOS:
+            raise ValueError("Escenario desconocido: " + escenario)
+        self.escenario = escenario
+        self.generador = generador if generador is not None else np.random.default_rng()
+        datos = P.ESCENARIOS[escenario]
+        if profundidad_oxiclina is None:
+            profundidad_oxiclina = datos["profundidad_oxiclina"]
+        self.profundidad_oxiclina = float(profundidad_oxiclina)
+
+        v = P.VOLUMEN
+        self.largo_x = v["largo_x"]
+        self.ancho_y = v["ancho_y"]
+        self.profundidad_fondo = v["profundidad_fondo"]
+        self.altura_aire = v["altura_aire"]
+        self.isla = np.array([P.ISLA["x"], P.ISLA["y"], 0.0])
+
+        perfiles = leer_perfiles()
+        self.perfil_profundidad = perfiles["profundidad_m"]
+        self.perfil_temperatura = perfiles[datos["columna_temperatura"]]
+
+        self.tiempo = 0.0
+        self._crear_plancton()
+
+    # ------------------------------------------------------------------
+    # Consultas sobre el espacio
+    # ------------------------------------------------------------------
+    def es_agua(self, posiciones):
+        """True donde la posición está en el agua (debajo de la superficie, sobre el fondo)."""
+        z = np.atleast_2d(posiciones)[:, 2]
+        return (z < 0.0) & (z > -self.profundidad_fondo)
+
+    def es_aire(self, posiciones):
+        """True donde la posición está en el aire, dentro del volumen."""
+        z = np.atleast_2d(posiciones)[:, 2]
+        return (z >= 0.0) & (z <= self.altura_aire)
+
+    def temperatura(self, z):
+        """Temperatura [°C] a la altura z (negativa en el agua); en el aire devuelve NaN."""
+        z = np.asarray(z, dtype=float)
+        profundidad = -z
+        resultado = np.interp(profundidad, self.perfil_profundidad, self.perfil_temperatura)
+        return np.where(z <= 0.0, resultado, np.nan)
+
+    def distancia_sobre_oxiclina(self, z):
+        """Metros entre el punto y la oxiclina (positivo si está por encima, en agua habitable)."""
+        return np.asarray(z, dtype=float) + self.profundidad_oxiclina
+
+    def esta_sobre_oxiclina(self, z):
+        """True si la profundidad está en el agua oxigenada (entre la superficie y la oxiclina)."""
+        z = np.asarray(z, dtype=float)
+        return (z < 0.0) & (z > -self.profundidad_oxiclina)
+
+    def empuje_oxiclina(self, z):
+        """
+        Intensidad (0 a 1) con la que un pez cerca de la oxiclina debe subir.
+        Es 0 lejos de la oxiclina y crece linealmente dentro de la franja de
+        ESPESOR_BORDE_OXICLINA metros; vale 1 en la oxiclina o debajo.
+        """
+        distancia = self.distancia_sobre_oxiclina(z)
+        empuje = 1.0 - distancia / P.ESPESOR_BORDE_OXICLINA
+        return np.clip(empuje, 0.0, 1.0)
+
+    def limitar_peces(self, posiciones, direcciones):
+        """
+        Mantiene a los peces dentro del agua: rebota en los bordes laterales,
+        en la superficie y en el fondo invirtiendo la componente de la dirección.
+        Devuelve (posiciones, direcciones) corregidas.
+        """
+        posiciones = posiciones.copy()
+        direcciones = direcciones.copy()
+        limites = [(0, 0.0, self.largo_x), (1, 0.0, self.ancho_y),
+                   (2, -self.profundidad_fondo, -0.5)]
+        for eje, minimo, maximo in limites:
+            debajo = posiciones[:, eje] < minimo
+            posiciones[debajo, eje] = 2 * minimo - posiciones[debajo, eje]
+            direcciones[debajo, eje] = np.abs(direcciones[debajo, eje])
+            encima = posiciones[:, eje] > maximo
+            posiciones[encima, eje] = 2 * maximo - posiciones[encima, eje]
+            direcciones[encima, eje] = -np.abs(direcciones[encima, eje])
+        return posiciones, direcciones
+
+    def limitar_aves(self, posiciones, direcciones):
+        """
+        Mantiene a las aves dentro del volumen de aire y rebota en los bordes.
+        Las aves que bucean se gestionan en su propio autómata (fase 4).
+        """
+        posiciones = posiciones.copy()
+        direcciones = direcciones.copy()
+        limites = [(0, 0.0, self.largo_x), (1, 0.0, self.ancho_y), (2, 0.0, self.altura_aire)]
+        for eje, minimo, maximo in limites:
+            debajo = posiciones[:, eje] < minimo
+            posiciones[debajo, eje] = 2 * minimo - posiciones[debajo, eje]
+            direcciones[debajo, eje] = np.abs(direcciones[debajo, eje])
+            encima = posiciones[:, eje] > maximo
+            posiciones[encima, eje] = 2 * maximo - posiciones[encima, eje]
+            direcciones[encima, eje] = -np.abs(direcciones[encima, eje])
+        return posiciones, direcciones
+
+    def distancia_a_isla(self, posiciones):
+        """Distancia horizontal de cada posición a la isla [m]."""
+        diferencia = np.atleast_2d(posiciones)[:, :2] - self.isla[:2]
+        return np.linalg.norm(diferencia, axis=1)
+
+    # ------------------------------------------------------------------
+    # Ciclo día-noche
+    # ------------------------------------------------------------------
+    def hora_del_dia(self):
+        """Hora local [0, 24) según el tiempo simulado y el factor de tiempo."""
+        c = P.CICLO_DIA
+        horas = c["hora_inicial"] + self.tiempo * c["factor_tiempo"] / 3600.0
+        return horas % 24.0
+
+    def es_de_dia(self):
+        """True entre el amanecer y el atardecer."""
+        c = P.CICLO_DIA
+        hora = self.hora_del_dia()
+        return c["hora_amanecer"] <= hora < c["hora_amanecer"] + c["horas_de_luz"]
+
+    # ------------------------------------------------------------------
+    # Plancton
+    # ------------------------------------------------------------------
+    def _crear_plancton(self):
+        """Crea la rejilla 3D de plancton con parches al azar sobre la oxiclina."""
+        q = P.PLANCTON
+        self.celda_h = q["celda_horizontal"]
+        self.celda_v = q["celda_vertical"]
+        self.nx = int(np.ceil(self.largo_x / self.celda_h))
+        self.ny = int(np.ceil(self.ancho_y / self.celda_h))
+        self.nz = int(np.ceil(self.profundidad_fondo / self.celda_v))
+        # Centros de las celdas
+        xs = (np.arange(self.nx) + 0.5) * self.celda_h
+        ys = (np.arange(self.ny) + 0.5) * self.celda_h
+        zs = -(np.arange(self.nz) + 0.5) * self.celda_v
+        X, Y, Z = np.meshgrid(xs, ys, zs, indexing="ij")
+
+        horizontal = np.zeros((self.nx, self.ny, self.nz))
+        self.centros_parches = []
+        for _ in range(q["numero_parches"]):
+            # Los parches no se colocan pegados a la isla
+            cx = self.generador.uniform(0.25 * self.largo_x, self.largo_x)
+            cy = self.generador.uniform(0.0, self.ancho_y)
+            self.centros_parches.append((cx, cy))
+            distancia2 = (X - cx) ** 2 + (Y - cy) ** 2
+            horizontal = np.maximum(horizontal, np.exp(-distancia2 / (2 * q["radio_parche"] ** 2)))
+        vertical = np.exp(Z / q["profundidad_caracteristica"])  # Z < 0: decae hacia abajo
+        habitable = Z > -self.profundidad_oxiclina               # no hay plancton bajo la oxiclina
+        self.capacidad_plancton = (q["fondo"] + (q["capacidad"] - q["fondo"]) * horizontal) * vertical * habitable
+        self.plancton = self.capacidad_plancton.copy()
+
+    def _indices_celda(self, posiciones):
+        """Índices (i, j, k) de la celda de plancton de cada posición (recortados a la rejilla)."""
+        posiciones = np.atleast_2d(posiciones)
+        i = np.clip((posiciones[:, 0] / self.celda_h).astype(int), 0, self.nx - 1)
+        j = np.clip((posiciones[:, 1] / self.celda_h).astype(int), 0, self.ny - 1)
+        k = np.clip((-posiciones[:, 2] / self.celda_v).astype(int), 0, self.nz - 1)
+        return i, j, k
+
+    def concentracion_plancton(self, posiciones):
+        """Concentración de plancton en la celda de cada posición."""
+        i, j, k = self._indices_celda(posiciones)
+        return self.plancton[i, j, k]
+
+    def gradiente_plancton(self, posiciones):
+        """
+        Gradiente de plancton (diferencias centradas entre celdas vecinas) en la
+        celda de cada posición. Devuelve un arreglo (n, 3) en unidades por metro.
+        """
+        i, j, k = self._indices_celda(posiciones)
+        gradiente = np.zeros((len(i), 3))
+        ip = np.minimum(i + 1, self.nx - 1)
+        im = np.maximum(i - 1, 0)
+        jp = np.minimum(j + 1, self.ny - 1)
+        jm = np.maximum(j - 1, 0)
+        kp = np.minimum(k + 1, self.nz - 1)   # k crece hacia abajo
+        km = np.maximum(k - 1, 0)
+        gradiente[:, 0] = (self.plancton[ip, j, k] - self.plancton[im, j, k]) / (2 * self.celda_h)
+        gradiente[:, 1] = (self.plancton[i, jp, k] - self.plancton[i, jm, k]) / (2 * self.celda_h)
+        # z apunta hacia arriba: subir es ir a k - 1
+        gradiente[:, 2] = (self.plancton[i, j, km] - self.plancton[i, j, kp]) / (2 * self.celda_v)
+        return gradiente
+
+    def consumir_plancton(self, posiciones, cantidad_por_pez):
+        """Cada pez consume plancton de su celda; devuelve lo que realmente comió cada uno."""
+        i, j, k = self._indices_celda(posiciones)
+        comido = np.zeros(len(i))
+        for pez in range(len(i)):
+            disponible = self.plancton[i[pez], j[pez], k[pez]]
+            bocado = min(cantidad_por_pez, disponible)
+            self.plancton[i[pez], j[pez], k[pez]] -= bocado
+            comido[pez] = bocado
+        return comido
+
+    # ------------------------------------------------------------------
+    # Avance en el tiempo
+    # ------------------------------------------------------------------
+    def actualizar(self, dt):
+        """
+        Avanza el reloj y recupera el plancton hacia su capacidad con una
+        relajación lineal dP/dt = r (K - P). A diferencia del crecimiento
+        logístico, una celda vaciada por completo también se recupera.
+        """
+        self.tiempo += dt
+        r = P.PLANCTON["tasa_recuperacion"]
+        self.plancton = self.plancton + dt * r * (self.capacidad_plancton - self.plancton)

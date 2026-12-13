@@ -1,0 +1,25 @@
+# Fase 6: sensibilidad LHS-PRCC
+
+## Objetivo
+
+Medir qué parámetros supuestos controlan los resultados, como en la PC3 (Marino et al. 2008).
+
+## Depende de
+
+- Fase 5.
+- Decisión E2 (salidas y parámetros que entran).
+
+## Tareas
+
+1. Lista de parámetros [supuesto] de `docs/AVANCE.md` con su rango (por defecto ±50 %, distribución por decidir en E2).
+2. Muestreo LHS (`scipy.stats.qmc.LatinHypercube`) y corridas en paralelo.
+3. PRCC por salida y en varios tiempos, con su significancia.
+4. Figuras: PRCC en el tiempo y barras en el tiempo final.
+
+## Salidas
+
+- `codigo/sensibilidad/lhs_prcc.py`, `resultados/lhs_prcc/*.csv`, `figuras/f06_*.png`.
+
+## Criterio de terminado
+
+- Tabla de PRCC con p-valores para las salidas principales (capturas por ave, aves vivas, polarización).

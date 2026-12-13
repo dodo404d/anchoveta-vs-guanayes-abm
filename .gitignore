@@ -1,0 +1,17 @@
+# Material de trabajo local: no se sube
+NO-GITHUB/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Salidas pesadas de experimentos (se regeneran con los scripts)
+resultados/**/*.npz
+resultados/**/*.npy
+datos/crudos/**/*.nc
+
+# Datos crudos grandes que se vuelven a bajar con codigo/datos/descargar_perfiles.py
+datos/crudos/woa23/

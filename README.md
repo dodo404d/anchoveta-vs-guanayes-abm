@@ -1,0 +1,41 @@
+# Guanayes contra anchoveta durante El Niño (3D)
+
+Proyecto final de Biología Computacional (CC0F3, UNI 2026-2): modelo basado en agentes en 3D donde aves guaneras (guanay y piquero) cazan anchovetas frente a la costa peruana. El cardumen, la evasión colectiva, las bandadas de caza y el colapso de la alimentación de las aves cuando El Niño hunde la oxiclina emergen de reglas simples con percepción y memoria limitadas.
+
+Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación: sábado 19 de diciembre de 2026.
+
+## Estructura
+
+```
+.
+├── README.md
+├── requirements.txt
+├── docs/                 Documentación: requisitos, plan, estudio previo, fases, decisiones, tecnologías, avance y fuentes
+│   └── fases/            Un archivo por fase, en orden
+├── codigo/
+│   ├── datos/            Descarga y procesamiento de perfiles (WOA23 e IMARPE)
+│   ├── modelo/           Ambiente, agentes (anchoveta y aves), simulación y métricas
+│   ├── experimentos/     Experimentos 1-4 con réplicas en paralelo
+│   ├── sensibilidad/     LHS-PRCC
+│   └── visor/            Visor 3D (pygame + PyOpenGL)
+├── pruebas/              Prototipos del estudio previo y sus salidas
+├── datos/
+│   ├── crudos/           Datos descargados sin modificar
+│   └── procesados/       Perfiles por escenario listos para el modelo
+├── resultados/           Series de tiempo y tablas de los experimentos (CSV)
+├── figuras/              Figuras generadas por los scripts
+└── notebook/             Notebook final del curso
+```
+
+## Cómo ejecutar
+
+```
+pip install -r requirements.txt
+cd codigo/datos
+python descargar_perfiles.py      # datos crudos (WOA23 y botellas de IMARPE)
+python procesar_perfiles.py       # perfiles por escenario
+cd ../modelo
+python verificar_ambiente.py      # comprobaciones y figuras del ambiente
+```
+
+El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 y 1. Los prototipos del estudio previo están en `pruebas/`.

@@ -1,0 +1,13 @@
+estado	k	replica	p	m	grupos	fraccion_mayor	ms_paso
+toro	7	0	0.99	0.08	19.9	0.09	4.1
+toro	7	1	1.00	0.03	18.0	0.12	3.8
+toro	15	0	1.00	0.02	12.0	0.15	6.0
+toro	15	1	1.00	0.03	8.0	0.22	5.3
+toro	30	0	0.94	0.05	4.0	0.48	8.7
+toro	30	1	0.93	0.10	4.7	0.42	8.4
+paralelo_dinamico	7	0	1.00	0.03	14.0	0.13	3.4
+paralelo_dinamico	7	1	0.99	0.06	11.6	0.24	3.8
+paralelo_dinamico	15	0	1.00	0.03	6.0	0.23	5.1
+paralelo_dinamico	15	1	1.00	0.03	4.0	0.50	5.4
+paralelo_dinamico	30	0	1.00	0.02	2.0	0.84	9.1
+paralelo_dinamico	30	1	1.00	0.02	3.0	0.58	8.7

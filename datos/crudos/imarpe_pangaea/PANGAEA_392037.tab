@@ -1,0 +1,23 @@
+/* DATA DESCRIPTION:
+Citation:	IMARPE; Moron, Octavio; Sanchez, Sonia; Girón, Margarita; Blascovic, Verónica (2006): Physical oceanography at bottle station Callao_0997_5, Peru [dataset]. Instituto del Mar del Peru, PANGAEA, https://doi.org/10.1594/PANGAEA.392037
+Related to:	IMARPE; Moron, Octavio; Sanchez, Sonia; Girón, Margarita; Blascovic, Verónica (1999): Monitoreo oceanográfico pesquero en áreas seleccionadas Chimbote, Callao, Pisco, Ilo (MOPAS 9709). Instituto del Mar del Perú (IMARPE), 99, hdl:10013/epic.30115.d001
+Project(s):	Climate variability and El Niño Southern Oscillation (CENSOR) (URI: https://cordis.europa.eu/project/id/511071)
+Funding:	Sixth Framework Programme of the European Commission (FP6), grant/award no. 511071: Climate variability and El Niño Southern Oscillation (URI: https://cordis.europa.eu/project/id/511071)
+Coverage:	LATITUDE: -12.391167 * LONGITUDE: -77.207500
+	DATE/TIME START: 1997-09-17T03:48:00 * DATE/TIME END: 1997-09-17T03:48:00
+	MINIMUM DEPTH, water: 0 m * MAXIMUM DEPTH, water: 100 m
+Event(s):	Callao_0997_5 * LATITUDE: -12.391167 * LONGITUDE: -77.207500 * DATE/TIME: 1997-09-17T03:48:00 * LOCATION: off Peru * CAMPAIGN: Historical_Peru * METHOD/DEVICE: Bottle, Niskin (NIS)
+Parameter(s):	DEPTH, water [m] (Depth water) * GEOCODE
+	Temperature, water [°C] (Temp) * PI: Moron, Octavio * METHOD/DEVICE: Thermometer
+	Salinity (Sal) * PI: Moron, Octavio * METHOD/DEVICE: Salinometer, inductive
+	Oxygen [µmol/l] (O2) * PI: Moron, Octavio * METHOD/DEVICE: Oxygen, Winkler (Culberson, 1991, WOCE Report 68/91)
+License:	Creative Commons Attribution 3.0 Unported (CC-BY-3.0) (URI: https://creativecommons.org/licenses/by/3.0/)
+Size:	18 data points
+*/
+Depth water [m]	Temp [°C]	Sal	O2 [µmol/l]
+0	21.60	35.28	238.93
+10	21.55	35.31	236.70
+25	21.00	35.29	192.04
+50	18.80	35.24	80.39
+75	17.40	35.18	78.16
+100	15.30	35.10	37.96

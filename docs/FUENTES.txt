@@ -1,0 +1,235 @@
+FUENTES DEL PROYECTO: GUANAYES CONTRA ANCHOVETA DURANTE EL NIÑO (3D)
+
+Estado: revisión de la fase 0, 12/12/2026.
+Marcas:
+  [VERIFICADO]      se leyó el texto (artículo completo o resumen oficial) y dice lo que se le atribuye.
+  [CITA VERIFICADA] existe la referencia (autores, revista, DOI), pero no se leyó su contenido.
+  [POR VERIFICAR]   solo se vio en buscadores o citado por otros; no usar sus cifras hasta leerlo.
+No se usan cifras sin fuente: lo que no tenga fuente se marca como supuesto en AVANCE.md.
+
+1. MODELOS DE CARDUMEN Y BANDADA (BASE DEL MODELO)
+- Reynolds, C. W. (1987). Flocks, herds and schools: a distributed behavioral model.
+  Computer Graphics (SIGGRAPH '87) 21(4): 25-34. DOI 10.1145/37402.37406 (por confirmar;
+  ResearchGate da 10.1145/280811.281008, que es la reimpresión). Reglas de boids:
+  separación, alineación y cohesión. [CITA VERIFICADA]
+  PDF: https://www.cs.princeton.edu/courses/archive/spr01/cs598b/papers/reynolds87.pdf
+- Couzin, I. D., Krause, J., James, R., Ruxton, G. D. y Franks, N. R. (2002).
+  Collective memory and spatial sorting in animal groups. Journal of Theoretical
+  Biology 218: 1-11. DOI 10.1006/yjtbi.3065. [VERIFICADO, PDF leído]
+  PDF: https://www.cs.princeton.edu/courses/archive/fall24/cos597C/bib/couzinKJRF.pdf
+  Lo que se usa:
+  * Reglas (p. 2-3): repulsión con prioridad (ec. 1); si no hay vecinos en la zona de
+    repulsión, orientación (ec. 2) y atracción (ec. 3), promediadas si hay en ambas.
+    Volumen ciego detrás: cono de (360 - alfa) grados. Ruido gaussiano esférico sigma.
+    Giro máximo theta*tau por paso. Velocidad constante s.
+  * Tabla 1 (p. 4), rangos explorados: N 10-100; rr = 1 unidad; Δro 0-15; Δra 0-15;
+    alfa 200-360°; theta 10-100 °/s; s 1-5 unidades/s; sigma 0-0.2 rad; tau = 0.1 s
+    ("latencia de respuesta de los peces", Partridge y Pitcher 1980).
+  * Valores de la Fig. 3 (p. 6): N = 100, rr = 1, alfa = 270, theta = 40, s = 3,
+    sigma = 0.05; 30 réplicas por combinación; estado estable antes de 5000 pasos.
+  * Métricas (p. 4): polarización p = |Σ v_i| / N (ec. 4) y momento angular
+    m = |Σ r_ic × v_i| / N (ec. 5), con r_ic = c_i - c_grupo.
+  * Estados (p. 5): enjambre (p y m bajos), toro/remolino (Δro pequeño, Δra grande:
+    p bajo, m alto), grupo paralelo dinámico (Δro intermedio, Δra intermedio o alto)
+    y grupo altamente paralelo (Δro grande). Memoria colectiva (histéresis) al
+    cambiar Δro.
+- Aoki, I. (1982). A simulation study on the schooling mechanism in fish.
+  Bulletin of the Japanese Society of Scientific Fisheries 48: 1081-1088.
+  [CITA VERIFICADA: citada por Couzin et al. 2002]
+- Huth, A. y Wissel, C. (1992). The simulation of the movement of fish schools.
+  Journal of Theoretical Biology 156: 365-385. [CITA VERIFICADA: citada por Couzin et al. 2002]
+
+2. DEPREDACIÓN, BOLA DE CEBO Y REALCE LOCAL
+- Pitcher, T. J. y Wyche, C. J. (1983). Predator-avoidance behaviours of sand-eel
+  schools: why schools seldom split. En: Noakes, D. L. G. et al. (eds.), Predators
+  and Prey in Fishes, Springer. DOI 10.1007/978-94-009-7296-4_21. Maniobras de huida
+  del cardumen (compactación, fuente, vacuola, bola). [CITA VERIFICADA; contenido POR VERIFICAR]
+- Partridge, B. L. y Pitcher, T. J. (1980). The sensory basis of fish schools.
+  J. Comp. Physiol. 135: 315-325. Origen de tau = 0.1 s. [CITA VERIFICADA: citada por Couzin 2002]
+- Thiebault, A., Mullers, R., Pistorius, P., Meza-Torres, M. A., Dubroca, L.,
+  Green, D. y Tremblay, Y. (2014). From colonial to group foraging: the role of
+  social cues in foraging decisions of Cape gannets (realce local).
+  Behavioral Ecology 25(6): 1302-1310. [Resumen VERIFICADO vía RePEc; autores y título POR VERIFICAR]
+  Lo que se usa: con video y GPS, las aves reaccionan a agregaciones de depredadores;
+  la distancia de reacción crece con el tamaño de la agregación: < 10 km para
+  menos de 50 aves y hasta casi 40 km para 100-150 aves. Especie distinta (alcatraz
+  del Cabo): se usa como analogía, no como valor del guanay.
+  https://ideas.repec.org/a/oup/beheco/v25y2014i6p1302-1310..html
+- Silverman, E. D., Veit, R. R. y Nevitt, G. A. (2004). Nearest neighbors as foragers:
+  seabird aggregations... MEPS 277: 25-36. [POR VERIFICAR]
+
+3. BIOLOGÍA DE LAS ESPECIES
+- Weimerskirch, H., Bertrand, S., Silva, J., Bost, C. y Peraltilla, S. (2012).
+  Foraging in Guanay cormorant and Peruvian booby, the major guano-producing
+  seabirds in the Humboldt Current System. Marine Ecology Progress Series 458:
+  231-245. DOI 10.3354/meps09752. [Resumen VERIFICADO (IRD); texto completo no
+  accesible hoy: int-res.com respondió 429]
+  Lo que se usa (resumen, primavera austral de 2008, GPS + TDR + crucero acústico):
+  * Guanay: buceador de persecución, mediana 4 m, hasta 32 m.
+  * Piquero: buceo en picada, mediana 2 m, ocasionalmente 10 m.
+  * Cardúmenes de anchoveta someros: mediana 7 m, rango 3-34 m.
+  * Ambas especies forrajean a corta distancia de la colonia (promedio 19-20 km);
+    viajes similares en duración, distancia y alcance.
+  * Las diferencias entre especies se agravarían con anchoveta poco accesible,
+    "especialmente en años El Niño".
+  * Por confirmar en el texto: colonia (Isla Pescadores según buscadores) y masa
+    del guanay (2150 g según buscadores).
+- Zavalaga, C. B., Halls, J. N., Mori, G. P., Taylor, S. A. y Dell'Omo, G. (2010).
+  At-sea movement patterns and diving behavior of Peruvian boobies Sula variegata
+  in northern Peru. MEPS 404: 259-274. DOI 10.3354/meps08490. [CITA VERIFICADA
+  (Crossref); cifras del resumen vistas en buscador, POR VERIFICAR en el texto]
+  Cifras a confirmar: solo anchoveta; buceos someros (mediana 2.5 m, máx. 8.8 m);
+  mediana 11 buceos por hora (máx. 37); 92 % del tiempo de forrajeo volando;
+  inmersiones de 3-3.5 s.
+- Zavalaga, C. B. y Paredes, R. (1999). Foraging behaviour and diet of the guanay
+  cormorant. South African Journal of Marine Science 21. [POR VERIFICAR]
+  Cifras a confirmar: profundidad máxima media 33.9 ± 2.6 m; máximo 74 m
+  (27 aves, Punta San Juan, manómetros capilares).
+- Movebank: "GPS tracking of guanay cormorants" (Isla Guañape Norte, 2018-2019).
+  https://datarepository.movebank.org/entities/datapackage/569465d9-a8e9-4b1f-a9bc-00438f80d50b
+  [POR VERIFICAR] Cifras vistas en buscador: recorrido medio por viaje 50.5 ± 2.13 km
+  (guanay) y 69.7 km (piquero); duración media 1.97 h (2019, año más frío) y
+  2.63 h (2018, año más cálido).
+- Anchoveta: preferencia térmica. Candidata: Castillo, P. R., Peña, C., Grados, D.
+  et al. (2022). Characteristics of anchoveta (Engraulis ringens) schools in the
+  optimum zone and the physiological stress zone of its distribution between 2011
+  and 2021. Fisheries Oceanography 31: 510-523. [CITA VERIFICADA (citada por
+  Castillo et al. 2025); contenido POR BUSCAR] No se encontró aún una fuente leída
+  para el rango "14-23 °C"; no se usa.
+- Anchoveta: velocidad de nado y longitud corporal. [POR BUSCAR] (FishBase; un
+  estudio de 1991 en Fishery Bulletin compara el gasto metabólico de E. mordax y
+  E. ringens a ~1 longitud corporal por segundo, sin medirla en E. ringens).
+
+4. EL NIÑO, OXICLINA Y TEMPERATURA
+Hallazgo de la fase 0: frente al Perú, el límite vertical de la anchoveta lo pone
+sobre todo el oxígeno (la oxiclina, techo de la zona de mínimo oxígeno), no solo
+la temperatura. Con El Niño la oxiclina se hunde y la anchoveta baja con ella.
+- Bertrand, A., Ballón, M. y Chaigneau, A. (2010). Acoustic observation of living
+  organisms reveals the upper limit of the oxygen minimum zone. PLoS ONE 5(4):
+  e10330. DOI 10.1371/journal.pone.0010330. [VERIFICADO, texto en PMC2862015]
+  Lo que se usa:
+  * Oxiclina costera "usualmente a menos de 25 m" en las zonas de afloramiento
+    intenso (Introducción).
+  * Crucero Pelagic 2005 (feb-abr): límite superior de la ZMO a ~50 m en promedio
+    entre 8°S y 16°S; ~70-80 m al sur de 17°S; hasta 140 m en 4°S; ~15 m en un
+    filamento a 12-13°S (Resultados).
+  * Umbral medio de oxígeno en ese límite: 0.8 mL/L.
+  * Los organismos que no toleran la anoxia se concentran por encima de la oxiclina.
+- Castillo, P. R., Bouchon, M., Vásquez, L., Cuadros, G., Grados, D., Valdez, C. y
+  Pozada-Herrera, M. (2025). Behaviour and size distribution of anchoveta
+  (Engraulis ringens) under El Niño 2023 in the Northern Humboldt Current System.
+  Scientia Marina 89(1): e097. DOI 10.3989/scimar.05547.097. [VERIFICADO, PDF leído]
+  Lo que se usa (cruceros acústicos de IMARPE, 2023):
+  * Cardúmenes hasta 99.61 m (Act. 1), 115.12 m (Act. 2), 190.41 m (Act. 3),
+    124.50-142.24 m (Act. 4) y 127.69 m (Act. 5).
+  * Comportamiento nictemeral: de día más profundos; de noche sobre todo en los
+    primeros 40 m.
+  * Mayores abundancias entre 75 y 120 m en las Act. 3 y 4.
+  * Sección Chicama: anchoveta hasta 60 m (marzo), 82 m (abril), 120 m (mayo),
+    108 m (julio) y 128 m (octubre), siempre en agua oxigenada. ZMO (0.5 mL/L)
+    entre 120 m (a 100 mn) y 220 m (plataforma) en abril; ~130 m en octubre;
+    en el Hovmöller de Chicama se hunde hasta 230 m a fines de mayo.
+- Purca, S., Dewitte, B., Illig, S., Graco, M., Vázquez-Cuervo, J. y Vásquez, L.
+  Variabilidad estacional a decenal de la temperatura del océano frente a la costa
+  peruana. En: La anchoveta peruana, stock norte-centro (1950-2009), IMARPE.
+  [VERIFICADO, PDF leído] Solo da anomalías de TSM y de la profundidad de la
+  isoterma de 15 °C (Z15), no valores absolutos: sirve para justificar que El Niño
+  hunde la termoclina (EN 1982-83 y 1997-98 con anomalías de TSM > +4 desviaciones
+  estándar), no para el perfil.
+- NOAA CPC (1997). Assessment of the 1997 ENSO: a mediados de 1997 la isoterma de
+  20 °C bajó a más de 100 m en el Pacífico tropical oriental.
+  https://www.cpc.ncep.noaa.gov/products/assessments/assess_97/enso.html
+  [POR VERIFICAR; escala de cuenca, no costa peruana]
+- Ledesma et al. (2011), citado en un boletín de IMARPE: en un El Niño fuerte el
+  límite superior de la ZMO pasó de ~30 m a ~100 m a 20 mn de Callao. [POR VERIFICAR]
+- Perfiles de temperatura reales (normal y El Niño): [PENDIENTE, decisión del
+  usuario]. Opciones: climatología World Ocean Atlas 2023 de NOAA (año normal) y
+  botellas de IMARPE en PANGAEA (Callao, mayo-noviembre 1997, hasta 100 m;
+  p. ej. DOI 10.1594/PANGAEA.418229). El conjunto de noviembre de 1997
+  (10.1594/PANGAEA.396446) solo tiene superficie.
+- Índices de El Niño (ONI de NOAA; ICEN de ENFEN). [POR VERIFICAR enlaces]
+
+5. MORTANDAD DE AVES GUANERAS
+- Mortalidad de aves marinas durante El Niño 1997-98 en San Juan de Marcona (Ica):
+  guanay, piquero y pelícano, relacionada con la TSM y la ausencia de anchoveta
+  (Revista Peruana de Biología, UNMSM, 1999). [POR VERIFICAR autores y cifras]
+- Goya, E. y García-Godos, A. (2002). Effects of El Niño 1997-98 on the diet
+  composition and numbers of the Peruvian guano-producing seabirds.
+  Investigaciones Marinas. [CITA VERIFICADA; contenido POR VERIFICAR]
+- 2023: las cifras de prensa (El Comercio, con datos de SERNANP y SERFOR) mezclan
+  la influenza aviar H5N1 con El Niño costero 2023. NO se usan como evidencia del
+  efecto de El Niño.
+
+6. MÉTODO DEL CURSO
+- Segovia-Juárez, J. L., Ganguli, S. y Kirschner, D. (2004). Identifying
+  control mechanisms of granuloma formation during M. tuberculosis infection
+  using an agent-based model. Journal of Theoretical Biology. Modelo basado en
+  agentes del profesor; notación de los autómatas. Archivo en BioComp/Sem13/segovia-jtb04.pdf.
+- Marino, S., Hogue, I. B., Ray, C. J. y Kirschner, D. E. (2008). A methodology
+  for performing global uncertainty and sensitivity analysis in systems biology.
+  Journal of Theoretical Biology 254(1): 178-196. DOI 10.1016/j.jtbi.2008.04.011.
+  LHS-PRCC, incluido el caso de modelos estocásticos. [CITA VERIFICADA; acceso abierto PMC2570191]
+- Tutorial de LHS en BioComp/Sem13/Massey_2019_LHS_Tutorial_overview.pdf.
+
+7. ESTUDIO PREVIO DE AGENTES, REALISMO Y AMBIENTE (13/12/2026)
+Ver docs/ESTUDIO_AGENTES_Y_AMBIENTE.md. Solo se leyeron resúmenes o registros
+bibliográficos; las cifras que se usen se verifican en el texto antes de citarlas.
+- Grimm, V. et al. (2005). Pattern-oriented modeling of agent-based complex systems:
+  lessons from ecology. Science 310: 987-991. DOI 10.1126/science.1116681.
+  Criterio de cuánto detalle poner (zona de Medawar, varios patrones). [CITA VERIFICADA]
+- Grimm, V. et al. (2020). The ODD protocol for describing agent-based and other
+  simulation models: a second update to improve clarity, replication, and structural
+  realism. JASSS 23(2): 7. DOI 10.18564/jasss.4259. [CITA VERIFICADA]
+- Ballerini, M. et al. (2008). Interaction ruling animal collective behavior depends
+  on topological rather than metric distance: evidence from a field study. PNAS
+  105(4): 1232-1237. DOI 10.1073/pnas.0711437105. Cada estornino atiende a un número
+  fijo de vecinos (6-7 según trabajos posteriores). [CITA VERIFICADA; el número 6-7 POR VERIFICAR en el texto]
+- Handegard, N. O., Boswell, K. M., Ioannou, C. C., Leblanc, S. P., Tjøstheim, D. B.
+  y Couzin, I. D. (2012). The dynamics of coordinated group hunting and collective
+  information transfer among schooling prey. Current Biology 22(13): 1213-1217.
+  DOI 10.1016/j.cub.2012.04.050. Sonar en el medio natural: depredadores atacan en
+  grupo y fragmentan el cardumen. [Resumen VERIFICADO]
+- Thiebault, A., Semeria, M., Lett, C. y Tremblay, Y. (2016). How to capture fish in
+  a school? Effect of successive predator attacks on seabird feeding success.
+  Journal of Animal Ecology 85(1): 157-167. DOI 10.1111/1365-2656.12455.
+  Probabilidad de captura del alcatraz del Cabo: 0.16 sin ataques previos en 1-15 s
+  y ~0.4 con uno o dos ataques previos; incluye un modelo de simulación.
+  [Resumen VERIFICADO (HAL, Dryad)]
+- Veit, R. R. y Harrison, N. M. (2017). Positive interactions among foraging seabirds,
+  marine mammals and fishes and implications for their conservation. Frontiers in
+  Ecology and Evolution 5: 121. DOI 10.3389/fevo.2017.00121. Realce local y
+  depredadores que empujan la presa a la superficie. [Resumen VERIFICADO, acceso abierto]
+- Barbraud, C. et al. (2018). Density dependence, prey accessibility and prey
+  depletion by fisheries drive Peruvian seabird population dynamics. Ecography
+  41(7): 1092-1102. DOI 10.1111/ecog.02485. La accesibilidad de la anchoveta
+  (profundidad de la oxiclina), la TSM y la pesca explican la abundancia de guanay,
+  piquero y pelícano en ~50 años. [Resumen VERIFICADO]
+- Bertrand, A. et al. (2014). Broad impacts of fine-scale dynamics on seascape
+  structure from zooplankton to seabirds. Nature Communications 5: 5239.
+  DOI 10.1038/ncomms6239. Las interacciones depredador-presa ocurren en puntos
+  calientes de menos de 10 km. [Resumen VERIFICADO; acceso abierto PMC4218954]
+- Bertrand, S., Bertrand, A., Guevara-Carrasco, R. y Gerlotto, F. (2007).
+  Scale-invariant movements of fishermen: the same foraging strategy as natural
+  predators. Ecological Applications 17(2): 331-337. Flota de cerco peruana
+  (809 barcos) con trayectorias de Lévy. [Resumen VERIFICADO; autores y páginas POR VERIFICAR]
+
+8. DATOS DEL AMBIENTE (FASE 1, 13/12/2026)
+- Reagan, J. R. et al. (2024). World Ocean Atlas 2023. NOAA NCEI. Climatología anual
+  a 1°: temperatura (promedio de décadas, woa23_decav_t00an01) y oxígeno disuelto
+  (woa23_all_o00an01). Celda usada: 12.5°S, 77.5°W.
+  https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DATA/ [DATOS DESCARGADOS;
+  autores de la cita formal POR VERIFICAR]
+  Valores leídos: 19.0 °C en superficie y oxígeno bajo 0.8 mL/L desde ~67 m.
+- IMARPE; Morón, O. y colaboradores (2005-2006). Botellas Niskin frente a Callao,
+  proyecto CENSOR, en PANGAEA. [DATOS DESCARGADOS]
+  * Callao_0796_5 (23/07/1996, 12.34°S 77.28°W): doi 10.1594/PANGAEA.327954.
+    16.1 °C en superficie; O2 bajo 0.8 mL/L desde 84 m.
+  * Callao_0597_17 (14/05/1997): doi 10.1594/PANGAEA.418218. 22.7 °C en superficie.
+  * Callao_0697_11 (20/06/1997, 12.17°S 77.39°W): doi 10.1594/PANGAEA.388839.
+    23.6 °C en superficie; O2 de 112 µmol/L a 100 m (oxiclina más profunda que 100 m).
+  * Callao_0997_5 (17/09/1997): doi 10.1594/PANGAEA.392037. 21.6 °C en superficie.
+  * Callao_0997_18 (18/09/1997): doi 10.1594/PANGAEA.392029. 20.4 °C; O2 bajo 0.8 mL/L desde 50 m.
+- Castillo, P. R. et al. (2022). Fisheries Oceanography 31(5): 510-523. Solo se
+  leyeron fragmentos del resumen: usa datos satelitales (HYCOM y MODIS) 2011-2021 y
+  compara la zona óptima y la de estrés fisiológico; no da umbrales en el resumen.
+  [CITA VERIFICADA; umbrales POR BUSCAR, decisión A6]
