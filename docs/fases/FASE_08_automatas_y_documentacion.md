@@ -19,3 +19,7 @@ Documentar el modelo como lo pide el curso: autómatas en blanco y negro y una d
 
 - `docs/AUTOMATAS.md` y `figuras/automatas/*.png`.
 - `docs/DESCRIPCION_MODELO.md`.
+
+## Nota (13/12/2026)
+
+Hay un borrador de los diagramas de la anchoveta, el guanay y el piquero (máquinas de Moore), hecho antes de tiempo. Se retoma en esta fase, después de las fases 3 y 4, porque los estados y las entradas pueden cambiar al programar a los agentes y con las decisiones C4, A2, A4 y A6. El borrador no se sube al repositorio.

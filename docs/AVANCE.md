@@ -146,3 +146,7 @@ A5 (menos plancton en El Niño), A6 (temperatura máxima de la anchoveta) y E4 (
 - Ambiente y obstáculos aprobados tal como se recomendaron; sin barcos ni otros obstáculos físicos.
 - El plancton se mantiene como campo del ambiente, no como agente (explicación en la sección 3 del estudio).
 - `ESTUDIO_AGENTES_Y_AMBIENTE.md` tiene ahora marcadores ☑/☐ enlazados a las decisiones.
+
+## Autómatas pospuestos (13/12/2026)
+
+Se hizo un borrador de los diagramas de estados, pero se pospone a la fase 8, después de programar a los agentes (fases 3 y 4). El borrador queda fuera del repositorio.
