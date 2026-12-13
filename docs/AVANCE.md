@@ -38,9 +38,9 @@ Origen: [fuente] valor tomado de una fuente leída; [derivado] calculado a parti
 | Equivalencia de 1 unidad | 1 longitud corporal = 14 cm | — | longitud común [fuente] FishBase; la equivalencia es [supuesto] (decisión C3) |
 | Número de anchovetas-agente | 300 (100 en el experimento 1) | — | [supuesto] decisión C2; 100 como la Fig. 3 [fuente] |
 | Vecinos percibidos | todas las visibles dentro de ra | — | [fuente] Couzin 2002 (decisión C1) |
-| Memoria de amenaza (pasos) | por decidir | — | [supuesto] → LHS |
-| Radio de detección del depredador | por decidir | — | [supuesto] → LHS |
-| Velocidad de huida | por decidir | — | [supuesto] → LHS |
+| Memoria de amenaza (pasos) | 10 | — | [supuesto] prueba 03 → LHS |
+| Radio de detección del depredador | 4 unidades (0.56 m) | — | [supuesto] prueba 03 → LHS |
+| Velocidad de huida | 1.5 × la normal; giro 2 × | — | [supuesto] prueba 03 → LHS |
 | Réplicas por combinación | 30 | — | [fuente] Couzin 2002, Fig. 3 |
 | Pasos hasta el estado estable | ≤ 5 000 | — | [fuente] Couzin 2002, p. 4 |
 
@@ -55,7 +55,7 @@ Métricas (Couzin 2002, ec. 4-5): polarización p = \|Σ v_i\| / N y momento ang
 | Profundidad de los cardúmenes de noche | sin dato | primeros 40 m | [fuente] Castillo 2025 |
 | El Niño moderado | — | valores intermedios | [derivado] interpolación entre normal y fuerte |
 | Perfil de temperatura (°C por profundidad) | 16.1 °C en superficie, 14.2 °C a 100 m | 23.6 °C en superficie, 19.6 °C a 100 m | [fuente] botellas IMARPE de julio de 1996 y junio de 1997 (PANGAEA); debajo de 100 m, forma de WOA23 [supuesto] |
-| Temperatura máxima tolerada por la anchoveta | pendiente | — | [supuesto] hasta leer Castillo et al. 2022 (decisión A6) |
+| Temperatura máxima tolerada por la anchoveta | 20 °C | 17-24 °C | [supuesto] decisión A6; tope de 24 °C [derivado] de Castillo et al. 2022 |
 | Profundidad total del volumen | ≥ 200 m | — | [derivado] para que quepa la anchoveta de 2023 |
 | Campo de plancton (difusión, consumo) | por decidir | — | [supuesto] → LHS |
 
@@ -201,3 +201,58 @@ Tiempo por paso del cardumen dentro del ambiente, en un entorno de 2 núcleos en
 | 500 | 4.71 | 2.8 |
 
 El diagrama de fases completo tardó cerca de hora y media con 2 procesos.
+
+## Fase 3: anchoveta frente al ambiente y al peligro (13/12/2026)
+
+### Decisiones
+
+- C4: regla de la prueba 03. Una anchoveta que ve la amenaza la recuerda 10 pasos; una tranquila que tiene entre sus 7 vecinas más cercanas a una alarmada copia su recuerdo con un paso menos. La copia vale en el mismo paso, como en la prueba 03, y los peces se revisan en orden aleatorio. Antes se probó una variante síncrona (el aviso avanza una vecina por paso): casi no cambiaba las capturas, y no era la regla aprobada.
+- A6: Castillo et al. (2022) no dan un umbral, así que la temperatura máxima queda en 20 °C [supuesto], con rango de 17 a 24 °C para el LHS-PRCC.
+- A5: igual plancton en los tres escenarios.
+- C5: no se promete bola de cebo.
+
+### Hecho
+
+- `anchoveta.py`: autómata con cuatro estados por prioridad (HUIR, PROFUNDIZAR, COMER, NADAR), memoria de la amenaza, contagio, búsqueda y consumo de plancton, y eliminación de capturadas. De noche no evita el agua cálida [supuesto, decisión D3].
+- `parametros.py`: bloques `ANCHOVETA`, `HUIDA` y `DEPREDADOR_PRUEBA`, todos con su origen.
+- `verificar_cardumen.py`: 10 comprobaciones nuevas (29 en total), todas pasan.
+- `codigo/experimentos/exp2_ataque.py`: depredador de prueba que ataca una y otra vez desde arriba o desde un lado (20 s de persecución y 5 s de pausa). Resultados en `resultados/exp2/` y figuras `f03_capturas.png`, `f03_ataque_series.png` y `f03_profundidad.png`.
+
+### Resultados: ataque (escenario normal, de día, 300 anchovetas, 150 s, 30 réplicas)
+
+| Condición | Capturas (media ± DE) | Hueco medio [long. corporales] | Vecino más cercano | Grupos (media / máximo) |
+|---|---|---|---|---|
+| Sin ataque | 0 | — | 0.87 | 1.0 / 1.0 |
+| Lateral, huida individual | 11.2 ± 1.3 | 5.4 | 1.01 | 1.3 / 2.6 |
+| Lateral, huida contagiada | 10.9 ± 1.6 | 6.2 | 1.26 | 4.2 / 9.8 |
+| Desde arriba, huida individual | 14.1 ± 3.2 | 4.4 | 1.06 | 1.2 / 2.5 |
+| Desde arriba, huida contagiada | 10.8 ± 1.4 | 5.5 | 1.23 | 4.8 / 10.2 |
+
+- Prueba de Mann-Whitney (unilateral, ¿el contagio reduce las capturas?): desde arriba sí (p = 2.6 × 10⁻⁶); lateral no (p = 0.33).
+- Con contagio, el cardumen se expande (vecino más cercano de 1.0 a 1.2-1.3), abre un hueco mayor alrededor del depredador y se fragmenta en 4-5 grupos de media, cuando sin contagio queda casi entero. Ninguna regla habla de grupos: la fragmentación emerge, y coincide con lo que Handegard et al. (2012) observaron con sonar.
+- El efecto del contagio es menor que en la prueba 03 (de 10.8 a 5.2 capturas). Diferencias: regla métrica en vez de topológica y ataques repetidos que empiezan a 25 unidades. No se ajustaron parámetros para acercarse a la prueba.
+- No apareció bola de cebo (C5).
+
+### Resultados: profundidad (sin depredador, 300 anchovetas, 10 min, 30 réplicas)
+
+| Escenario | De día [m] | De noche [m] |
+|---|---|---|
+| Normal | 13.2 ± 6.4 | 12.0 ± 6.0 |
+| El Niño moderado | 11.3 ± 4.6 | 13.4 ± 6.0 |
+| El Niño fuerte | 95.9 ± 0.3 | 13.0 ± 4.3 |
+
+Profundidad media del cardumen en los últimos 2 minutos.
+
+- La profundidad no se programó: sale de evitar el agua más cálida que 20 °C, de buscar plancton y de no bajar de la oxiclina.
+- Coincide con las fuentes, que no se usaron para ajustar: en año normal, cardúmenes de 3 a 34 m (Weimerskirch et al. 2012); en El Niño 2023, mayor abundancia entre 75 y 120 m de día y primeros 40 m de noche (Castillo et al. 2025).
+- En El Niño fuerte, de día, el cardumen queda a ~96 m, muy por debajo del buceo máximo del guanay (32 m). De noche vuelve a ~13 m, pero las aves no cazan de noche. Eso es lo que la fase 5 debe medir con las aves.
+- El escenario moderado se comporta igual que el normal: su superficie está a 19.9 °C, por debajo del umbral de 20 °C. Es un efecto de umbral que depende del supuesto A6; el LHS-PRCC y el barrido de la fase 5 deben explorarlo.
+
+### Criterio de terminado
+
+- La profundidad media cambia con el escenario: cumplido (El Niño fuerte frente a normal y moderado).
+- El contagio reduce las capturas de forma significativa: cumplido solo con el ataque desde arriba. Con el ataque lateral no hay diferencia; queda por entender.
+
+### Tiempos
+
+Con los estados, el cardumen de 300 anchovetas tarda ~2 ms por paso en el entorno de 2 núcleos. El experimento 2 completo tardó ~25 minutos.

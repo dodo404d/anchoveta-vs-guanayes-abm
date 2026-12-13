@@ -18,9 +18,9 @@ Se sigue el modelado orientado a patrones (Grimm et al. 2005, Science 310: 987-9
 | Patrón | Escala | Evidencia | Estado |
 |---|---|---|---|
 | P1. Estados del cardumen: enjambre, toro y grupo paralelo según Δro y Δra | individuo → grupo | Couzin et al. 2002, Fig. 3 | reproducido en la prueba 02 |
-| P2. La huida contagiada reduce capturas y abre un hueco alrededor del depredador | grupo | Handegard et al. 2012; Couzin 2002 | reproducido en la prueba 03 |
+| P2. La huida contagiada reduce capturas y abre un hueco alrededor del depredador | grupo | Handegard et al. 2012; Couzin 2002 | prueba 03; en el experimento 2 solo con ataque desde arriba |
 | P3. Bandadas de caza sin líder por realce local, más grandes cuanto más aves hay | aves | Thiebault et al. 2014; Veit y Harrison 2017 | reproducido en la prueba 04 |
-| P4. Cardúmenes someros en año normal (3-34 m) y profundos en El Niño (75-120 m de mayor abundancia; hasta 190 m) | columna de agua | Weimerskirch et al. 2012; Castillo et al. 2025 | entra como dato del ambiente |
+| P4. Cardúmenes someros en año normal (3-34 m) y profundos en El Niño (75-120 m de mayor abundancia; hasta 190 m) | columna de agua | Weimerskirch et al. 2012; Castillo et al. 2025 | emerge en el experimento 2 (fase 3): ~13 m en año normal, ~96 m de día y ~13 m de noche en El Niño fuerte |
 | P5. La accesibilidad de la anchoveta (profundidad de la oxiclina) controla a las aves | población | Barbraud et al. 2018; Bertrand et al. 2010 | es la salida del experimento 4 |
 
 Conclusión: el realismo se pone en lo que conecta esos patrones (profundidades en metros, alcance de buceo por especie, percepción y memoria limitadas, oxiclina por escenario) y se deja fuera todo lo demás.
@@ -140,7 +140,7 @@ Con más vecinos el cardumen se fragmenta menos, pero ni con 30 la regla topoló
 
 1. ☑ **Agentes:** anchoveta, guanay y piquero (A1). Los demás candidatos quedan descritos en la sección 3; el depredador submarino sería lo único que permitiría ver la bola de cebo.
 2. ☑ **Regla del cardumen (C1):** usar la regla métrica de Couzin, que es la que reproduce los estados del paper, con 200-300 anchovetas-agente (35-45 ms por paso). Si hace falta más velocidad, una regla híbrida (orientación con los k más cercanos y atracción hacia el centro de los visibles dentro de ra) o numba (T1).
-3. ☐ **Profundidad dinámica (fase 3; depende de A6):** la anchoveta no debe tener una profundidad fija por escenario, sino una preferencia sobre la oxiclina más las fuerzas sociales y de huida. Así el umbral de El Niño puede emerger o no, y eso se mide.
+3. ☑ **Profundidad dinámica (fase 3; depende de A6):** la anchoveta no debe tener una profundidad fija por escenario, sino una preferencia sobre la oxiclina más las fuerzas sociales y de huida. Así el umbral de El Niño puede emerger o no, y eso se mide.
 4. ☐ **Realce local (fase 4):** ya muestra un efecto grande en el prototipo; en el modelo final se debe medir con el cardumen 3D real.
 5. ☑ **Ambiente:** superficie, oxiclina, fondo a 250 m, isla, parches de plancton, ciclo día-noche y temperatura. Sin obstáculos físicos adicionales (D1, D2, D3, D4, D6, A3; hecho en la fase 1).
 6. ☑ **Escala:** vertical real en metros y horizontal comprimida (D4).
