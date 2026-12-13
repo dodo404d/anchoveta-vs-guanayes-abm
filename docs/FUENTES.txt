@@ -33,6 +33,13 @@ No se usan cifras sin fuente: lo que no tenga fuente se marca como supuesto en A
     p bajo, m alto), grupo paralelo dinámico (Δro intermedio, Δra intermedio o alto)
     y grupo altamente paralelo (Δro grande). Memoria colectiva (histéresis) al
     cambiar Δro.
+  * Fragmentación: dos individuos están unidos si cada uno está en el campo de
+    percepción del otro; la zona donde el grupo se rompe en más de la mitad de
+    los casos se marca aparte y p y m se miden en los grupos enteros.
+  * Fig. 4: histéresis con ra = 14 fijo, ro variable (eje de 0 a 4.5), 2000
+    pasos por valor y 15 réplicas. Los ejes p y m de la Fig. 3 van de 0 a 1.
+  * La ec. 5 impresa no normaliza r_ic; el modelo usa r_ic unitario para que m
+    quede entre 0 y 1.
 - Aoki, I. (1982). A simulation study on the schooling mechanism in fish.
   Bulletin of the Japanese Society of Scientific Fisheries 48: 1081-1088.
   [CITA VERIFICADA: citada por Couzin et al. 2002]
@@ -96,7 +103,10 @@ No se usan cifras sin fuente: lo que no tenga fuente se marca como supuesto en A
   and 2021. Fisheries Oceanography 31: 510-523. [CITA VERIFICADA (citada por
   Castillo et al. 2025); contenido POR BUSCAR] No se encontró aún una fuente leída
   para el rango "14-23 °C"; no se usa.
-- Anchoveta: velocidad de nado y longitud corporal. [POR BUSCAR] (FishBase; un
+- FishBase, ficha de Engraulis ringens. https://www.fishbase.se/summary/Engraulis-ringens.html
+  [VERIFICADO, ficha leída el 13/12/2026] Longitud común 14 cm de longitud total
+  (Ref. 5504); máxima 20 cm de longitud estándar; primera madurez 12 cm (10-12.5).
+- Anchoveta: velocidad de nado. [POR BUSCAR] (un
   estudio de 1991 en Fishery Bulletin compara el gasto metabólico de E. mordax y
   E. ringens a ~1 longitud corporal por segundo, sin medirla en E. ringens).
 

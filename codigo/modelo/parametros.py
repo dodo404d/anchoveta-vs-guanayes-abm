@@ -119,3 +119,27 @@ BUCEO_MEDIANA = {
     "guanay": 4.0,     # [m] [fuente] Weimerskirch et al. 2012
     "piquero": 2.0,    # [m] [fuente] Weimerskirch et al. 2012
 }
+
+# ---------------------------------------------------------------------------
+# Cardumen de anchovetas (fase 2): modelo de zonas de Couzin et al. (2002)
+# ---------------------------------------------------------------------------
+# Las distancias están en unidades de Couzin (1 unidad = radio de repulsión).
+CARDUMEN = {
+    "radio_repulsion": 1.0,     # [unidades] [fuente] Couzin 2002, Tabla 1
+    "campo_percepcion": 270.0,  # [grados] [fuente] Couzin 2002, Fig. 3
+    "giro_maximo": 40.0,        # [grados/s] [fuente] Couzin 2002, Fig. 3
+    "velocidad": 3.0,           # [unidades/s] [fuente] Couzin 2002, Fig. 3
+    "ruido": 0.05,              # [rad] [fuente] Couzin 2002, Fig. 3
+    "paso_tiempo": 0.1,         # [s] [fuente] Couzin 2002
+    # Regla métrica (decisión C1): se atiende a todas las vecinas visibles dentro de ra
+    # Anchovetas-agente en la simulación (decisión C2)
+    "numero": 300,              # [supuesto]
+    # Decisión C3: 1 unidad = 1 longitud corporal. La longitud común de la
+    # anchoveta es 14 cm de longitud total (FishBase) [fuente]; que la unidad de
+    # Couzin equivalga a una longitud corporal es [supuesto].
+    "metros_por_unidad": 0.14,  # [m]
+    # Radio de la esfera donde aparecen 100 peces (crece con la raíz cúbica de N)
+    "radio_inicial_100": 6.0,   # [unidades] [supuesto]
+    # Profundidad donde aparece el cardumen: mediana de 7 m en año normal
+    "profundidad_inicial": 7.0,  # [m] [fuente] Weimerskirch et al. 2012
+}

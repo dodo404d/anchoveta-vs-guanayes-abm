@@ -6,7 +6,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 
 - [x] Fase 0: fuentes, parámetros y estudio previo (12-13/12/2026)
 - [x] Fase 1: ambiente 3D (13/12/2026)
-- [ ] Fase 2: cardumen
+- [x] Fase 2: cardumen (13/12/2026)
 - [ ] Fase 3: anchoveta frente al ambiente y al peligro
 - [ ] Fase 4: aves
 - [ ] Fase 5: escenarios de El Niño y experimentos
@@ -43,9 +43,9 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | C1 | Regla de vecinos | (a) métrica de Couzin (reproduce los 4 estados; lenta con N grande); (b) topológica pura (rápida, pero fragmenta y no forma toro, pruebas 02 y 05); (c) híbrida | (a) con 200-300 anchovetas-agente; (c) solo si falta velocidad | |
-| ☐ | C2 | Número de anchovetas-agente | 100-300 (regla métrica) o hasta ~1 500 (topológica) | 300 en experimentos y en el visor | |
-| ☐ | C3 | Longitud corporal que fija la unidad de Couzin | buscar fuente (FishBase) o dejarla como supuesto | buscar fuente al empezar la fase 2 | |
+| ☑ | C1 | Regla de vecinos | (a) métrica de Couzin (reproduce los 4 estados; lenta con N grande); (b) topológica pura (rápida, pero fragmenta y no forma toro, pruebas 02 y 05); (c) híbrida | (a) con 200-300 anchovetas-agente; (c) solo si falta velocidad | (a) métrica de Couzin, según la recomendación de este documento, 13/12/2026 |
+| ☑ | C2 | Número de anchovetas-agente | 100-300 (regla métrica) o hasta ~1 500 (topológica) | 300 en experimentos y en el visor | 300 en el modelo y 100 en el diagrama de fases (como la Fig. 3), 13/12/2026; supuesto de trabajo, revisable |
+| ☑ | C3 | Longitud corporal que fija la unidad de Couzin | buscar fuente (FishBase) o dejarla como supuesto | buscar fuente al empezar la fase 2 | 1 unidad = 1 longitud corporal = 14 cm (FishBase), 13/12/2026; supuesto de trabajo: revisar antes de la fase 4 |
 
 ### Fase 3: anchoveta frente al ambiente y al peligro
 
@@ -68,7 +68,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | E4 | Escala de tiempo | El cardumen usa pasos de 0.1 s (Couzin 2002): una hora simulada son 36 000 pasos (~27 min con 300 peces). Opciones: (a) corridas cortas (10-30 min simulados) solo de día; (b) paso mayor (0.5 s) con velocidades escaladas; (c) ciclo día-noche comprimido con `factor_tiempo` | medir en la fase 2 y decidir antes de la fase 5; probablemente (a) + (c) para mostrar la subida nocturna | |
+| ☐ | E4 | Escala de tiempo | El cardumen usa pasos de 0.1 s (Couzin 2002): una hora simulada son 36 000 pasos (~27 min con 300 peces). Opciones: (a) corridas cortas (10-30 min simulados) solo de día; (b) paso mayor (0.5 s) con velocidades escaladas; (c) ciclo día-noche comprimido con `factor_tiempo` | medir en la fase 2 y decidir antes de la fase 5; probablemente (a) + (c) para mostrar la subida nocturna | abierta. Medido en la fase 2: 300 peces, 1.63 ms por paso (~1 min por hora simulada, sin aves); repetir en la laptop |
 | ☐ | E1 | Réplicas y duración | por ejemplo, 30 réplicas como Couzin 2002 y 1-2 horas simuladas | 30 réplicas; ajustar la duración tras medir el tiempo real de una corrida | |
 
 ### Fase 6: LHS-PRCC

@@ -1,5 +1,7 @@
 # Fase 2: cardumen 3D (anchoveta social)
 
+**Estado:** hecha (13/12/2026). Resultados en `docs/AVANCE.md`. Queda pendiente comparar a la vista las figuras con las Fig. 3 y 4 del paper.
+
 ## Objetivo
 
 Programar la anchoveta con las reglas de zonas de Couzin et al. (2002) y demostrar con números que el orden colectivo emerge: enjambre, toro (remolino) y grupo paralelo.
