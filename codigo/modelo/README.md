@@ -6,7 +6,7 @@ Ambiente, agentes, bucle de simulación y métricas. Se construye en las fases 1
 |---|---|
 | `parametros.py` | Todos los parámetros con su origen |
 | `ambiente.py` | Volumen, oxiclina por escenario, isla, ciclo día-noche y plancton (fase 1) |
-| `anchoveta.py` | Reglas de zonas de Couzin et al. (2002) y clase `Cardumen` (fase 2) |
+| `anchoveta.py` | Reglas de zonas de Couzin et al. (2002) y clase `Cardumen` (fase 2); estados NADAR, COMER, PROFUNDIZAR y HUIR, memoria de la amenaza y contagio (fase 3) |
 | `metricas.py` | Polarización, momento angular, vecino más cercano, grupos y profundidad media |
 | `verificar_ambiente.py` | Comprobaciones del ambiente y figuras f01 (necesita la climatología WOA23) |
 | `verificar_cardumen.py` | Comprobaciones del cardumen, incluida la regla escrita pez por pez |

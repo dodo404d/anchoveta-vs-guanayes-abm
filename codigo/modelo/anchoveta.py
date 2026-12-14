@@ -10,8 +10,15 @@ Reglas de cada anchoveta (Couzin et al. 2002, p. 2-3):
    ciego).
 3. Se le suma ruido y gira como máximo theta*tau por paso, a velocidad constante.
 
-Cada pez percibe solo dentro de un radio y de un campo de visión, y su única
-memoria es su propio rumbo. Ninguna regla menciona el cardumen ni el remolino.
+Cada pez percibe solo dentro de un radio y de un campo de visión. Su memoria es
+su rumbo y, desde la fase 3, la última posición de una amenaza durante unos pocos
+pasos. Ninguna regla menciona el cardumen, el remolino ni la evasión colectiva.
+
+Estados de la anchoveta (fase 3), elegidos en cada paso por prioridad:
+  HUIR         recuerda una amenaza (la vio o se la contagió una vecina)
+  PROFUNDIZAR  de día, el agua donde está supera su temperatura máxima
+  COMER        hay plancton suficiente en su celda
+  NADAR        ninguna de las anteriores: cardumen y búsqueda de plancton
 
 Hay dos niveles:
 - Las funciones trabajan en unidades de Couzin (rr = 1) y admiten lotes: un
@@ -25,6 +32,7 @@ que comprueba que las dos versiones dan el mismo resultado.
 """
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 import parametros as P
 
@@ -140,19 +148,28 @@ def paso_libre(posiciones, direcciones, delta_ro, delta_ra, generador, p=P.CARDU
     return posiciones, direcciones
 
 
+NADAR, COMER, PROFUNDIZAR, HUIR = 0, 1, 2, 3
+NOMBRES_ESTADOS = ["NADAR", "COMER", "PROFUNDIZAR", "HUIR"]
+ABAJO = -ARRIBA
+
+
 class Cardumen:
     """Grupo de anchovetas-agente dentro del ambiente. Las posiciones van en metros."""
 
     def __init__(self, ambiente, generador, numero=None, delta_ro=5.0, delta_ra=10.0,
-                 centro=None, p=P.CARDUMEN):
+                 centro=None, contagio=True, p=P.CARDUMEN, a=P.ANCHOVETA, h=P.HUIDA):
         """
         ambiente: objeto Ambiente. numero: anchovetas-agente (por defecto, el de
         parametros). delta_ro, delta_ra: anchos de las zonas en unidades.
         centro: punto (x, y, z) en metros donde aparece el cardumen.
+        contagio: si False, solo huye la anchoveta que ve la amenaza.
         """
         self.ambiente = ambiente
         self.generador = generador
         self.p = p
+        self.a = a
+        self.h = h
+        self.contagio = contagio
         self.numero = p["numero"] if numero is None else numero
         self.delta_ro = delta_ro
         self.delta_ra = delta_ra
@@ -164,6 +181,11 @@ class Cardumen:
                     p["radio_repulsion"] + delta_ro + delta_ra)
         relativas, self.direcciones = condicion_inicial(self.numero, radio, generador)
         self.posiciones = np.asarray(centro, dtype=float) + relativas * self.unidad
+        # Memoria de cada anchoveta: pasos de alarma restantes y amenaza recordada
+        self.alerta = np.zeros(self.numero, dtype=int)
+        self.amenaza = np.zeros((self.numero, 3))
+        self.estados = np.full(self.numero, NADAR)
+        self.comido = np.zeros(self.numero)
         self._respetar_limites()
 
     def radios(self):
@@ -180,18 +202,137 @@ class Cardumen:
         self.posiciones[debajo, 2] = 2 * techo_zmo - self.posiciones[debajo, 2]
         self.direcciones[debajo, 2] = np.abs(self.direcciones[debajo, 2])
 
-    def paso(self):
-        """Avanza un paso de tiempo: reglas sociales, oxiclina, ruido, giro y movimiento."""
+    # ------------------------------------------------------------------
+    # Percepción y memoria de la amenaza
+    # ------------------------------------------------------------------
+    def percibir_amenazas(self, amenazas):
+        """
+        Cada anchoveta que tiene una amenaza a menos del radio de detección la
+        recuerda durante memoria_pasos. amenazas: arreglo (k, 3) en metros.
+        """
+        if amenazas is None or len(amenazas) == 0:
+            return
+        radio = self.h["radio_deteccion"] * self.unidad
+        for amenaza in np.atleast_2d(amenazas):
+            distancia = np.linalg.norm(self.posiciones - amenaza, axis=1)
+            la_ve = distancia < radio
+            self.alerta[la_ve] = self.h["memoria_pasos"]
+            self.amenaza[la_ve] = amenaza
+
+    def contagiar(self):
+        """
+        Regla de la prueba 03 (decisión C4): una anchoveta tranquila que tiene entre
+        sus vecinas más cercanas a una alarmada copia su recuerdo con un paso menos
+        de memoria. Como en la prueba 03, la copia vale en el mismo paso, así que
+        el aviso puede recorrer varias vecinas seguidas. Los peces se revisan en
+        orden aleatorio (Segovia-Juárez et al. 2004) para que el resultado no
+        dependa del número de cada pez.
+        """
+        if not self.contagio or not np.any(self.alerta > 1):
+            return
+        k = min(self.h["vecinas_contagio"], self.numero - 1)
+        alcance = self.radios()[2] * self.unidad
+        _, vecinas = cKDTree(self.posiciones).query(self.posiciones, k=k + 1,
+                                                    distance_upper_bound=alcance)
+        for pez in self.generador.permutation(self.numero):
+            if self.alerta[pez] > 0:
+                continue
+            for vecina in vecinas[pez, 1:]:
+                if vecina < self.numero and self.alerta[vecina] > 1:
+                    self.alerta[pez] = self.alerta[vecina] - 1
+                    self.amenaza[pez] = self.amenaza[vecina]
+                    break
+
+    # ------------------------------------------------------------------
+    # Autómata: elegir el estado de cada anchoveta
+    # ------------------------------------------------------------------
+    def decidir_estados(self):
+        """Estado de cada anchoveta según su memoria y lo que hay en su lugar."""
+        de_dia = self.ambiente.es_de_dia()
+        evita_calor = de_dia or self.a["evita_calor_de_noche"]
+        temperatura = self.ambiente.temperatura(self.posiciones[:, 2])
+        plancton = self.ambiente.concentracion_plancton(self.posiciones)
+        for pez in range(self.numero):
+            if self.alerta[pez] > 0:
+                self.estados[pez] = HUIR
+            elif evita_calor and temperatura[pez] > self.a["temperatura_maxima"]:
+                self.estados[pez] = PROFUNDIZAR
+            elif plancton[pez] >= self.a["umbral_comer"]:
+                self.estados[pez] = COMER
+            else:
+                self.estados[pez] = NADAR
+        return temperatura
+
+    # ------------------------------------------------------------------
+    # Un paso de tiempo
+    # ------------------------------------------------------------------
+    def paso(self, amenazas=None):
+        """
+        Avanza un paso: percibe, decide su estado y se mueve.
+        amenazas: posiciones (k, 3) en metros de los depredadores presentes.
+        """
+        self.percibir_amenazas(amenazas)
+        self.contagiar()
+        temperatura = self.decidir_estados()
+        huye = self.estados == HUIR
+        profundiza = self.estados == PROFUNDIZAR
+        nada = self.estados == NADAR
+
+        # Reglas sociales de Couzin (fase 2), para todas
         rr, ro, ra = self.radios()
         coseno_ciego = np.cos(np.radians(self.p["campo_percepcion"]) / 2.0)
         deseada = direccion_deseada(self.posiciones / self.unidad, self.direcciones,
                                     rr, ro, ra, coseno_ciego)
-        # Cerca de la oxiclina, subir pesa más cuanto más cerca (1 = solo subir)
+
+        # NADAR: además busca plancton siguiendo su gradiente
+        if np.any(nada):
+            gradiente = normalizar(self.ambiente.gradiente_plancton(self.posiciones[nada]))
+            deseada[nada] = normalizar(deseada[nada] + self.a["peso_plancton"] * gradiente)
+
+        # PROFUNDIZAR: baja con más fuerza cuanto más cálida está el agua
+        if np.any(profundiza):
+            exceso = (temperatura[profundiza] - self.a["temperatura_maxima"]) / self.a["margen_temperatura"]
+            peso = np.clip(exceso, 0.0, 1.0)[:, None]
+            deseada[profundiza] = normalizar((1.0 - peso) * deseada[profundiza] + peso * ABAJO)
+
+        # HUIR: se aleja de la amenaza recordada, ignora al cardumen
+        if np.any(huye):
+            escape = normalizar(self.posiciones[huye] - self.amenaza[huye])
+            deseada[huye] = np.where(np.linalg.norm(escape, axis=1, keepdims=True) > 0,
+                                     escape, deseada[huye])
+
+        # Oxiclina: cerca de ella, subir pesa más cuanto más cerca (1 = solo subir)
         empuje = self.ambiente.empuje_oxiclina(self.posiciones[:, 2])[:, None]
         deseada = normalizar((1.0 - empuje) * deseada + empuje * ARRIBA)
-        angulo_maximo = np.radians(self.p["giro_maximo"]) * self.p["paso_tiempo"]
+
+        giro = np.full((self.numero, 1), np.radians(self.p["giro_maximo"]) * self.p["paso_tiempo"])
+        giro[huye] *= self.h["factor_giro"]
         self.direcciones = nuevo_rumbo(self.direcciones, deseada, self.generador,
-                                       self.p["ruido"], angulo_maximo)
-        avance = self.p["velocidad"] * self.unidad * self.p["paso_tiempo"]
-        self.posiciones = self.posiciones + avance * self.direcciones
+                                       self.p["ruido"], giro)
+        velocidad = np.full((self.numero, 1), self.p["velocidad"] * self.unidad)
+        velocidad[huye] *= self.h["factor_velocidad"]
+        self.posiciones = self.posiciones + velocidad * self.p["paso_tiempo"] * self.direcciones
         self._respetar_limites()
+
+        # COMER: las que están sobre plancton suficiente se lo comen
+        self.comido = np.zeros(self.numero)
+        come = self.estados == COMER
+        if np.any(come):
+            self.comido[come] = self.ambiente.consumir_plancton(
+                self.posiciones[come], self.a["consumo_por_paso"])
+
+        # La memoria de la amenaza se borra con el tiempo
+        self.alerta[self.alerta > 0] -= 1
+
+    def eliminar(self, indices):
+        """Quita del cardumen a las anchovetas capturadas."""
+        quedan = np.ones(self.numero, dtype=bool)
+        quedan[np.atleast_1d(indices)] = False
+        for nombre in ("posiciones", "direcciones", "alerta", "amenaza", "estados", "comido"):
+            setattr(self, nombre, getattr(self, nombre)[quedan])
+        self.numero = int(quedan.sum())
+
+    def fraccion_estados(self):
+        """Fracción de anchovetas en cada estado (diccionario)."""
+        cuentas = np.bincount(self.estados, minlength=len(NOMBRES_ESTADOS))
+        return {nombre: cuentas[i] / max(self.numero, 1) for i, nombre in enumerate(NOMBRES_ESTADOS)}

@@ -7,7 +7,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 - [x] Fase 0: fuentes, parámetros y estudio previo (12-13/12/2026)
 - [x] Fase 1: ambiente 3D (13/12/2026)
 - [x] Fase 2: cardumen (13/12/2026)
-- [ ] Fase 3: anchoveta frente al ambiente y al peligro
+- [x] Fase 3: anchoveta frente al ambiente y al peligro (13/12/2026)
 - [ ] Fase 4: aves
 - [ ] Fase 5: escenarios de El Niño y experimentos
 - [ ] Fase 6: sensibilidad LHS-PRCC
@@ -51,10 +51,10 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | C4 | Contagio de la huida | copiar la última amenaza de una vecina alarmada, con memoria de pocos pasos (prueba 03) / otra regla | la de la prueba 03: es simple y redujo las capturas a la mitad | |
-| ☐ | A6 | Temperatura máxima que tolera la anchoveta (lo que la empuja hacia abajo en El Niño) | (a) parámetro [supuesto] con rango amplio en el LHS-PRCC; (b) buscar el valor en Castillo et al. 2022 (zona óptima y de estrés) antes de fijarlo | (b) y, si no se consigue, (a). Es clave: en el ambiente el plancton sigue arriba en El Niño, así que lo único que baja a la anchoveta es el agua cálida | |
-| ☐ | A5 | Menos plancton en El Niño | (a) factor de productividad menor en El Niño, como [supuesto] para el LHS; (b) igual plancton en todos los escenarios | (b) hasta tener una fuente; El Niño hunde la termoclina y reduce la producción primaria frente al Perú según un estudio de 2016 en Ocean Science (por verificar) | |
-| ☐ | C5 | Bola de cebo | (a) buscarla con ataques desde abajo (requiere el depredador submarino, A1); (b) no prometerla y mostrar expansión y hueco | (b) si no se incluye el depredador submarino | |
+| ☑ | C4 | Contagio de la huida | copiar la última amenaza de una vecina alarmada, con memoria de pocos pasos (prueba 03) / otra regla | la de la prueba 03: es simple y redujo las capturas a la mitad | regla de la prueba 03 (k = 7 vecinas, memoria de 10 pasos, copia en el mismo paso y orden aleatorio), 13/12/2026 |
+| ☑ | A6 | Temperatura máxima que tolera la anchoveta (lo que la empuja hacia abajo en El Niño) | (a) parámetro [supuesto] con rango amplio en el LHS-PRCC; (b) buscar el valor en Castillo et al. 2022 (zona óptima y de estrés) antes de fijarlo | (b) y, si no se consigue, (a). Es clave: en el ambiente el plancton sigue arriba en El Niño, así que lo único que baja a la anchoveta es el agua cálida | Castillo et al. 2022 no da umbral (solo rangos de TSM con cardúmenes: 14.5-24.0 °C en la zona óptima). Valor base 20 °C [supuesto], rango 17-24 °C para el LHS-PRCC, 13/12/2026 |
+| ☑ | A5 | Menos plancton en El Niño | (a) factor de productividad menor en El Niño, como [supuesto] para el LHS; (b) igual plancton en todos los escenarios | (b) hasta tener una fuente; El Niño hunde la termoclina y reduce la producción primaria frente al Perú según un estudio de 2016 en Ocean Science (por verificar) | (b) igual plancton en todos los escenarios, 13/12/2026 |
+| ☑ | C5 | Bola de cebo | (a) buscarla con ataques desde abajo (requiere el depredador submarino, A1); (b) no prometerla y mostrar expansión y hueco | (b) si no se incluye el depredador submarino | (b) no se promete; se miden expansión, hueco y fragmentación, 13/12/2026 |
 
 ### Fase 4: aves
 

@@ -143,3 +143,47 @@ CARDUMEN = {
     # Profundidad donde aparece el cardumen: mediana de 7 m en año normal
     "profundidad_inicial": 7.0,  # [m] [fuente] Weimerskirch et al. 2012
 }
+
+# ---------------------------------------------------------------------------
+# Anchoveta frente al ambiente y al peligro (fase 3)
+# ---------------------------------------------------------------------------
+# Las distancias van en unidades de Couzin (se pasan a metros con metros_por_unidad).
+ANCHOVETA = {
+    # Decisión A6. Ninguna fuente leída da un umbral: Castillo et al. (2022)
+    # registran cardúmenes con temperatura superficial de 14.5-24.0 °C en la zona
+    # óptima y 16.1-25.0 °C en la de estrés. Valor base [supuesto]; rango para el
+    # LHS-PRCC 17-24 °C, con el máximo de la zona óptima como tope [derivado].
+    "temperatura_maxima": 20.0,       # [°C] [supuesto]
+    # Grados por encima del máximo con los que el empuje hacia abajo llega a 1
+    "margen_temperatura": 1.0,        # [°C] [supuesto]
+    # Plancton mínimo en la celda para comer (estado COMER)
+    "umbral_comer": 0.2,              # [adimensional] [supuesto]
+    # Plancton que come cada anchoveta-agente por paso
+    "consumo_por_paso": 1e-4,         # [adimensional] [supuesto]
+    # Peso del gradiente de plancton al buscar alimento (estado NADAR)
+    "peso_plancton": 0.2,             # [supuesto]
+    # Decisión D3 [supuesto]: de noche no evita el agua cálida y sube a comer;
+    # reproduce que en El Niño la anchoveta sube a los primeros 40 m de noche
+    # (Castillo et al. 2025) [fuente del patrón].
+    "evita_calor_de_noche": False,
+}
+
+# Huida con memoria corta y contagio (decisión C4: regla de la prueba 03)
+HUIDA = {
+    "radio_deteccion": 4.0,       # [unidades] [supuesto] prueba 03
+    "memoria_pasos": 10,          # [pasos] [supuesto] prueba 03
+    "factor_velocidad": 1.5,      # velocidad de huida / normal [supuesto] prueba 03
+    "factor_giro": 2.0,           # giro máximo al huir / normal [supuesto] prueba 03
+    # Vecinas más cercanas a las que mira para contagiarse. Ballerini et al. (2008)
+    # dan 6-7 vecinos en estorninos [por verificar en el texto]; prueba 03 [supuesto]
+    "vecinas_contagio": 7,
+}
+
+# Depredador de prueba del experimento 2 (fase 3; no es un agente del modelo final)
+DEPREDADOR_PRUEBA = {
+    "velocidad": 5.0,             # [unidades/s] [supuesto] prueba 03
+    "radio_captura": 0.6,         # [unidades] [supuesto] prueba 03
+    "distancia_inicio": 25.0,     # [unidades] desde el centro del cardumen [supuesto]
+    "duracion_ataque": 200,       # [pasos] (20 s) [supuesto]
+    "pausa_entre_ataques": 50,    # [pasos] (5 s) [supuesto]
+}

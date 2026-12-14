@@ -242,4 +242,9 @@ bibliográficos; las cifras que se usen se verifican en el texto antes de citarl
 - Castillo, P. R. et al. (2022). Fisheries Oceanography 31(5): 510-523. Solo se
   leyeron fragmentos del resumen: usa datos satelitales (HYCOM y MODIS) 2011-2021 y
   compara la zona óptima y la de estrés fisiológico; no da umbrales en el resumen.
-  [CITA VERIFICADA; umbrales POR BUSCAR, decisión A6]
+  [CITA VERIFICADA; resumen leído el 13/12/2026 en la página de publicaciones de MODIS
+  (NASA): https://modis.gsfc.nasa.gov/sci_team/pubs/abstract_new.php?id=54847]
+  Lo que se usa: temperatura superficial con cardúmenes de 14.5-24.0 °C en la zona
+  óptima (más cardúmenes) y 16.1-25.0 °C en la de estrés; en la de estrés los
+  cardúmenes están algo más profundos (sin valores). No da un umbral de tolerancia:
+  la temperatura máxima de la anchoveta queda como supuesto (A6).

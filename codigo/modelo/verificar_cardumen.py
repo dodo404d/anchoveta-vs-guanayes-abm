@@ -1,7 +1,8 @@
 """
 Comprobaciones del cardumen: la regla vectorizada coincide con la regla escrita
 pez por pez, el giro respeta su límite, las métricas dan lo esperado en casos
-conocidos y el cardumen se queda dentro del agua habitable.
+conocidos, el cardumen se queda dentro del agua habitable y (fase 3) los estados,
+la memoria de la amenaza, el contagio y la alimentación funcionan.
 
 Ejecutar desde codigo/modelo/:  python verificar_cardumen.py
 """
@@ -123,6 +124,56 @@ def main():
                                                 & (y >= 0) & (y <= ambiente.ancho_y)
                                                 & (z <= -0.5) & (z >= -piso)))
             comprobar(dentro, f"{escenario}: el cardumen respeta los límites ({nombre})", fallos)
+
+    # 6. Fase 3: estados de la anchoveta
+    import anchoveta as AN
+    fuerte = Ambiente("nino_fuerte", np.random.default_rng(4))
+    cardumen = A.Cardumen(fuerte, np.random.default_rng(5), numero=50, centro=(300.0, 300.0, -5.0))
+    cardumen.decidir_estados()
+    comprobar(np.all(cardumen.estados == AN.PROFUNDIZAR),
+              "El Niño fuerte, de día, a 5 m (23.5 °C): todas en PROFUNDIZAR", fallos)
+    fuerte.tiempo = (22.0 - P.CICLO_DIA["hora_inicial"]) * 3600.0
+    cardumen.decidir_estados()
+    comprobar(not np.any(cardumen.estados == AN.PROFUNDIZAR), "de noche ninguna evita el agua cálida", fallos)
+    normal = Ambiente("normal", np.random.default_rng(6))
+    cardumen = A.Cardumen(normal, np.random.default_rng(7), numero=50, centro=(300.0, 300.0, -5.0))
+    cardumen.decidir_estados()
+    comprobar(not np.any(cardumen.estados == AN.PROFUNDIZAR), "año normal a 5 m (15.8 °C): nadie profundiza", fallos)
+
+    # Memoria: quien ve la amenaza huye y la olvida tras memoria_pasos
+    cardumen = A.Cardumen(normal, np.random.default_rng(8), numero=60, contagio=False,
+                          centro=(300.0, 300.0, -10.0))
+    amenaza = cardumen.posiciones[0] + np.array([0.05, 0.0, 0.0])
+    cardumen.paso(amenaza[None, :])
+    la_vieron = cardumen.estados == AN.HUIR
+    comprobar(la_vieron.any() and not la_vieron.all(), "sin contagio solo huyen las que ven la amenaza", fallos)
+    for _ in range(P.HUIDA["memoria_pasos"]):
+        cardumen.paso()
+    comprobar(not np.any(cardumen.alerta > 0), "la memoria de la amenaza se borra tras memoria_pasos", fallos)
+
+    # Contagio: el aviso llega a anchovetas que no vieron la amenaza
+    for contagio in (False, True):
+        cardumen = A.Cardumen(normal, np.random.default_rng(9), numero=150, contagio=contagio,
+                              centro=(300.0, 300.0, -10.0))
+        lejos = np.linalg.norm(cardumen.posiciones - cardumen.posiciones[0], axis=1) > 2 * P.HUIDA["radio_deteccion"] * cardumen.unidad
+        cardumen.paso((cardumen.posiciones[0] + np.array([0.05, 0.0, 0.0]))[None, :])
+        alarmadas_lejos = np.sum((cardumen.estados == AN.HUIR) & lejos)
+        if contagio:
+            comprobar(alarmadas_lejos > 0, f"con contagio huyen {alarmadas_lejos} que no vieron la amenaza", fallos)
+        else:
+            comprobar(alarmadas_lejos == 0, "sin contagio no huye ninguna lejana", fallos)
+
+    # Comer y eliminar
+    normal = Ambiente("normal", np.random.default_rng(10))
+    centro = normal.centros_parches[0]
+    cardumen = A.Cardumen(normal, np.random.default_rng(11), numero=50, centro=(centro[0], centro[1], -2.0))
+    antes = normal.plancton.sum()
+    cardumen.paso()
+    comprobar(np.any(cardumen.estados == AN.COMER) and normal.plancton.sum() < antes,
+              "sobre un parche comen y el plancton baja", fallos)
+    cardumen.eliminar([0, 1, 2])
+    comprobar(cardumen.numero == 47 and len(cardumen.alerta) == 47 and len(cardumen.posiciones) == 47,
+              "eliminar quita a las capturadas de todos los arreglos", fallos)
 
     print("todas las pruebas pasan" if not fallos else f"{len(fallos)} pruebas fallan")
     return len(fallos)
