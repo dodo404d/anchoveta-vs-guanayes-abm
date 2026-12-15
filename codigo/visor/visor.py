@@ -1432,6 +1432,11 @@ class Visor:
             fin_seccion()
         imgui.end()
 
+    def pose_panel(self, especie):
+        """En el panel las aves se muestran posadas (se distinguen mejor); si no hay esa pose, en vuelo."""
+        poses = self.formas[especie]
+        return poses.get("posado", poses["vuelo"])
+
     def tarjetas_agentes(self):
         """
         Dibujo de los tres agentes, girando, con su nombre y su papel. Es la
@@ -1444,9 +1449,9 @@ class Visor:
         tarjetas = [
             (self.forma_pez, COLOR_PEZ[NADAR], "Anchoveta", "Engraulis ringens",
              f"{agentes_pez} agentes = {agentes_pez} 000 peces", "cardumen: reglas de Couzin"),
-            (self.formas["guanay"]["vuelo"], (0.55, 0.65, 0.85), "Guanay", "Leucocarbo bougainvillii",
+            (self.pose_panel("guanay"), (0.55, 0.65, 0.85), "Guanay", "Leucocarbo bougainvillii",
              f"{guanayes} aves  ·  bucea hasta 32 m", "sale con el rumbo de la balsa"),
-            (self.formas["piquero"]["vuelo"], (0.85, 0.78, 0.65), "Piquero", "Sula variegata",
+            (self.pose_panel("piquero"), (0.85, 0.78, 0.65), "Piquero", "Sula variegata",
              f"{piqueros} aves  ·  bucea hasta 10 m", "vuelve a su sitio recordado"),
         ]
         giro = 0.6 * pygame.time.get_ticks() / 1000.0
