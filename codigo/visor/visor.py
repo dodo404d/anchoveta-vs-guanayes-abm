@@ -112,6 +112,10 @@ COLOR_HALO = (0.55, 0.95, 1.00)
 # Las aves se dibujan 8 veces más grandes que en la realidad (~0.75 m) para que
 # se vean en el volumen de 600 m; las formas simples miden 1 m de diámetro.
 ESCALA_AVE = 8.0
+# Los modelos de Blender son más delgados que las formas simples: se agrandan un
+# poco más y se aclaran, porque el plumaje del guanay es casi negro [solo visual]
+ESCALA_MODELO = 12.0
+ACLARAR_MODELO = 0.15
 # Inclinación del ave al zambullirse (nariz abajo) y al subir [solo visual]
 CABECEO_BUCEO = -1.2
 CABECEO_SUBIDA = 1.2
@@ -1020,8 +1024,9 @@ class Visor:
             buceando = aves.estados[elegidas] == ZAMBULLIRSE
             cabeceos[buceando & ~aves.subiendo[elegidas]] = CABECEO_BUCEO
             cabeceos[buceando & aves.subiendo[elegidas]] = CABECEO_SUBIDA
+            escala = ESCALA_AVE if malla.colores is None else ESCALA_MODELO
             vertices, brillo = formas.instancias(malla, aves.posiciones[elegidas], aves.rumbo[elegidas],
-                                                 cabeceos, ESCALA_AVE)
+                                                 cabeceos, escala)
             caras = len(malla.triangulos)
             estado = np.array([COLOR_AVE[int(e)] for e in aves.estados[elegidas]])
             if malla.colores is None:
@@ -1030,9 +1035,11 @@ class Visor:
                 base = np.tile(malla.colores, (len(elegidas), 1))
             rgba = np.ones((len(base), 4), dtype=np.float32)
             rgba[:, :3] = base * brillo[:, None]
+            if malla.colores is not None:
+                rgba[:, :3] = ACLARAR_MODELO + (1.0 - ACLARAR_MODELO) * rgba[:, :3]
             self._dibujar_arreglos(GL_TRIANGLES, arreglo_gl(vertices), np.repeat(rgba, 3, axis=0))
             if malla.colores is not None:
-                encima = aves.posiciones[elegidas] + np.array([0.0, 0.0, 0.6 * ESCALA_AVE])
+                encima = aves.posiciones[elegidas] + np.array([0.0, 0.0, 0.35 * ESCALA_MODELO])
                 puntos = np.ones((len(elegidas), 4), dtype=np.float32)
                 puntos[:, :3] = estado
                 glPointSize(6.0)
@@ -1447,8 +1454,9 @@ class Visor:
             inicio = imgui.get_cursor_screen_pos()
             lado = 64.0
             lista = imgui.get_window_draw_list()
-            lista.add_rect_filled(inicio, imgui.ImVec2(inicio.x + lado, inicio.y + lado),
-                                  u32((0.03, 0.05, 0.09)), 8.0)
+            # Fondo claro para los modelos de plumaje oscuro; oscuro para las formas simples
+            fondo = (0.03, 0.05, 0.09) if malla.colores is None else (0.62, 0.70, 0.80)
+            lista.add_rect_filled(inicio, imgui.ImVec2(inicio.x + lado, inicio.y + lado), u32(fondo), 8.0)
             dibujar_malla_panel(lista, malla, color, imgui.ImVec2(inicio.x + lado / 2, inicio.y + lado / 2),
                                 lado * 0.8, giro)
             imgui.dummy(imgui.ImVec2(lado, lado))

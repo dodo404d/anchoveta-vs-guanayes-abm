@@ -53,7 +53,9 @@ Verificar con fotos de referencia antes de fijar los colores.
 | **2. Vuelo y buceo** (recomendada) | Más la pose de buceo: alas pegadas al cuerpo, cuello estirado hacia adelante y patas atrás, porque bucea con las patas. | Más la pose de picada: alas plegadas hacia atrás en forma de flecha. | dos modelos por especie, a partir del mismo cuerpo |
 | **3. Vuelo, buceo y posado** | Más la pose posada, flotando con el cuello en S. Sirve para la balsa frente a la isla, que es justo la regla de aprendizaje del guanay. | Más la pose posada en la isla, de pie. | tres modelos por especie |
 
-Recomendación: la opción 2. Muestra en la escena la diferencia que importa en el modelo: el guanay persigue bajo el agua hasta 32 m y el piquero entra en picada hasta 10 m. La opción 3 se puede sumar después, si sobra tiempo.
+Elegido (15/12/2026): estilo facetado, con las tres poses (vuelo, buceo y posado). Los modelos están en `codigo/visor/modelos/` y los genera `generar_modelos.py`, que arma cada ave con piezas simples. Para retocarlos, se abren en Blender y se exportan con las reglas de arriba.
+
+Recomendación inicial: la opción 2. Muestra en la escena la diferencia que importa en el modelo: el guanay persigue bajo el agua hasta 32 m y el piquero entra en picada hasta 10 m. La opción 3 se puede sumar después, si sobra tiempo.
 
 ## Si se usan modelos bajados de internet
 

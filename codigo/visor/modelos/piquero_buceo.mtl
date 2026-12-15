@@ -1,0 +1,18 @@
+newmtl ala
+Kd 0.420 0.330 0.250
+
+newmtl cabeza
+Kd 0.960 0.960 0.940
+
+newmtl dorso
+Kd 0.450 0.360 0.270
+
+newmtl patas
+Kd 0.450 0.550 0.700
+
+newmtl pico
+Kd 0.450 0.550 0.650
+
+newmtl vientre
+Kd 0.950 0.950 0.930
+

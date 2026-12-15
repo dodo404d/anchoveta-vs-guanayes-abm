@@ -613,4 +613,5 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 - ~33 cuadros por segundo a 1600 × 900.
 - Paneles más limpios: sin el contador de cuadros por segundo en la columna izquierda, el detalle de cada zona del agua aparece al pasar el mouse, y Simulación, Reglas y Vista empiezan plegadas en el panel derecho.
 - Previas de los modelos para elegir: 3 estilos (facetado, suave, origami) × 3 poses (vuelo, buceo, posado) por especie, armadas por código y renderizadas en Blender 5.3. Quedan como material de trabajo, fuera del repositorio.
+- Elegido el estilo facetado para las aves (15/12/2026). `codigo/visor/modelos/generar_modelos.py` arma los 6 modelos (guanay y piquero en vuelo, buceo y posado, ~280 triángulos cada uno), que se pueden abrir y retocar en Blender. En el visor se dibujan 12 veces más grandes que en la realidad y un poco más claros, porque el plumaje del guanay es casi negro. Su estado va en un punto de color sobre cada ave. ~30 cuadros por segundo a 1600 × 900.
 
