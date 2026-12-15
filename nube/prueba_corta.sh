@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source .venv/bin/activate
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-PROCESOS=$(nproc)
+PROCESOS=$(nproc --all)   # --all: nproc a secas respeta OMP_NUM_THREADS=1 y daría 1
 
 echo "== comprobaciones del modelo"
 (cd codigo/modelo && python verificar_cardumen.py | tail -1 && python verificar_aves.py | tail -1)

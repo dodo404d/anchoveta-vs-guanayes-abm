@@ -24,8 +24,10 @@ Los comandos `gcloud` se escriben en PowerShell, en la laptop. Los comandos dent
 Si ya está instalado y configurado (se usó en el proyecto de drones), basta con elegir el proyecto:
 
 ```powershell
-gcloud config set project <ID_DEL_PROYECTO>
+gcloud config set project anchoveta-vs-guanayes-abm
 ```
+
+El proyecto `anchoveta-vs-guanayes-abm` se creó el 15/12/2026, con la facturación vinculada y Compute Engine activo. Su cuota es de 32 vCPU en total (todas las regiones), así que la máquina más grande posible es de 32 vCPU.
 
 Si no: instalar el Google Cloud CLI (https://cloud.google.com/sdk/docs/install), ejecutar `gcloud init` y habilitar Compute Engine con `gcloud services enable compute.googleapis.com`.
 
@@ -33,8 +35,8 @@ Si no: instalar el Google Cloud CLI (https://cloud.google.com/sdk/docs/install),
 
 | Máquina | vCPU | Tiempo estimado de las 4 corridas |
 |---|---|---|
-| `c2d-highcpu-56` | 56 | ~45-60 min (recomendada) |
-| `c2d-highcpu-32` o `n2d-highcpu-32` | 32 | ~1.5 h |
+| `c2d-highcpu-56` | 56 | ~45-60 min (requiere aumento de cuota) |
+| `c2d-highcpu-32` | 32 | ~45-75 min (la que se usa; estimado con la prueba corta del 15/12) |
 | `e2-highcpu-8` | 8 | ~5-6 h |
 
 Los tiempos son estimados: en la laptop un paso tarda ~12 ms con 60 aves (unos 3.5 min por corrida de 30 min simulados), y en total son unos 8 millones de pasos. La prueba corta de la sección 6 permite confirmarlos.
@@ -46,7 +48,7 @@ Se usa una **VM spot**: cuesta mucho menos, pero Google puede detenerla. Los LHS
 ## 4. Crear la VM
 
 ```powershell
-gcloud compute instances create guanayes --zone=us-central1-a --machine-type=c2d-highcpu-56 --provisioning-model=SPOT --instance-termination-action=STOP --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud --boot-disk-size=20GB
+gcloud compute instances create guanayes --zone=us-central1-a --machine-type=c2d-highcpu-32 --provisioning-model=SPOT --instance-termination-action=STOP --image-family=ubuntu-2404-lts-amd64 --image-project=ubuntu-os-cloud --boot-disk-size=20GB
 ```
 
 Si sale un error de cuota o de "zona sin recursos", probar otra zona (`us-central1-b`, `us-central1-c`, `us-east1-b`) u otra máquina de la tabla.
@@ -60,7 +62,7 @@ tar -czf guanayes.tar.gz codigo datos/procesados nube
 ```
 
 ```powershell
-gcloud compute scp guanayes.tar.gz guanayes:~ --zone=us-central1-a
+gcloud compute scp guanayes.tar.gz guanayes:guanayes.tar.gz --zone=us-central1-a
 ```
 
 ## 6. Preparar la VM y hacer la prueba corta
@@ -152,6 +154,8 @@ Falta escribir en `docs/AVANCE.md` los resultados nuevos (sección "Revisión de
 | `Quota 'C2D_CPUS' exceeded` | Usar `n2d-highcpu-32` o `e2-highcpu-8` |
 | `ZONE_RESOURCE_POOL_EXHAUSTED` | Probar otra zona o región |
 | `gcloud compute scp` falla en Windows | Ejecutar primero `gcloud compute ssh` una vez para crear la llave |
+| El archivo subido aparece con el nombre `~` | En Windows, `guanayes:~` no se expande: subir a `guanayes:guanayes.tar.gz`, o en la VM `mv './~' guanayes.tar.gz` |
+| `gcloud` no se puede cargar en PowerShell (ejecución de scripts deshabilitada) | Usar `gcloud.cmd` en lugar de `gcloud` |
 | `ModuleNotFoundError` | Activar el entorno: `source ~/guanayes/.venv/bin/activate` |
 | `$'\r': command not found` al lanzar un `.sh` | El archivo quedó con fin de línea de Windows: `sed -i 's/\r$//' nube/*.sh` |
 
