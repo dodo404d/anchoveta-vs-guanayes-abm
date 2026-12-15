@@ -116,7 +116,26 @@ def main():
             reclutaron = reclutaron or bool(np.any(sim.aves.estados == RECLUTAR))
         comprobar(reclutaron == realce, f"{'con' if realce else 'sin'} realce: hay aves reclutando = {reclutaron}", fallos)
 
-    # 9. La simulación completa corre en los tres escenarios y respeta los límites
+    # 9. Percepción social limitada: un ave lejos de la que se zambulle no la ve
+    ambiente = Ambiente("normal", np.random.default_rng(14))
+    q = dict(P.AVES)
+    aves = Aves(ambiente, np.random.default_rng(15), 3, q=q)
+    aves.posiciones[:] = [(300.0, 300.0, q["altura_vuelo"]), (300.0 + 0.5 * q["radio_social"], 300.0, q["altura_vuelo"]),
+                          (300.0 - 1.5 * q["radio_social"], 300.0, q["altura_vuelo"])]
+    aves.estados[:] = [ZAMBULLIRSE, 0, 0]
+    aves.posiciones[0, 2] = -1.0
+    lejos = Cardumen(ambiente, np.random.default_rng(16), numero=10, centro=(590.0, 10.0, -5.0))
+    aves.paso([lejos], dt, 0.0)
+    comprobar(aves.estados[1] == RECLUTAR and aves.estados[2] != RECLUTAR,
+              "realce local: recluta el ave cercana y no la que está a más del radio social", fallos)
+
+    # 10. Bandadas por cercanía: dos grupos separados cuentan como dos bandadas
+    sim = Simulacion("normal", 6, semilla=17)
+    sim.aves.estados[:] = ZAMBULLIRSE
+    sim.aves.posiciones[:, :2] = [(100, 100), (105, 100), (110, 100), (400, 400), (402, 400), (550, 50)]
+    comprobar(sorted(sim.bandadas()) == [1, 2, 3], f"bandadas por cercanía: {sorted(sim.bandadas())} = [1, 2, 3]", fallos)
+
+    # 11. La simulación completa corre en los tres escenarios y respeta los límites
     for escenario in P.ESCENARIOS:
         sim = Simulacion(escenario, 20, semilla=13)
         for _ in range(600):

@@ -11,6 +11,9 @@ Ejecutar desde codigo/modelo/ para una prueba rápida:  python simulacion.py
 """
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 import metricas as M
 import parametros as P
@@ -81,11 +84,31 @@ class Simulacion:
         self.tiempo += self.dt
 
     def bandadas(self):
-        """Tamaño de cada bandada: aves zambulléndose sobre un mismo cardumen."""
-        zambullendo = self.aves.estados == ZAMBULLIRSE
-        objetivos = self.aves.cardumen_objetivo[zambullendo]
-        return [int(np.sum(objetivos == k)) for k in range(len(self.cardumenes))
-                if np.sum(objetivos == k) > 0]
+        """
+        Tamaño de cada bandada. Una bandada es un grupo de aves que se zambullen
+        cerca unas de otras: dos aves están unidas si las separan menos de
+        distancia_bandada en el plano, y las bandadas son las componentes conexas
+        (un ave sola cuenta como bandada de 1). No depende del número de cardúmenes.
+        """
+        zambullendo = np.flatnonzero(self.aves.estados == ZAMBULLIRSE)
+        if len(zambullendo) == 0:
+            return []
+        puntos = self.aves.posiciones[zambullendo, :2]
+        pares = np.array(sorted(cKDTree(puntos).query_pairs(self.aves.q["distancia_bandada"])), dtype=int)
+        n = len(zambullendo)
+        if len(pares) == 0:
+            return [1] * n
+        enlaces = coo_matrix((np.ones(len(pares)), (pares[:, 0], pares[:, 1])), shape=(n, n))
+        _, etiquetas = connected_components(enlaces, directed=False)
+        return [int(c) for c in np.bincount(etiquetas)]
+
+    def capturas_por_especie(self):
+        """Capturas medias por ave de cada especie (guanay y piquero)."""
+        resultado = {}
+        for especie in ("guanay", "piquero"):
+            de_especie = self.aves.especie == especie
+            resultado[especie] = float(self.aves.capturas[de_especie].mean()) if np.any(de_especie) else float("nan")
+        return resultado
 
     def polarizacion_media(self):
         """Polarización media de los cardúmenes (cada uno con su propia p)."""

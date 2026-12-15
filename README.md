@@ -18,6 +18,7 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 │   ├── experimentos/     Experimentos 1-4 con réplicas en paralelo
 │   ├── sensibilidad/     LHS-PRCC
 │   └── visor/            Visor 3D (pygame + PyOpenGL)
+├── nube/                 Scripts para correr los experimentos en Google Cloud (ver docs/GUIA_GOOGLE_CLOUD.md)
 ├── pruebas/              Prototipos del estudio previo y sus salidas
 ├── datos/
 │   ├── crudos/           Datos descargados sin modificar

@@ -5,8 +5,9 @@ Análisis de sensibilidad LHS-PRCC (fase 6), como en la PC3 (Marino et al. 2008)
    torno a su valor base (decisión E2); la temperatura máxima de la anchoveta
    usa su rango propio de 17 a 24 °C (decisión A6).
 2. Se muestrean N combinaciones con hipercubo latino (scipy.stats.qmc).
-3. Cada combinación se corre una vez en El Niño moderado (intensidad 0.5, donde
-   el umbral de temperatura está en juego), con 60 aves y 30 min de día.
+3. Cada combinación se corre una vez con 60 aves y 30 min de día, en El Niño
+   moderado (intensidad 0.5, donde el umbral de temperatura está en juego) y,
+   aparte, en año normal (intensidad 0), para ver qué pesa lejos del umbral.
 4. PRCC (correlación parcial de rangos) de cada parámetro con cada salida, en
    varios tiempos, con su p-valor. Un parámetro ficticio, que no entra al
    modelo, sirve de control: su PRCC debe salir cerca de 0 (Marino et al. 2008).
@@ -14,10 +15,12 @@ Análisis de sensibilidad LHS-PRCC (fase 6), como en la PC3 (Marino et al. 2008)
 Salidas (decisión E2): capturas por ave, energía media de las aves y polarización.
 
 Ejecutar desde la raíz del proyecto:
-    python codigo/sensibilidad/lhs_prcc.py             (todo)
-    python codigo/sensibilidad/lhs_prcc.py figuras     (solo figuras)
+    python codigo/sensibilidad/lhs_prcc.py                         (El Niño moderado)
+    python codigo/sensibilidad/lhs_prcc.py --escenario normal      (año normal)
+    python codigo/sensibilidad/lhs_prcc.py figuras [--escenario normal]   (solo figuras)
 
-Resultados en resultados/lhs_prcc/*.csv y figuras/f06_*.png. Las corridas se
+Resultados en resultados/lhs_prcc/ (moderado) y resultados/lhs_prcc_normal/, y
+figuras f06_*.png (moderado) y f06_*_normal.png. Las corridas se
 guardan una por una: si se interrumpe, al volver a ejecutar continúa.
 """
 
@@ -34,17 +37,32 @@ from corridas import correr_simulacion, escribir_csv, leer_csv  # noqa: E402
 
 import parametros as P  # noqa: E402
 
-SALIDA = os.path.join(RAIZ, "resultados", "lhs_prcc")
 FIGURAS = os.path.join(RAIZ, "figuras")
+# Escenario del análisis: intensidad, carpeta de resultados, sufijo de figuras y nombre
+ESCENARIOS_LHS = {
+    "moderado": (0.5, "lhs_prcc", "", "El Niño moderado"),
+    "normal": (0.0, "lhs_prcc_normal", "_normal", "año normal"),
+}
+SALIDA = os.path.join(RAIZ, "resultados", "lhs_prcc")
+SUFIJO = ""
+NOMBRE_ESCENARIO = "El Niño moderado"
 
 SEMILLA = 2030
 MUESTRAS = 100           # decisión E2 (150 bajado a 100 por tiempo); Marino et al. 2008 piden N > (4/3) K
 PASOS = 18000            # 30 min de día, como el experimento 4
 CADA = 3000              # PRCC cada 5 min
 NUMERO_AVES = 60
-INTENSIDAD = 0.5         # El Niño moderado
+INTENSIDAD = 0.5         # se cambia con --escenario
 SALIDAS = {"capturas_por_ave": 2, "energia_media": 3, "polarizacion": 6}   # columnas de la serie
 ALFA = 0.01              # nivel de significancia
+
+
+def configurar(escenario):
+    """Fija la intensidad, la carpeta de resultados y el sufijo de figuras del escenario."""
+    global INTENSIDAD, SALIDA, SUFIJO, NOMBRE_ESCENARIO
+    intensidad, carpeta, SUFIJO, NOMBRE_ESCENARIO = ESCENARIOS_LHS[escenario]
+    INTENSIDAD = intensidad
+    SALIDA = os.path.join(RAIZ, "resultados", carpeta)
 
 
 def base(*clave):
@@ -71,6 +89,7 @@ def lista_parametros():
         ("vecinas_contagio", ("HUIDA", "vecinas_contagio")),
         ("velocidad_vuelo", ("AVES", "velocidad_vuelo")),
         ("radio_deteccion_ave", ("AVES", "radio_deteccion_peces")),
+        ("radio_social", ("AVES", "radio_social")),
         ("radio_inicio_buceo", ("AVES", "radio_inicio_buceo")),
         ("radio_captura", ("AVES", "radio_captura")),
         ("memoria_ave", ("AVES", "memoria")),
@@ -118,11 +137,11 @@ def muestrear(muestras):
 
 def tarea(argumentos):
     """Una corrida de una muestra LHS. Devuelve (muestra, serie)."""
-    muestra, fila, pasos = argumentos
+    muestra, fila, pasos, intensidad = argumentos
     parametros = lista_parametros()
     cambios = {clave: valor for (_, clave, *_), valor in zip(parametros, fila) if clave is not None}
     semilla = np.random.SeedSequence([SEMILLA, muestra]).generate_state(1)[0]
-    _, serie = correr_simulacion(NUMERO_AVES, semilla, pasos, CADA, intensidad=INTENSIDAD, cambios=cambios)
+    _, serie = correr_simulacion(NUMERO_AVES, semilla, pasos, CADA, intensidad=intensidad, cambios=cambios)
     return muestra, serie
 
 
@@ -167,7 +186,7 @@ def correr(grupo, muestras, pasos):
     hechas = {int(f["muestra"]) for f in leer_csv(ruta)} if os.path.exists(ruta) else set()
     if not os.path.exists(ruta):
         escribir_csv(ruta, columnas, [])
-    tareas = [(i, matriz[i], pasos) for i in range(muestras) if i not in hechas]
+    tareas = [(i, matriz[i], pasos, INTENSIDAD) for i in range(muestras) if i not in hechas]
     print(f"lhs: {len(tareas)} corridas por hacer ({len(hechas)} ya hechas)", flush=True)
     import csv
     for numero, (i, serie) in enumerate(grupo.imap_unordered(tarea, tareas), 1):
@@ -235,11 +254,11 @@ def figura_final(plt):
     ejes[0].set_yticks(np.arange(len(nombres)))
     ejes[0].set_yticklabels(nombres, fontsize=8)
     ejes[0].invert_yaxis()
-    fig.text(0.5, 0.005, f"PRCC a los {final / 60:.0f} min, El Niño moderado. Barras opacas: p < {ALFA:g}; "
+    fig.text(0.5, 0.005, f"PRCC a los {final / 60:.0f} min, {NOMBRE_ESCENARIO}. Barras opacas: p < {ALFA:g}; "
              "claras: no significativas. Azul: aumenta la salida; naranja: la reduce. "
              "'ficticio' no entra al modelo (control).", ha="center", fontsize=8, color=TINTA)
     fig.tight_layout(rect=(0, 0.02, 1, 1))
-    fig.savefig(os.path.join(FIGURAS, "f06_prcc_final.png"), dpi=150)
+    fig.savefig(os.path.join(FIGURAS, f"f06_prcc_final{SUFIJO}.png"), dpi=150)
     plt.close(fig)
 
 
@@ -276,7 +295,7 @@ def figura_tiempo(plt):
     fig.text(0.5, 0.005, f"Parámetros con p < {ALFA:g} al final (como mucho 6 por salida).",
              ha="center", fontsize=8, color=TINTA)
     fig.tight_layout(rect=(0, 0.03, 1, 1))
-    fig.savefig(os.path.join(FIGURAS, "f06_prcc_tiempo.png"), dpi=150)
+    fig.savefig(os.path.join(FIGURAS, f"f06_prcc_tiempo{SUFIJO}.png"), dpi=150)
     plt.close(fig)
 
 
@@ -299,8 +318,10 @@ def main():
     analizador.add_argument("parte", nargs="?", default="todo", choices=["todo", "prcc", "figuras"])
     analizador.add_argument("--procesos", type=int, default=os.cpu_count())
     analizador.add_argument("--muestras", type=int, default=MUESTRAS)
+    analizador.add_argument("--escenario", default="moderado", choices=list(ESCENARIOS_LHS))
     analizador.add_argument("--pasos", type=int, default=PASOS)
     args = analizador.parse_args()
+    configurar(args.escenario)
     os.makedirs(SALIDA, exist_ok=True)
     os.makedirs(FIGURAS, exist_ok=True)
     if args.parte == "todo":

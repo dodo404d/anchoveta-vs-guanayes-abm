@@ -42,7 +42,7 @@ OXICLINA_FUERTE = P.ESCENARIOS["nino_fuerte"]["profundidad_oxiclina"]
 # Oxiclina de 50 a 120 m cada 10 m, más el moderado (85 m)
 OXICLINAS = (50.0, 60.0, 70.0, 80.0, 85.0, 90.0, 100.0, 110.0, 120.0)
 RESUMEN = ["capturas_por_ave", "energia_media", "aves_vivas", "anchovetas_vivas", "profundidad_media",
-           "polarizacion", "bandada_media", "fraccion_zambullendo"]
+           "polarizacion", "bandada_media", "fraccion_zambullendo", "capturas_guanay", "capturas_piquero"]
 TABLA = {"Normal": 50.0, "El Niño moderado": 85.0, "El Niño fuerte": 120.0}
 
 
@@ -113,6 +113,14 @@ def figura_umbral(plt):
                         alpha=0.35, edgecolors="none")
             medias.append(valores.mean())
         eje.plot(OXICLINAS, medias, color="#191919", linewidth=2, marker="o", markersize=4, label="media")
+        if clave == "capturas_por_ave":
+            # Por especie: el contraste de alcance de buceo (guanay 32 m, piquero 10 m)
+            for especie, color, estilo in (("guanay", "#f47230", ":"), ("piquero", "#00b894", "--")):
+                por_especie = [np.mean([float(f["capturas_" + especie]) for f in filas
+                                        if float(f["oxiclina_m"]) == ox]) for ox in OXICLINAS]
+                eje.plot(OXICLINAS, por_especie, color=color, linestyle=estilo, linewidth=1.6,
+                         marker="s", markersize=3, label=especie)
+            eje.legend(frameon=False, fontsize=8, loc="center left")
         eje.set_title(titulo, fontsize=10)
         eje.set_xlabel("profundidad de la oxiclina [m]  (50 = normal, 85 = moderado, 120 = fuerte)")
         eje.grid(color="#e7e7e7", linewidth=0.8)

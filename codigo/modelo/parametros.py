@@ -210,10 +210,15 @@ AVES = {
     # Ve un cardumen si está a menos de esta distancia horizontal y a menos de su
     # profundidad de buceo (profundidad útil)
     "radio_deteccion_peces": 40.0,   # [m] [supuesto]
-    # Realce local: ve a otras aves zambulléndose. Thiebault et al. (2014) dan
-    # reacción a < 10 km en el alcatraz del Cabo; eso cubre todo el volumen de
-    # 600 m, así que toda ave que se zambulle es visible [derivado]
-    "radio_social": 1000.0,          # [m] [derivado]
+    # Realce local: ve a otras aves zambulléndose solo si están cerca (percepción
+    # limitada). Thiebault et al. (2014) dan reacción a < 10 km en el alcatraz del
+    # Cabo, pero en el volumen comprimido de 600 m eso haría que cada ave viera
+    # todas las zambullidas (información global). Se fija en 150 m, un cuarto del
+    # volumen [supuesto], y entra al LHS-PRCC (revisión del 15/12/2026).
+    "radio_social": 150.0,           # [m] [supuesto]
+    # Para medir bandadas: dos aves que se zambullen a menos de esta distancia
+    # horizontal están en la misma bandada (solo para la métrica, no para decidir)
+    "distancia_bandada": 20.0,       # [m] [supuesto]
     "radio_inicio_buceo": 5.0,       # [m] horizontal; empieza a zambullirse [supuesto]
     "radio_captura": 1.0,            # [m] [supuesto] (1 unidad, como la prueba 03)
     # Decisión A4: recuerda la última zona con peces durante unos minutos

@@ -24,7 +24,8 @@ from simulacion import Simulacion  # noqa: E402
 
 # Columnas de la serie de tiempo
 SERIE = ["tiempo_s", "aves_vivas", "capturas_por_ave", "energia_media", "anchovetas_vivas",
-         "profundidad_media", "polarizacion", "bandada_media", "fraccion_zambullendo"]
+         "profundidad_media", "polarizacion", "bandada_media", "fraccion_zambullendo",
+         "capturas_guanay", "capturas_piquero"]
 
 
 def correr_simulacion(numero_aves, semilla, pasos, cada=300, escenario="normal", intensidad=None,
@@ -52,7 +53,8 @@ def correr_simulacion(numero_aves, semilla, pasos, cada=300, escenario="normal",
                           energia.mean() if len(energia) else 0.0,
                           sim.total_peces() / sim.peces_iniciales, sim.profundidad_media(),
                           sim.polarizacion_media(), np.mean(bandadas) if bandadas else 0.0,
-                          np.sum(aves.estados == ZAMBULLIRSE) / max(vivas_ahora, 1)])
+                          np.sum(aves.estados == ZAMBULLIRSE) / max(vivas_ahora, 1),
+                          sim.capturas_por_especie()["guanay"], sim.capturas_por_especie()["piquero"]])
     serie = np.array(serie)
     # Promedios del último tercio de la corrida para las variables que oscilan
     final = serie[int(2 * len(serie) / 3):]
@@ -65,6 +67,8 @@ def correr_simulacion(numero_aves, semilla, pasos, cada=300, escenario="normal",
         "polarizacion": np.nanmean(final[:, 6]),
         "bandada_media": final[:, 7].mean(),
         "fraccion_zambullendo": zambullendo / max(vivas, 1),
+        "capturas_guanay": serie[-1, 9],
+        "capturas_piquero": serie[-1, 10],
     }
     return resumen, serie
 

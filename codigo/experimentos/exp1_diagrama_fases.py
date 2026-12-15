@@ -287,8 +287,8 @@ def figura_diagrama(plt):
                               label="se fragmenta en más de la mitad de las réplicas")],
                loc="lower right", frameon=False, fontsize=9)
     fig.text(0.04, 0.035, clave, fontsize=9, color=TINTA)
-    fig.tight_layout(rect=(0, 0.11, 1, 1))
-    fig.savefig(os.path.join(FIGURAS, "f02_diagrama_fases.png"), dpi=150)
+    fig.tight_layout(rect=(0, 0.11, 1, 0.95))
+    fig.savefig(os.path.join(FIGURAS, "f02_diagrama_fases.png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

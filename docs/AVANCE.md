@@ -72,7 +72,7 @@ Métricas (Couzin 2002, ec. 4-5): polarización p = \|Σ v_i\| / N y momento ang
 | Duración del viaje | 1.97-2.63 h | — | [por verificar] Movebank, Guañape Norte |
 | Buceos por hora | — | mediana 11, máx. 37 | [por verificar] Zavalaga 2010 |
 | Fracción del tiempo volando | — | 92 % | [por verificar] Zavalaga 2010 |
-| Distancia de reacción a otras aves (realce local) | < 10 km con < 50 aves; hasta ~40 km con 100-150. En el modelo, 1000 m: cubre todo el volumen | igual | [derivado] Thiebault 2014, en alcatraz del Cabo (otra especie) → LHS |
+| Distancia de reacción a otras aves (realce local) | < 10 km con < 50 aves; hasta ~40 km con 100-150. En el modelo, 150 m (desde el 15/12/2026; antes 1000 m, que cubría todo el volumen) | igual | [supuesto] a partir de Thiebault 2014, en alcatraz del Cabo (otra especie) → LHS |
 | Velocidad de vuelo | 10 m/s | igual | [supuesto] → LHS |
 | Energía (A2) | inicial 1; vuelo 1/(4 h); buceo 3/(4 h); reposo 1/(24 h); 0.02 por presa; buche de 20 anchovetas | igual | [supuesto] → LHS |
 | Número de aves-agente | 60-150 | 20-60 | [supuesto] del plan |
@@ -220,7 +220,7 @@ El diagrama de fases completo tardó cerca de hora y media con 2 procesos.
 
 - `anchoveta.py`: autómata con cuatro estados por prioridad (HUIR, PROFUNDIZAR, COMER, NADAR), memoria de la amenaza, contagio, búsqueda y consumo de plancton, y eliminación de capturadas. De noche no evita el agua cálida [supuesto, decisión D3].
 - `parametros.py`: bloques `ANCHOVETA`, `HUIDA` y `DEPREDADOR_PRUEBA`, todos con su origen.
-- `verificar_cardumen.py`: 10 comprobaciones nuevas (29 en total), todas pasan.
+- `verificar_cardumen.py`: 10 comprobaciones nuevas (28 en total, recontadas el 15/12/2026), todas pasan.
 - `codigo/experimentos/exp2_ataque.py`: depredador de prueba que ataca una y otra vez desde arriba o desde un lado (20 s de persecución y 5 s de pausa). Resultados en `resultados/exp2/` y figuras `f03_capturas.png`, `f03_ataque_series.png` y `f03_profundidad.png`.
 
 ### Resultados: ataque (escenario normal, de día, 300 anchovetas, 150 s, 30 réplicas)
@@ -276,7 +276,7 @@ Con los estados, el cardumen de 300 anchovetas tarda ~2 ms por paso en el entorn
 - `codigo/modelo/aves.py`: guanay (persecución, hasta 32 m) y piquero (picada, hasta 10 m). Autómata BUSCAR → RECLUTAR → ZAMBULLIRSE → VOLVER → DESCANSAR → MUERTA, con bucle explícito por ave en orden aleatorio. El ave bajo el agua es la amenaza que ven las anchovetas (fase 3).
 - `codigo/modelo/simulacion.py`: bucle principal. Las capturas se aplican al final del paso.
 - `anchoveta.py`: superindividuos (`peces`, `capturar_pez`).
-- `verificar_aves.py`: 18 comprobaciones; pasan todas. `verificar_cardumen.py` sigue pasando sus 29.
+- `verificar_aves.py`: 18 comprobaciones; pasan todas. `verificar_cardumen.py` sigue pasando sus 28.
 - `codigo/experimentos/exp3_realce_local.py`. Resultados en `resultados/exp3/` y figuras `f04_realce_local.png` y `f04_escenarios.png`.
 - Se repitió el experimento 2 con la escala nueva (resultados más abajo).
 
@@ -408,3 +408,33 @@ Con los estados, el cardumen de 300 anchovetas tarda ~2 ms por paso en el entorn
 ### Criterio de terminado
 
 - Tabla de PRCC con p-valores para las salidas principales: cumplido (`resultados/lhs_prcc/prcc.csv`, 3 salidas × 26 parámetros × 6 tiempos). La salida "aves vivas" se reemplazó por la energía media (decisión E2).
+
+## Revisión del 15/12/2026 (después de la fase 6)
+
+Ajustes que salieron de revisar las fases 3 a 6. Los experimentos que cambian se corren en Google Cloud (`docs/GUIA_GOOGLE_CLOUD.md`); **los resultados de esta sección están pendientes** y las tablas de las fases 4 a 6 de arriba siguen siendo las de antes de la revisión.
+
+### Cambios en el modelo y en las mediciones
+
+- **Percepción social limitada.** El radio en que un ave ve a otra zambulléndose bajó de 1000 m a 150 m [supuesto]. Con 1000 m, en un volumen de 600 m, cada ave veía todas las zambullidas (información global), lo que contradice la regla de percepción limitada. El radio social entra ahora al LHS-PRCC (27 parámetros con el ficticio).
+- **Bandadas medidas por cercanía.** Antes una bandada eran las aves zambulléndose sobre un mismo cardumen, así que su tamaño dependía de que hubiera 3 cardúmenes. Ahora es un grupo de aves que se zambullen a menos de 20 m unas de otras (componentes conexas); un ave sola cuenta como bandada de 1. Es solo una medición: ningún ave la usa para decidir.
+- **Capturas por especie.** El experimento 4 guarda las capturas del guanay y del piquero por separado, y `f05_umbral.png` las dibuja; es el contraste de alcance de buceo (32 m frente a 10 m) que estaba en el plan.
+- **LHS-PRCC también en año normal** (`--escenario normal`, resultados en `resultados/lhs_prcc_normal/`). En El Niño moderado la superficie está a 19.9 °C, justo en el umbral de 20 °C, así que era de esperar que la temperatura máxima dominara; en año normal se ve qué pesa lejos del umbral.
+- Comprobaciones: `verificar_aves.py` tiene 2 nuevas (radio social y bandadas por cercanía), 20 en total; `verificar_cardumen.py` tiene 28 (antes se anotaron 29 por error).
+- Menores: se borró la copia vieja `docs/FASE_03_anchoveta_ambiente_y_huida.md` (la vigente está en `docs/fases/`) y se corrigió el título cortado de `f02_diagrama_fases.png`.
+
+### Qué corre de nuevo
+
+Experimento 3, experimento 4 y los dos LHS-PRCC. Los experimentos 1 y 2 no usan aves y no cambian.
+
+### Cómo presentar el resultado de El Niño
+
+- El colapso de la alimentación entre 90 y 100 m de oxiclina (fase 5) es una comparación dentro del modelo, no una predicción. Su posición la fija el supuesto de 20 °C (decisión A6), que el LHS-PRCC identifica como el parámetro de mayor peso: hay que decirlo así.
+- Lo que sí emerge de reglas locales, y conviene destacar ante el profesor: los estados del cardumen y su histéresis (fase 2), la expansión y fragmentación con la huida contagiada (fase 3) y la agregación de aves por realce local (fase 4). Ninguna de esas reglas menciona cardúmenes, huecos ni bandadas.
+- La profundidad del cardumen sí es un resultado: sale de evitar el agua cálida, buscar plancton y no cruzar la oxiclina, y coincide con fuentes que no se usaron para ajustar (Weimerskirch et al. 2012; Castillo et al. 2025).
+
+### Defensa de la escala
+
+- **Superindividuos:** cada anchoveta-agente representa 1000 anchovetas (Scheffer et al. 1995). Es la técnica estándar cuando no se pueden simular millones de peces; con muchos individuos por agente la dinámica puede cambiar (Parry y Evans 2008), y se reconoce como limitación.
+- **1 unidad de Couzin = 1 m:** la regla de Couzin no tiene unidades. Con 14 cm por unidad el cardumen medía 2-3 m y las aves lo agotaban en minutos; con 1 m mide 10-20 m y se ve desde el aire.
+- **Velocidad:** por esa misma escala la anchoveta nada a 3 m/s (huye a 4.5 m/s), más rápido que una real. Lo que importa para el modelo es la relación entre velocidades (las aves bucean a 5-8 m/s, más rápido que la huida), no el valor absoluto. El LHS-PRCC incluye la escala y la velocidad de huida, y las dos salen significativas: el resultado depende de ellas y así se dice.
+- **Volumen comprimido:** 600 m en horizontal en lugar de los ~20 km reales de forrajeo. Por eso las aves encuentran cardúmenes en ~2 minutos incluso sin realce, y el beneficio del realce es menor que en el mar abierto.

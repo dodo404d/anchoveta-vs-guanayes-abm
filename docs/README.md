@@ -8,6 +8,7 @@
 | `fases/` | Un archivo por fase, en el orden de trabajo |
 | `DECISIONES_PENDIENTES.md` | Avance de las fases y decisiones (☑ tomada, ☐ abierta), generales y por fase |
 | `TECNOLOGIAS.md` | Herramientas, versiones y rendimiento medido en la laptop |
+| `GUIA_GOOGLE_CLOUD.md` | Cómo correr los experimentos 3 y 4 y los LHS-PRCC en una VM de Google Cloud |
 | `AVANCE.md` | Registro de lo hecho y tabla de parámetros con su origen |
 | `FUENTES.txt` | Fuentes con su marca de verificación |
 

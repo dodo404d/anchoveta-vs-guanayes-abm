@@ -12,7 +12,7 @@ Autómata de cada ave, revisado en cada paso:
   MUERTA       su energía llegó a cero (decisión A2)
 
 Cada ave percibe solo lo que tiene cerca: un cardumen a menos de 40 m y a menos
-de su profundidad de buceo, y a otras aves zambulléndose. Su memoria es la
+de su profundidad de buceo, y a otras aves zambulléndose a menos de 150 m. Su memoria es la
 última zona con peces durante unos minutos. Ninguna regla habla de bandadas.
 
 Las reglas de decisión van con un bucle explícito por ave, en orden aleatorio

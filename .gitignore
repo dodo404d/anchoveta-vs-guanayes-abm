@@ -15,3 +15,6 @@ datos/crudos/**/*.nc
 
 # Datos crudos grandes que se vuelven a bajar con codigo/datos/descargar_perfiles.py
 datos/crudos/woa23/
+
+# Paquetes para subir y bajar de Google Cloud
+*.tar.gz
