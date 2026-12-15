@@ -1,0 +1,4 @@
+escenario,oxiclina_m,capturas_por_ave,energia_media,aves_vivas,anchovetas_vivas,profundidad_media,polarizacion,bandada_media,fraccion_zambullendo
+Normal,50,38.369 ± 3.243,1.582 ± 0.066,60.000 ± 0.000,0.992 ± 0.001,14.572 ± 0.984,0.641 ± 0.099,13.321 ± 6.199,0.419 ± 0.016
+El Niño moderado,85,39.457 ± 0.683,1.608 ± 0.023,60.000 ± 0.000,0.992 ± 0.000,14.932 ± 2.450,0.639 ± 0.084,13.971 ± 3.694,0.409 ± 0.031
+El Niño fuerte,120,0.000 ± 0.000,0.875 ± 0.000,60.000 ± 0.000,1.000 ± 0.000,95.939 ± 0.102,0.889 ± 0.005,0.000 ± 0.000,0.000 ± 0.000

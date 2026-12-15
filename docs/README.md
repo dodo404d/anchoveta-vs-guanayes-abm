@@ -19,9 +19,9 @@
 | 1 | `fases/FASE_01_ambiente_3d.md` (hecha) | 0 |
 | 2 | `fases/FASE_02_cardumen.md` (hecha) | 1 |
 | 3 | `fases/FASE_03_anchoveta_ambiente_y_huida.md` (hecha) | 2 |
-| 4 | `fases/FASE_04_aves.md` | 3 |
-| 5 | `fases/FASE_05_escenarios_y_experimentos.md` | 4 |
-| 6 | `fases/FASE_06_sensibilidad_lhs_prcc.md` | 5 |
+| 4 | `fases/FASE_04_aves.md` (hecha) | 3 |
+| 5 | `fases/FASE_05_escenarios_y_experimentos.md` (hecha) | 4 |
+| 6 | `fases/FASE_06_sensibilidad_lhs_prcc.md` (hecha) | 5 |
 | 7 | `fases/FASE_07_visor_3d.md` | 4 (en paralelo con 5 y 6) |
 | 8 | `fases/FASE_08_automatas_y_documentacion.md` | 3 y 4 |
 | 9 | `fases/FASE_09_entregables.md` | 5, 6, 7 y 8 |

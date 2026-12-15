@@ -132,12 +132,21 @@ CARDUMEN = {
     "ruido": 0.05,              # [rad] [fuente] Couzin 2002, Fig. 3
     "paso_tiempo": 0.1,         # [s] [fuente] Couzin 2002
     # Regla métrica (decisión C1): se atiende a todas las vecinas visibles dentro de ra
-    # Anchovetas-agente en la simulación (decisión C2)
-    "numero": 300,              # [supuesto]
-    # Decisión C3: 1 unidad = 1 longitud corporal. La longitud común de la
-    # anchoveta es 14 cm de longitud total (FishBase) [fuente]; que la unidad de
-    # Couzin equivalga a una longitud corporal es [supuesto].
-    "metros_por_unidad": 0.14,  # [m]
+    # Anchovetas-agente por cardumen. Decisión C2: 300 en total; desde la fase 4
+    # se reparten en 3 cardúmenes de 100 (el experimento 2 usa uno de 300)
+    "numero": 100,              # [supuesto]
+    # Decisión C3 (revisada el 14/12/2026 para la fase 4): cada anchoveta-agente
+    # es un superindividuo (Scheffer et al. 1995), un grupo de anchovetas que se
+    # mueve junto, y 1 unidad de Couzin = 1 m [supuesto]. Con 100 agentes el
+    # cardumen mide unos 10-20 m y se ve desde el aire. Así la velocidad de
+    # Couzin (3 unidades/s) queda en 3 m/s [derivado, por verificar].
+    # (Con 1 unidad = 1 pez de 14 cm el cardumen medía 2-3 m y ~100 aves lo
+    # agotaban en minutos.)
+    "metros_por_unidad": 1.0,   # [m]
+    # Anchovetas que representa cada superindividuo; una captura le resta una
+    "peces_por_agente": 1000,   # [supuesto]
+    # Cardúmenes en el volumen y agentes por cardumen (fase 4, consultado el 14/12/2026)
+    "numero_cardumenes": 3,     # [supuesto]
     # Radio de la esfera donde aparecen 100 peces (crece con la raíz cúbica de N)
     "radio_inicial_100": 6.0,   # [unidades] [supuesto]
     # Profundidad donde aparece el cardumen: mediana de 7 m en año normal
@@ -186,4 +195,49 @@ DEPREDADOR_PRUEBA = {
     "distancia_inicio": 25.0,     # [unidades] desde el centro del cardumen [supuesto]
     "duracion_ataque": 200,       # [pasos] (20 s) [supuesto]
     "pausa_entre_ataques": 50,    # [pasos] (5 s) [supuesto]
+}
+
+# ---------------------------------------------------------------------------
+# Aves guaneras (fase 4): guanay y piquero
+# ---------------------------------------------------------------------------
+# Las velocidades bajo el agua están en la escala del cardumen: las anchovetas
+# nadan a 3 m/s y huyen a 4.5 m/s (escala de Couzin, decisión C3), así que el
+# ave debe ser más rápida para alcanzarlas. Por eso se toman de la prueba 03.
+AVES = {
+    "velocidad_vuelo": 10.0,         # [m/s] [supuesto] (sin fuente; prueba 04)
+    "altura_vuelo": 10.0,            # [m] sobre el agua [supuesto]
+    "giro_busqueda": 0.5,            # [rad/s] desvío máximo al buscar [supuesto] prueba 04
+    # Ve un cardumen si está a menos de esta distancia horizontal y a menos de su
+    # profundidad de buceo (profundidad útil)
+    "radio_deteccion_peces": 40.0,   # [m] [supuesto]
+    # Realce local: ve a otras aves zambulléndose. Thiebault et al. (2014) dan
+    # reacción a < 10 km en el alcatraz del Cabo; eso cubre todo el volumen de
+    # 600 m, así que toda ave que se zambulle es visible [derivado]
+    "radio_social": 1000.0,          # [m] [derivado]
+    "radio_inicio_buceo": 5.0,       # [m] horizontal; empieza a zambullirse [supuesto]
+    "radio_captura": 1.0,            # [m] [supuesto] (1 unidad, como la prueba 03)
+    # Decisión A4: recuerda la última zona con peces durante unos minutos
+    "memoria": 300.0,                # [s] [supuesto]
+    # Decisión A2: energía en unidades arbitrarias, todo [supuesto] → LHS-PRCC
+    "energia_inicial": 1.0,
+    "gasto_vuelo": 1.0 / (4 * 3600.0),     # [1/s] sin comer, muere en 4 h de vuelo
+    "gasto_buceo": 3.0 / (4 * 3600.0),     # [1/s] bucear cuesta el triple
+    "gasto_reposo": 1.0 / (24 * 3600.0),   # [1/s] en la isla
+    "ganancia_por_pez": 0.02,        # por anchoveta capturada
+    "capacidad_buche": 20,           # anchovetas antes de volver a la isla
+    "descanso_isla": 600.0,          # [s] en la isla antes de volver a salir
+    "fraccion_guanay": 2.0 / 3.0,    # resto: piqueros
+}
+
+ESPECIES = {
+    "guanay": {   # buceador de persecución
+        "buceo_maximo": BUCEO_MAXIMO["guanay"],   # [m] [fuente] Weimerskirch 2012
+        "velocidad_buceo": 5.0,                   # [m/s] [supuesto] prueba 03
+        "duracion_buceo": 40.0,                   # [s] máximo bajo el agua [supuesto]
+    },
+    "piquero": {  # buceador en picada
+        "buceo_maximo": BUCEO_MAXIMO["piquero"],  # [m] [fuente] Weimerskirch 2012
+        "velocidad_buceo": 8.0,                   # [m/s] [supuesto] picada más rápida
+        "duracion_buceo": 10.0,                   # [s] [supuesto]
+    },
 }

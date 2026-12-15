@@ -30,16 +30,24 @@ def leer_perfiles(ruta=P.RUTA_PERFILES):
 class Ambiente:
     """Estado del ambiente para un escenario de El Niño."""
 
-    def __init__(self, escenario="normal", generador=None, profundidad_oxiclina=None):
+    def __init__(self, escenario="normal", generador=None, profundidad_oxiclina=None, intensidad=None):
         """
         escenario: 'normal', 'nino_moderado' o 'nino_fuerte'.
-        profundidad_oxiclina: si se da, reemplaza la del escenario (barrido de la fase 5).
+        profundidad_oxiclina: si se da, reemplaza la del escenario.
+        intensidad: si se da (0 = normal, 1 = El Niño fuerte), la oxiclina y la
+            temperatura se interpolan entre los dos escenarios (barrido de la
+            fase 5). El escenario moderado actual es intensidad 0.5 [derivado].
         """
         if escenario not in P.ESCENARIOS:
             raise ValueError("Escenario desconocido: " + escenario)
         self.escenario = escenario
+        self.intensidad = intensidad
         self.generador = generador if generador is not None else np.random.default_rng()
         datos = P.ESCENARIOS[escenario]
+        if intensidad is not None:
+            normal = P.ESCENARIOS["normal"]["profundidad_oxiclina"]
+            fuerte = P.ESCENARIOS["nino_fuerte"]["profundidad_oxiclina"]
+            profundidad_oxiclina = normal + intensidad * (fuerte - normal)
         if profundidad_oxiclina is None:
             profundidad_oxiclina = datos["profundidad_oxiclina"]
         self.profundidad_oxiclina = float(profundidad_oxiclina)
@@ -54,6 +62,10 @@ class Ambiente:
         perfiles = leer_perfiles()
         self.perfil_profundidad = perfiles["profundidad_m"]
         self.perfil_temperatura = perfiles[datos["columna_temperatura"]]
+        if intensidad is not None:
+            normal = perfiles[P.ESCENARIOS["normal"]["columna_temperatura"]]
+            fuerte = perfiles[P.ESCENARIOS["nino_fuerte"]["columna_temperatura"]]
+            self.perfil_temperatura = (1.0 - intensidad) * normal + intensidad * fuerte
 
         self.tiempo = 0.0
         self._crear_plancton()

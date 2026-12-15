@@ -8,9 +8,9 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 - [x] Fase 1: ambiente 3D (13/12/2026)
 - [x] Fase 2: cardumen (13/12/2026)
 - [x] Fase 3: anchoveta frente al ambiente y al peligro (13/12/2026)
-- [ ] Fase 4: aves
-- [ ] Fase 5: escenarios de El Niño y experimentos
-- [ ] Fase 6: sensibilidad LHS-PRCC
+- [x] Fase 4: aves (14/12/2026)
+- [x] Fase 5: escenarios de El Niño y experimentos (14/12/2026)
+- [x] Fase 6: sensibilidad LHS-PRCC (14/12/2026)
 - [ ] Fase 7: visor 3D
 - [ ] Fase 8: autómatas y descripción del modelo
 - [ ] Fase 9: entregables y ensayo
@@ -45,7 +45,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 |---|---|---|---|---|---|
 | ☑ | C1 | Regla de vecinos | (a) métrica de Couzin (reproduce los 4 estados; lenta con N grande); (b) topológica pura (rápida, pero fragmenta y no forma toro, pruebas 02 y 05); (c) híbrida | (a) con 200-300 anchovetas-agente; (c) solo si falta velocidad | (a) métrica de Couzin, según la recomendación de este documento, 13/12/2026 |
 | ☑ | C2 | Número de anchovetas-agente | 100-300 (regla métrica) o hasta ~1 500 (topológica) | 300 en experimentos y en el visor | 300 en el modelo y 100 en el diagrama de fases (como la Fig. 3), 13/12/2026; supuesto de trabajo, revisable |
-| ☑ | C3 | Longitud corporal que fija la unidad de Couzin | buscar fuente (FishBase) o dejarla como supuesto | buscar fuente al empezar la fase 2 | 1 unidad = 1 longitud corporal = 14 cm (FishBase), 13/12/2026; supuesto de trabajo: revisar antes de la fase 4 |
+| ☑ | C3 | Longitud corporal que fija la unidad de Couzin | buscar fuente (FishBase) o dejarla como supuesto | buscar fuente al empezar la fase 2 | Revisada el 14/12/2026: cada agente es un superindividuo (Scheffer et al. 1995) de 1000 anchovetas [supuesto] y 1 unidad = 1 m [supuesto]. Con 14 cm el cardumen medía 2-3 m y las aves lo agotaban en minutos |
 
 ### Fase 3: anchoveta frente al ambiente y al peligro
 
@@ -61,21 +61,23 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
 | ☑ | A1 | Especies y agentes extra | guanay (obligatorio); piquero; depredador submarino (lobo marino o bonito) | guanay y piquero; el depredador submarino solo si sobra tiempo tras la fase 5 | anchoveta, guanay y piquero, 13/12/2026. Los demás candidatos quedan descritos en `ESTUDIO_AGENTES_Y_AMBIENTE.md` (sección 3) por si se revisan más adelante |
-| ☐ | A2 | Modelo de energía de las aves | gasto por vuelo y buceo, ganancia por presa, muerte en cero; todos supuestos | sí, simple, y todo al LHS-PRCC | |
-| ☐ | A4 | Memoria de las aves | recordar la última zona con peces durante pocos minutos / sin memoria | recordar la última zona: es la "memoria limitada" que pide el profesor | |
+| ☑ | A2 | Modelo de energía de las aves | gasto por vuelo y buceo, ganancia por presa, muerte en cero; todos supuestos | sí, simple, y todo al LHS-PRCC | sí, simple: gasto por vuelo, buceo y reposo, ganancia por presa, muerte en cero; todo [supuesto] → LHS-PRCC, 14/12/2026 |
+| ☑ | A4 | Memoria de las aves | recordar la última zona con peces durante pocos minutos / sin memoria | recordar la última zona: es la "memoria limitada" que pide el profesor | recuerdan la última zona con peces durante 300 s [supuesto] → LHS-PRCC, 14/12/2026 |
+| ☑ | A7 | Número de cardúmenes en el volumen | uno de 300 agentes; varios más pequeños | varios, para que las aves tengan entre qué elegir (la prueba 04 usaba 4 parches) | 3 cardúmenes de 100 agentes, 14/12/2026 (consultado: no estaba en las fases). Los agentes de cardúmenes distintos no se ven entre sí [supuesto] |
 
 ### Fase 5: escenarios y experimentos
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | E4 | Escala de tiempo | El cardumen usa pasos de 0.1 s (Couzin 2002): una hora simulada son 36 000 pasos (~27 min con 300 peces). Opciones: (a) corridas cortas (10-30 min simulados) solo de día; (b) paso mayor (0.5 s) con velocidades escaladas; (c) ciclo día-noche comprimido con `factor_tiempo` | medir en la fase 2 y decidir antes de la fase 5; probablemente (a) + (c) para mostrar la subida nocturna | abierta. Medido en la fase 2: 300 peces, 1.63 ms por paso (~1 min por hora simulada, sin aves); repetir en la laptop |
-| ☐ | E1 | Réplicas y duración | por ejemplo, 30 réplicas como Couzin 2002 y 1-2 horas simuladas | 30 réplicas; ajustar la duración tras medir el tiempo real de una corrida | |
+| ☑ | E4 | Escala de tiempo | El cardumen usa pasos de 0.1 s (Couzin 2002): una hora simulada son 36 000 pasos (~27 min con 300 peces). Opciones: (a) corridas cortas (10-30 min simulados) solo de día; (b) paso mayor (0.5 s) con velocidades escaladas; (c) ciclo día-noche comprimido con `factor_tiempo` | medir en la fase 2 y decidir antes de la fase 5; probablemente (a) + (c) para mostrar la subida nocturna | (a): corridas de 30 min solo de día; la subida nocturna ya se mostró en el experimento 2. Con 60 aves cada corrida tarda ~1-2 min en 2 núcleos, 14/12/2026 |
+| ☑ | E1 | Réplicas y duración | por ejemplo, 30 réplicas como Couzin 2002 y 1-2 horas simuladas | 30 réplicas; ajustar la duración tras medir el tiempo real de una corrida | 20 réplicas y 30 min simulados por nivel, 14/12/2026 |
+| ☑ | E5 | Qué varía el barrido de El Niño | solo la oxiclina; oxiclina y temperatura juntas | juntas: en el modelo la anchoveta baja por el agua cálida y la oxiclina es solo el piso | intensidad de 0 a 1: oxiclina de 50 a 120 m y temperatura interpolada entre normal y fuerte (moderado = 0.5), 14/12/2026 |
 
 ### Fase 6: LHS-PRCC
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | E2 | Parámetros, rangos y salidas | todos los [supuesto] de `AVANCE.md`; rango ±50 %; distribución uniforme o triangular | como en la PC3 (triangular ±50 %), salidas: capturas por ave, aves vivas y polarización | |
+| ☑ | E2 | Parámetros, rangos y salidas | todos los [supuesto] de `AVANCE.md`; rango ±50 %; distribución uniforme o triangular | como en la PC3 (triangular ±50 %), salidas: capturas por ave, aves vivas y polarización | triangular ±50 % (temperatura máxima 17-24 °C), 26 parámetros con uno ficticio de control, 100 muestras LHS en El Niño moderado, 30 min. Salidas: capturas por ave, energía media (en vez de aves vivas: nadie muere en 30 min) y polarización, 14/12/2026 |
 
 ### Fase 7: visor 3D
 

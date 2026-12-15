@@ -1,5 +1,7 @@
 # Fase 5: escenarios de El Niño y experimentos con réplicas
 
+**Estado:** hecha (14/12/2026). Resultados en `docs/AVANCE.md`. El colapso es un umbral entre 90 y 100 m de oxiclina.
+
 ## Objetivo
 
 Responder la pregunta central: ¿a qué profundidad del hábitat de la anchoveta colapsa la alimentación de las aves, y es gradual o un umbral?

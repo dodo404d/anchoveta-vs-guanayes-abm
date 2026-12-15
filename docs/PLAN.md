@@ -91,9 +91,9 @@ El detalle de cada fase (objetivo, dependencias, tareas, salidas y criterio de t
 | 1 | `FASE_01_ambiente_3d.md` | Volumen, límites, oxiclina por escenario, isla y plancton |
 | 2 | `FASE_02_cardumen.md` | Cardumen de Couzin, métricas y diagrama de fases (experimento 1) (hecha) |
 | 3 | `FASE_03_anchoveta_ambiente_y_huida.md` | Preferencia de profundidad, huida con memoria y contagio (experimento 2) (hecha) |
-| 4 | `FASE_04_aves.md` | Guanay y piquero, realce local, energía e isla (experimento 3) |
-| 5 | `FASE_05_escenarios_y_experimentos.md` | Barrido de El Niño con réplicas (experimento 4) |
-| 6 | `FASE_06_sensibilidad_lhs_prcc.md` | LHS-PRCC |
+| 4 | `FASE_04_aves.md` | Guanay y piquero, realce local, energía e isla (experimento 3) (hecha) |
+| 5 | `FASE_05_escenarios_y_experimentos.md` | Barrido de El Niño con réplicas (experimento 4) (hecha) |
+| 6 | `FASE_06_sensibilidad_lhs_prcc.md` | LHS-PRCC (hecha) |
 | 7 | `FASE_07_visor_3d.md` | Visor para la demo (puede ir en paralelo con 5 y 6) |
 | 8 | `FASE_08_automatas_y_documentacion.md` | Autómatas y descripción ODD |
 | 9 | `FASE_09_entregables.md` | Notebook, README, presentación y ensayo |

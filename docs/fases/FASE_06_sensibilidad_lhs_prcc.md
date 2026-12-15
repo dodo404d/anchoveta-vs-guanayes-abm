@@ -1,5 +1,7 @@
 # Fase 6: sensibilidad LHS-PRCC
 
+**Estado:** hecha (14/12/2026). Resultados en `docs/AVANCE.md`. Los parámetros que más pesan son la temperatura máxima de la anchoveta (A6) y la escala del cardumen (C3).
+
 ## Objetivo
 
 Medir qué parámetros supuestos controlan los resultados, como en la PC3 (Marino et al. 2008).
