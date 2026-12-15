@@ -29,8 +29,10 @@ Paneles:
 Teclas (atajos de los botones): espacio pausa, R reinicia, + / - velocidad,
 1 / 2 / 3 escenario, E realce local, C contagio, T recorre los grupos,
 F captura, F11 pantalla completa, Esc sale.
-Con el mouse: arrastrar sobre la escena para girar la cámara, rueda para acercar
-y clic sobre un halo o un ave para que la cámara lo siga.
+Con el mouse: arrastrar sobre la escena para girar la cámara, clic derecho
+arrastrando para desplazarla, rueda para acercar y clic sobre un halo o un ave
+para que la cámara lo siga. Las flechas también desplazan la cámara (izquierda,
+derecha, arriba y abajo en la pantalla) e Inicio la devuelve al centro.
 
 Uso (desde codigo/visor/):
   python visor.py
@@ -179,6 +181,7 @@ ICONO = {
     "nino": "\uf769", "reglas": "\uf1e0", "vista": "\uf06e", "graficas": "\uf201",
     "anchoveta": "\uf578", "ave": "\uf520", "agua": "\uf773", "estado": "\uf624",
     "general": "\uf065", "agentes": "\uf0c0", "captura": "\uf030", "ocultar": "\uf100", "mostrar": "\uf101",
+    "plegar": "\uf077", "desplegar": "\uf078",
 }
 
 
@@ -545,6 +548,9 @@ class Visor:
         self.avance_objetivo = None            # tiempo [s] al que se quiere llegar con "Avanzar"
         self.cuadros_por_segundo = 0.0
         self.arrastrando_camara = False
+        self.desplazando_camara = False        # clic derecho arrastrando
+        self.desplazamiento = np.zeros(3)      # [m] corrimiento del punto que mira la cámara
+        self.reloj_plegado = False
         self.presionado_en = None              # dónde se presionó el mouse sobre la escena
         self.matrices = None                   # matrices de la cámara del último cuadro
         self.lectura = None                    # lectura congelada de una gráfica
@@ -714,18 +720,40 @@ class Visor:
         if valor is None:
             self.seguido = None
             self.camara = list(VISTA_INICIAL)
+            self.desplazamiento = np.zeros(3)
             return
         if not self.grupos:
             return
         k = min(valor, len(self.grupos) - 1)
         centro, radio, agentes = self.grupos[k]
         self.seguido = {"tipo": "grupo", "centro": centro.copy(), "radio": radio, "agentes": agentes}
+        self.desplazamiento = np.zeros(3)
         self.camara[2] = 90.0
 
     def seguir_ave(self, indice):
         """La cámara sigue a un ave (y con ella a su bandada)."""
         self.seguido = {"tipo": "ave", "indice": int(indice)}
+        self.desplazamiento = np.zeros(3)
         self.camara[2] = 150.0
+
+    def desplazar_camara(self, derecha, arriba):
+        """
+        Corre el punto que mira la cámara en el plano de la pantalla: derecha y
+        arriba en píxeles, con un paso proporcional a la distancia (de cerca el
+        movimiento es fino, de lejos es amplio). No sale más allá de una vez y
+        media el volumen.
+        """
+        giro, inclinacion, distancia = self.camara
+        # Ejes de la pantalla en el sistema del modelo (z hacia arriba)
+        eje_derecha = np.array([math.cos(giro), math.sin(giro), 0.0])
+        eje_arriba = np.array([-math.sin(giro) * math.sin(inclinacion),
+                               math.cos(giro) * math.sin(inclinacion),
+                               math.cos(inclinacion)])
+        paso = distancia * 0.0012
+        self.desplazamiento = self.desplazamiento + paso * (derecha * eje_derecha + arriba * eje_arriba)
+        amb = self.sim.ambiente
+        limite = 1.5 * np.array([amb.largo_x, amb.ancho_y, amb.profundidad_fondo])
+        self.desplazamiento = np.clip(self.desplazamiento, -limite, limite)
 
     def cambiar_seguimiento(self):
         """Tecla T: pasa por los grupos de anchovetas (del mayor al menor) y vuelve a la vista general."""
@@ -861,10 +889,10 @@ class Visor:
         """Punto que mira la cámara: centro del volumen, del grupo seguido o del ave seguida."""
         if self.seguido is not None:
             if self.seguido["tipo"] == "grupo":
-                return self.seguido["centro"]
-            return self.sim.aves.posiciones[self.seguido["indice"]]
+                return self.seguido["centro"] + self.desplazamiento
+            return self.sim.aves.posiciones[self.seguido["indice"]] + self.desplazamiento
         amb = self.sim.ambiente
-        return np.array([amb.largo_x / 2.0, amb.ancho_y / 2.0, -60.0])
+        return np.array([amb.largo_x / 2.0, amb.ancho_y / 2.0, -60.0]) + self.desplazamiento
 
     def _camara(self):
         """Cámara en órbita alrededor del centro de la vista."""
@@ -1540,23 +1568,41 @@ class Visor:
         amb = self.sim.ambiente
         hora = amb.hora_del_dia()
         de_dia = amb.es_de_dia()
-        ancho_panel = 290.0
+        # Plegado solo queda la hora; el botón de la esquina pliega y despliega
+        ancho_panel = 190.0 if self.reloj_plegado else 290.0
         x = self.inicio_escena() + self.ancho_escena() / 2 - ancho_panel / 2
         imgui.set_next_window_pos(imgui.ImVec2(max(x, self.inicio_escena() + 10), 10))
         imgui.set_next_window_size(imgui.ImVec2(ancho_panel, 0))
         imgui.set_next_window_bg_alpha(0.88)
         imgui.begin("Reloj", None, BANDERAS_FLOTANTE)
         color = (255, 210, 90) if de_dia else (150, 170, 240)
-        dibujar_reloj(hora, color, 40.0)
+        if not self.reloj_plegado:
+            dibujar_reloj(hora, color, 40.0)
         minutos = (hora % 1.0) * 60.0
         imgui.push_font(FUENTES["negrita"], 22.0)
         icono = ICONO["dia"] if de_dia else ICONO["noche"]
+        y_hora = imgui.get_cursor_pos_y()
         centrar_texto(f"{icono}  {int(hora):02d}:{int(minutos):02d}  {'día' if de_dia else 'noche'}", c4(color))
         imgui.pop_font()
-        centrar_texto("Saltar en el tiempo, sin simular", c4(TEXTO_SUAVE))
-        elegido = botones_opcion([(t, h) for t, h in SALTOS], lambda h: False)
-        if elegido:
-            self.saltar_horas(elegido[0])
+        if not self.reloj_plegado:
+            centrar_texto("Saltar en el tiempo, sin simular", c4(TEXTO_SUAVE))
+            elegido = botones_opcion([(t, h) for t, h in SALTOS], lambda h: False)
+            if elegido:
+                self.saltar_horas(elegido[0])
+        # Botón en la esquina: arriba a la derecha desplegado, junto a la hora plegado
+        fin = imgui.get_cursor_pos()
+        alto_boton = imgui.get_frame_height()
+        y_boton = y_hora + 2 if self.reloj_plegado else 6.0
+        imgui.set_cursor_pos(imgui.ImVec2(imgui.get_window_width() - alto_boton - 6, y_boton))
+        imgui.push_style_color(imgui.Col_.button, imgui.ImVec4(0, 0, 0, 0))
+        icono_boton = ICONO["desplegar"] if self.reloj_plegado else ICONO["plegar"]
+        if imgui.button(icono_boton + "##plegar_reloj", imgui.ImVec2(alto_boton, alto_boton)):
+            self.reloj_plegado = not self.reloj_plegado
+        imgui.pop_style_color()
+        if imgui.is_item_hovered():
+            imgui.set_tooltip("Mostrar el reloj completo" if self.reloj_plegado else "Dejar solo la hora")
+        imgui.set_cursor_pos(fin)
+        imgui.dummy(imgui.ImVec2(0, 0))
         imgui.end()
 
     def fracciones_estados(self):
@@ -1648,6 +1694,14 @@ class Visor:
                 self.seleccionar(*evento.pos)
             self.arrastrando_camara = False
             self.presionado_en = None
+        elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 3:
+            if self.sobre_escena(evento.pos[0]):
+                self.desplazando_camara = True
+        elif evento.type == pygame.MOUSEBUTTONUP and evento.button == 3:
+            self.desplazando_camara = False
+        elif evento.type == pygame.MOUSEMOTION and self.desplazando_camara:
+            # La escena acompaña al mouse, como al arrastrar un mapa
+            self.desplazar_camara(-evento.rel[0], evento.rel[1])
         elif evento.type == pygame.MOUSEMOTION and self.arrastrando_camara:
             self.camara[0] -= evento.rel[0] * 0.01
             self.camara[1] = min(max(self.camara[1] + evento.rel[1] * 0.01, -1.2), 1.5)
@@ -1684,10 +1738,22 @@ class Visor:
             self.crear()
         elif tecla == pygame.K_f:
             print("Captura guardada en", self.guardar_captura())
+        elif tecla == pygame.K_HOME:
+            self.desplazamiento = np.zeros(3)
         elif tecla == pygame.K_F11:
             pygame.display.toggle_fullscreen()
             ajustar_tamano(*pygame.display.get_window_size())
         return True
+
+    def desplazar_con_flechas(self, quiere_teclado):
+        """Mientras se mantiene una flecha, la cámara se desplaza en el plano de la pantalla."""
+        if quiere_teclado:
+            return
+        teclas = pygame.key.get_pressed()
+        derecha = float(teclas[pygame.K_RIGHT]) - float(teclas[pygame.K_LEFT])
+        arriba = float(teclas[pygame.K_UP]) - float(teclas[pygame.K_DOWN])
+        if derecha or arriba:
+            self.desplazar_camara(8.0 * derecha, 8.0 * arriba)
 
     def actualizar(self):
         """Avanza la simulación lo que toca en este cuadro."""
@@ -1800,6 +1866,7 @@ def main():
             if io.want_capture_keyboard and evento.type == pygame.KEYDOWN:
                 continue
             corriendo = visor.atender_evento(evento) and corriendo
+        visor.desplazar_con_flechas(io.want_capture_keyboard)
         io.display_size = imgui.ImVec2(ANCHO, ALTO)
         renderizador.process_inputs()
         imgui.new_frame()

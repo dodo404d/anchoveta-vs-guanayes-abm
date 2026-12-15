@@ -53,6 +53,6 @@ Los botones de los paneles hacen todo; las teclas son atajos. Al pasar el mouse 
 | Guardar captura | F | PNG en `figuras/visor/` |
 | — | F11 / Esc | pantalla completa / salir |
 
-Con el mouse: arrastrar sobre la escena para girar la cámara, la rueda para acercar o alejar y un clic sobre un halo o un ave para que la cámara lo siga.
+Con el mouse: arrastrar sobre la escena para girar la cámara, clic derecho arrastrando para desplazarla (la escena acompaña al mouse), la rueda para acercar o alejar y un clic sobre un halo o un ave para que la cámara lo siga. Las flechas del teclado también desplazan la cámara mientras se mantienen presionadas, e Inicio la devuelve al centro. El botón de la esquina del reloj lo pliega para dejar solo la hora.
 
 El cambio de El Niño en vivo es gradual: la intensidad avanza 0.005 por paso, así que de normal a fuerte toma 20 s simulados. En el mar, El Niño se instala en meses; el cambio en vivo sirve para mostrar la respuesta del cardumen y de las aves, y los experimentos usan escenarios fijos.
