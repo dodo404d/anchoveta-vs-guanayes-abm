@@ -83,16 +83,16 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | V1 | Nivel gráfico | puntos y flechas / modelos low-poly | puntos y flechas: lo que se evalúa es la emergencia, no lo gráfico | |
+| ☑ | V1 | Nivel gráfico | puntos y flechas / modelos low-poly | puntos y flechas: lo que se evalúa es la emergencia, no lo gráfico | puntos y flechas (15/12/2026) |
 
 ### Fase 8: documentación
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | E3 | Formato de la descripción del modelo | protocolo ODD (Grimm et al. 2020) / descripción libre | ODD | |
+| ☑ | E3 | Formato de la descripción del modelo | protocolo ODD (Grimm et al. 2020) / descripción libre | ODD | ODD (15/12/2026) |
 
 ### Tecnología
 
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
-| ☐ | T1 | Instalar numba | sí / no | no por ahora; solo si la fase 5 resulta lenta | |
+| ☑ | T1 | Instalar numba | sí / no | no por ahora; solo si la fase 5 resulta lenta | no: las corridas largas van a Google Cloud (15/12/2026) |
