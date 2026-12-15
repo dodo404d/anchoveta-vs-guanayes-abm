@@ -1,4 +1,4 @@
-escenario,oxiclina_m,capturas_por_ave,energia_media,aves_vivas,anchovetas_vivas,profundidad_media,polarizacion,bandada_media,fraccion_zambullendo
-Normal,50,38.369 ± 3.243,1.582 ± 0.066,60.000 ± 0.000,0.992 ± 0.001,14.572 ± 0.984,0.641 ± 0.099,13.321 ± 6.199,0.419 ± 0.016
-El Niño moderado,85,39.457 ± 0.683,1.608 ± 0.023,60.000 ± 0.000,0.992 ± 0.000,14.932 ± 2.450,0.639 ± 0.084,13.971 ± 3.694,0.409 ± 0.031
-El Niño fuerte,120,0.000 ± 0.000,0.875 ± 0.000,60.000 ± 0.000,1.000 ± 0.000,95.939 ± 0.102,0.889 ± 0.005,0.000 ± 0.000,0.000 ± 0.000
+escenario,oxiclina_m,capturas_por_ave,energia_media,aves_vivas,anchovetas_vivas,profundidad_media,polarizacion,bandada_media,fraccion_zambullendo,capturas_guanay,capturas_piquero
+Normal,50,39.021 ± 1.398,1.598 ± 0.032,60.000 ± 0.000,0.992 ± 0.000,14.612 ± 1.521,0.515 ± 0.080,2.495 ± 0.477,0.409 ± 0.016,38.829 ± 1.299,39.405 ± 1.832
+El Niño moderado,85,38.896 ± 1.740,1.595 ± 0.037,60.000 ± 0.000,0.992 ± 0.000,15.540 ± 2.037,0.571 ± 0.106,2.953 ± 1.657,0.413 ± 0.018,38.730 ± 1.465,39.228 ± 2.526
+El Niño fuerte,120,0.000 ± 0.000,0.875 ± 0.000,60.000 ± 0.000,1.000 ± 0.000,95.967 ± 0.101,0.888 ± 0.007,0.000 ± 0.000,0.000 ± 0.000,0.000 ± 0.000,0.000 ± 0.000

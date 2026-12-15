@@ -12,6 +12,7 @@ factor_giro_huida,HUIDA/factor_giro,1,2,3,0
 vecinas_contagio,HUIDA/vecinas_contagio,3.5,7,10.5,1
 velocidad_vuelo,AVES/velocidad_vuelo,5,10,15,0
 radio_deteccion_ave,AVES/radio_deteccion_peces,20,40,60,0
+radio_social,AVES/radio_social,75,150,225,0
 radio_inicio_buceo,AVES/radio_inicio_buceo,2.5,5,7.5,0
 radio_captura,AVES/radio_captura,0.5,1,1.5,0
 memoria_ave,AVES/memoria,150,300,450,0

@@ -411,7 +411,7 @@ Con los estados, el cardumen de 300 anchovetas tarda ~2 ms por paso en el entorn
 
 ## Revisión del 15/12/2026 (después de la fase 6)
 
-Ajustes que salieron de revisar las fases 3 a 6. Los experimentos que cambian se corren en Google Cloud (`docs/GUIA_GOOGLE_CLOUD.md`); **los resultados de esta sección están pendientes** y las tablas de las fases 4 a 6 de arriba siguen siendo las de antes de la revisión.
+Ajustes que salieron de revisar las fases 3 a 6. Los experimentos que cambian se corrieron en Google Cloud el 15/12/2026 (`docs/GUIA_GOOGLE_CLOUD.md`; VM `c2d-highcpu-32`, 40 min). Las tablas de las fases 4 a 6 de arriba quedan como registro de la versión anterior; los resultados nuevos están al final de esta sección.
 
 ### Cambios en el modelo y en las mediciones
 
@@ -438,3 +438,31 @@ Experimento 3, experimento 4 y los dos LHS-PRCC. Los experimentos 1 y 2 no usan 
 - **1 unidad de Couzin = 1 m:** la regla de Couzin no tiene unidades. Con 14 cm por unidad el cardumen medía 2-3 m y las aves lo agotaban en minutos; con 1 m mide 10-20 m y se ve desde el aire.
 - **Velocidad:** por esa misma escala la anchoveta nada a 3 m/s (huye a 4.5 m/s), más rápido que una real. Lo que importa para el modelo es la relación entre velocidades (las aves bucean a 5-8 m/s, más rápido que la huida), no el valor absoluto. El LHS-PRCC incluye la escala y la velocidad de huida, y las dos salen significativas: el resultado depende de ellas y así se dice.
 - **Volumen comprimido:** 600 m en horizontal en lugar de los ~20 km reales de forrajeo. Por eso las aves encuentran cardúmenes en ~2 minutos incluso sin realce, y el beneficio del realce es menor que en el mar abierto.
+
+### Resultados nuevos (Google Cloud, 15/12/2026)
+
+**Experimento 3, realce local** (30 réplicas por caso; Mann-Whitney unilateral). Con radio social de 150 m el realce sigue ayudando en todos los tamaños, aunque menos que con 1000 m:
+
+| Aves | Minuto del primer hallazgo (sin → con realce) | Bandada media (sin → con) | Capturas por ave (sin → con) |
+|---|---|---|---|
+| 10 | 1.99 → 1.28 (p = 4e-05) | 1.15 → 1.35 (p = 1e-07) | 18.1 → 19.5 (p = 8e-04) |
+| 50 | 1.76 → 0.94 (p = 1e-10) | 1.77 → 2.29 (p = 8e-10) | 18.7 → 19.2 (p = 2e-03) |
+| 150 | 1.84 → 1.07 (p = 8e-10) | 3.21 → 4.41 (p = 2e-09) | 17.9 → 18.8 (p = 3e-06) |
+
+Las bandadas se miden ahora por cercanía (aves a menos de 20 m), así que son mucho más chicas que las de antes (48 aves con 150 aves), que contaban todas las aves sobre un mismo cardumen: las dos cifras no se comparan entre sí. La agregación sigue siendo emergente y significativa.
+
+**Experimento 4, barrido de El Niño** (20 réplicas por nivel). El umbral no se mueve: las capturas se mantienen en ~39 por ave hasta 85 m de oxiclina, bajan a 34 a 90 m y caen a 0 desde 100 m, cuando el cardumen baja a 75-96 m. Por especie, a 90 m el piquero cae primero (29.4 capturas frente a 36.8 del guanay): el cardumen baja a 17 m, fuera de los 10 m de buceo del piquero en parte del tiempo, pero dentro de los 32 m del guanay. Es el contraste de alcance de buceo esperado, aunque la ventana es estrecha (un solo nivel).
+
+**LHS-PRCC** (100 muestras, 27 parámetros, a los 30 min; significativo con p < 0.01; el ficticio queda en |PRCC| ≤ 0.21):
+
+| Salida | El Niño moderado | Año normal |
+|---|---|---|
+| Capturas por ave | temperatura máxima +0.71, escala −0.43, velocidad de huida −0.36 | velocidad de buceo del guanay +0.64, escala −0.61, velocidad de huida −0.56, capacidad del buche +0.43 |
+| Energía media | temperatura máxima +0.62, escala −0.44, velocidad de huida −0.38, gasto de buceo −0.31, memoria del ave −0.30 | escala −0.59, velocidad de buceo del guanay +0.58, velocidad de huida −0.54, ganancia por pez +0.47 |
+| Polarización | velocidad de huida −0.48, escala −0.43, velocidad de buceo del guanay +0.40, temperatura máxima −0.30 | escala −0.57, velocidad de buceo del guanay +0.50, memoria de amenaza −0.34, velocidad de huida −0.32, radio de captura +0.30 |
+
+- En El Niño moderado manda la temperatura máxima (supuesto A6), como antes (+0.60 → +0.71). En año normal deja de ser significativa: lejos del umbral, lo que pesa es la carrera entre el buceo del ave y la huida del pez, y la escala del cardumen. Es el resultado que justifica correr los dos escenarios.
+- El radio social no es significativo en ninguna salida ni escenario (|PRCC| ≤ 0.21): con 150 m, los resultados no dependen de su valor exacto dentro de ±50 %.
+- La escala y la velocidad de huida son significativas en los dos escenarios; se reconoce en la defensa de la escala.
+
+Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquero), `f05_series_escenarios`, `f06_prcc_final`, `f06_prcc_tiempo` y las nuevas `f06_prcc_final_normal` y `f06_prcc_tiempo_normal`.
