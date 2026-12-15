@@ -1,7 +1,7 @@
 escenario,momento,replicas,profundidad_final_media_m,profundidad_final_de_m,profundidad_final_min_m,profundidad_final_max_m
-normal,dia,30,13.16,6.36,0.76,24.01
-normal,noche,30,11.98,5.98,0.75,27.82
-nino_moderado,dia,30,11.34,4.59,0.75,21.36
-nino_moderado,noche,30,13.43,6.02,0.75,22.77
-nino_fuerte,dia,30,95.93,0.28,95.75,97.30
-nino_fuerte,noche,30,13.00,4.31,4.62,21.79
+normal,dia,30,16.98,5.24,1.20,22.61
+normal,noche,30,16.83,2.85,10.65,21.61
+nino_moderado,dia,30,18.22,5.78,1.44,30.06
+nino_moderado,noche,30,16.95,4.96,2.28,25.41
+nino_fuerte,dia,30,96.01,0.03,95.95,96.07
+nino_fuerte,noche,30,15.70,5.45,2.47,24.63

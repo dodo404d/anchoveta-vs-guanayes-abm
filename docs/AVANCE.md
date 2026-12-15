@@ -35,8 +35,8 @@ Origen: [fuente] valor tomado de una fuente leída; [derivado] calculado a parti
 | Velocidad s | 3 unidades/s | 1-5 unidades/s | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Ruido de dirección σ | 0.05 rad | 0-0.2 rad | [fuente] Couzin 2002, Fig. 3 y Tabla 1 |
 | Paso de tiempo τ | 0.1 s | fijo | [fuente] Couzin 2002 (latencia de respuesta del pez) |
-| Equivalencia de 1 unidad | 1 longitud corporal = 14 cm | — | longitud común [fuente] FishBase; la equivalencia es [supuesto] (decisión C3) |
-| Número de anchovetas-agente | 300 (100 en el experimento 1) | — | [supuesto] decisión C2; 100 como la Fig. 3 [fuente] |
+| Equivalencia de 1 unidad | 1 m; cada agente es un superindividuo de 1000 anchovetas | — | [supuesto] decisión C3 revisada en la fase 4 (Scheffer et al. 1995) → LHS |
+| Número de anchovetas-agente | 300: 3 cardúmenes de 100 (un cardumen de 300 en el experimento 2; 100 en el experimento 1) | — | [supuesto] decisiones C2 y A7 |
 | Vecinos percibidos | todas las visibles dentro de ra | — | [fuente] Couzin 2002 (decisión C1) |
 | Memoria de amenaza (pasos) | 10 | — | [supuesto] prueba 03 → LHS |
 | Radio de detección del depredador | 4 unidades (0.56 m) | — | [supuesto] prueba 03 → LHS |
@@ -72,10 +72,15 @@ Métricas (Couzin 2002, ec. 4-5): polarización p = \|Σ v_i\| / N y momento ang
 | Duración del viaje | 1.97-2.63 h | — | [por verificar] Movebank, Guañape Norte |
 | Buceos por hora | — | mediana 11, máx. 37 | [por verificar] Zavalaga 2010 |
 | Fracción del tiempo volando | — | 92 % | [por verificar] Zavalaga 2010 |
-| Distancia de reacción a otras aves (realce local) | < 10 km con < 50 aves; hasta ~40 km con 100-150 | igual | [derivado] Thiebault 2014, en alcatraz del Cabo (otra especie) → LHS |
-| Velocidad de vuelo | sin fuente | sin fuente | [supuesto] → LHS |
-| Energía inicial, gasto de vuelo y de buceo, ganancia por presa | sin fuente | sin fuente | [supuesto] → LHS |
+| Distancia de reacción a otras aves (realce local) | < 10 km con < 50 aves; hasta ~40 km con 100-150. En el modelo, 1000 m: cubre todo el volumen | igual | [derivado] Thiebault 2014, en alcatraz del Cabo (otra especie) → LHS |
+| Velocidad de vuelo | 10 m/s | igual | [supuesto] → LHS |
+| Energía (A2) | inicial 1; vuelo 1/(4 h); buceo 3/(4 h); reposo 1/(24 h); 0.02 por presa; buche de 20 anchovetas | igual | [supuesto] → LHS |
 | Número de aves-agente | 60-150 | 20-60 | [supuesto] del plan |
+| Detección de cardúmenes desde el aire | 40 m en el plano, si el cardumen está a menos del buceo máximo | igual | [supuesto] → LHS |
+| Velocidad bajo el agua | 5 m/s | 8 m/s (picada) | [supuesto]: en la escala del cardumen (huye a 4.5 m/s), prueba 03 → LHS |
+| Tiempo máximo bajo el agua | 40 s | 10 s | [supuesto] → LHS |
+| Memoria de la zona con peces (A4) | 300 s | igual | [supuesto] → LHS |
+| Proporción de especies | 2/3 de guanayes | 1/3 de piqueros | [supuesto] |
 | Masa corporal | 2 150 g | — | [por verificar] Weimerskirch 2012 |
 
 #### Escala de la simulación
@@ -256,3 +261,150 @@ Profundidad media del cardumen en los últimos 2 minutos.
 ### Tiempos
 
 Con los estados, el cardumen de 300 anchovetas tarda ~2 ms por paso en el entorno de 2 núcleos. El experimento 2 completo tardó ~25 minutos.
+
+## Fase 4: aves guaneras (14/12/2026)
+
+### Decisiones
+
+- C3 revisada: cada anchoveta-agente es un superindividuo de 1000 anchovetas (Scheffer et al. 1995) y 1 unidad = 1 m. Con 14 cm el cardumen medía 2-3 m y ~100 aves lo agotaban en minutos. Ahora un cardumen de 100 agentes mide 10-20 m y se ve desde el aire. Consecuencia: la anchoveta nada a 3 m/s (huye a 4.5 m/s), más rápido que una anchoveta real; las velocidades de buceo de las aves se fijaron en esa misma escala.
+- A7 (nueva, consultada): 3 cardúmenes de 100 agentes en vez de uno de 300. Los agentes de cardúmenes distintos no se ven entre sí.
+- A2: energía simple (vuelo, buceo, reposo, presa, muerte en cero), todo supuesto.
+- A4: el ave recuerda la última zona con peces durante 300 s.
+
+### Hecho
+
+- `codigo/modelo/aves.py`: guanay (persecución, hasta 32 m) y piquero (picada, hasta 10 m). Autómata BUSCAR → RECLUTAR → ZAMBULLIRSE → VOLVER → DESCANSAR → MUERTA, con bucle explícito por ave en orden aleatorio. El ave bajo el agua es la amenaza que ven las anchovetas (fase 3).
+- `codigo/modelo/simulacion.py`: bucle principal. Las capturas se aplican al final del paso.
+- `anchoveta.py`: superindividuos (`peces`, `capturar_pez`).
+- `verificar_aves.py`: 18 comprobaciones; pasan todas. `verificar_cardumen.py` sigue pasando sus 29.
+- `codigo/experimentos/exp3_realce_local.py`. Resultados en `resultados/exp3/` y figuras `f04_realce_local.png` y `f04_escenarios.png`.
+- Se repitió el experimento 2 con la escala nueva (resultados más abajo).
+
+### Resultados: realce local (escenario normal, de día, 10 min, 30 réplicas)
+
+| Aves | Realce | Fracción del tiempo zambulléndose | Minutos hasta el primer hallazgo | Aves por bandada (media / máximo) | Capturas por ave |
+|---|---|---|---|---|---|
+| 10 | no | 0.51 | 2.0 | 2.5 / 6 | 18.3 |
+| 10 | sí | 0.59 | 1.0 | 4.2 / 9 | 19.6 |
+| 50 | no | 0.56 | 1.8 | 10.1 / 24 | 18.6 |
+| 50 | sí | 0.61 | 0.8 | 16.2 / 42 | 19.4 |
+| 150 | no | 0.59 | 1.8 | 31.7 / 65 | 18.0 |
+| 150 | sí | 0.62 | 0.9 | 48.0 / 125 | 19.0 |
+
+- Las cuatro medidas mejoran con realce en los tres tamaños (Mann-Whitney unilateral, p entre 3.6 × 10⁻³ y 1.8 × 10⁻¹¹; detalle en `resultados/exp3/realce_pruebas.csv`).
+- Las aves encuentran peces en la mitad del tiempo y las bandadas son ~1.5-1.7 veces más grandes, sin líder ni regla de bandada. Con 150 aves, una bandada llega a reunir 125.
+- El efecto en la fracción del tiempo comiendo es menor que en la prueba 04 (de ~0.2 a ~0.5). El volumen de 600 m es pequeño frente a los 3 km de la prueba, así que incluso sin realce las aves encuentran los cardúmenes en ~2 minutos.
+- Las capturas por ave (~18-20 en 10 min) topan con el buche de 20 anchovetas: es un techo del supuesto `capacidad_buche`, no un resultado.
+
+### Resultados: simulación completa por escenario (60 aves con realce, 10 min, 10 réplicas)
+
+| Escenario | Capturas por ave | Fracción del tiempo zambulléndose | Profundidad del cardumen |
+|---|---|---|---|
+| Normal | 19.1 | 0.61 | 12.9 m |
+| El Niño moderado | 18.7 | 0.61 | 11.9 m |
+| El Niño fuerte | 0 | 0 | 95.9 m |
+
+- Corre sin errores en los tres escenarios (criterio de terminado).
+- En El Niño fuerte el cardumen baja a ~96 m en menos de 1 minuto y ninguna ave lo encuentra: queda fuera de su vista y de su buceo. Es el mecanismo que la fase 5 debe medir en corridas largas, con energía y mortalidad.
+- El escenario moderado sigue igual al normal (umbral de 20 °C, decisión A6).
+
+### Experimento 2 repetido con la escala nueva (1 unidad = 1 m)
+
+| Ataque | Huida individual | Huida contagiada | p (Mann-Whitney unilateral) |
+|---|---|---|---|
+| Desde arriba | 18.5 ± 2.2 | 12.7 ± 1.7 | 1.0 × 10⁻¹¹ |
+| Lateral | 12.1 ± 1.1 | 11.3 ± 1.3 | 0.014 |
+
+- Ahora el contagio reduce las capturas de forma significativa con los dos ataques, y el criterio de la fase 3 se cumple completo.
+- Profundidad (sin depredador): normal ~17 m de día y de noche; moderado ~18 m de día y ~17 m de noche; El Niño fuerte 96.0 m de día y 15.7 m de noche. Sigue coincidiendo con Weimerskirch et al. (2012) y Castillo et al. (2025).
+
+### Criterio de terminado
+
+- Con realce local las aves forman bandadas y comen más que sin él: cumplido (significativo en todas las medidas y tamaños).
+- Una simulación completa con los dos grupos corre sin errores en los tres escenarios: cumplido.
+
+### Limitaciones a mencionar
+
+- Superindividuos: con más de ~10 individuos por agente pueden cambiar la dinámica (Parry y Evans 2008).
+- Velocidades en la escala de Couzin (anchoveta a 3 m/s).
+- El volumen de 600 m reduce el beneficio del realce frente al mar abierto.
+
+### Tiempos
+
+3 cardúmenes de 100 agentes y 150 aves: ~5 ms por paso en el entorno de 2 núcleos (10 min simulados en ~30 s). Experimento 3: ~45 min.
+
+## Fase 5: escenarios de El Niño y experimento 4 (14/12/2026)
+
+### Decisiones
+
+- E1: 20 réplicas por nivel y 30 min simulados.
+- E4: corridas cortas, solo de día. La subida nocturna ya está medida en el experimento 2.
+- E5 (nueva, consultada): el barrido mueve la intensidad de El Niño de 0 a 1. Con ella bajan juntas la oxiclina (de 50 a 120 m) y la temperatura, interpolada entre normal y fuerte; el moderado es 0.5. Solo con la oxiclina el cardumen no se movería, porque lo que lo hunde es el agua cálida.
+
+### Hecho
+
+- `ambiente.py`: parámetro `intensidad` (oxiclina y temperatura interpoladas).
+- `simulacion.py`: argumento `cambios` para reemplazar parámetros (lo usa la fase 6) y métricas de polarización y anchovetas que quedan.
+- `codigo/experimentos/corridas.py` y `exp4_barrido_nino.py`: 9 niveles × 20 réplicas, 60 aves y 3 cardúmenes. Resultados en `resultados/exp4/` y figuras `f05_umbral.png` y `f05_series_escenarios.png`.
+
+### Resultados (60 aves, 30 min de día, 20 réplicas por nivel)
+
+| Oxiclina [m] | Capturas por ave | Profundidad del cardumen [m] | Energía media | Réplicas sin capturas |
+|---|---|---|---|---|
+| 50 (normal) | 38.4 ± 3.2 | 14.6 | 1.58 | 0 de 20 |
+| 60 | 38.7 ± 2.0 | 14.3 | 1.59 | 0 de 20 |
+| 70 | 38.6 ± 2.1 | 14.6 | 1.59 | 0 de 20 |
+| 80 | 38.8 ± 1.9 | 14.4 | 1.59 | 0 de 20 |
+| 85 (moderado) | 39.5 ± 0.7 | 14.9 | 1.61 | 0 de 20 |
+| 90 | 34.1 ± 2.4 | 16.8 | 1.48 | 0 de 20 |
+| 100 | 0 | 74.5 | 0.875 | 20 de 20 |
+| 110 | 0 | 86.9 | 0.875 | 20 de 20 |
+| 120 (fuerte) | 0 | 95.9 | 0.875 | 20 de 20 |
+
+- Respuesta a la pregunta central: dentro del modelo, la alimentación de las aves no baja de forma gradual. Se mantiene casi igual hasta 85-90 m de oxiclina y cae a cero entre 90 y 100 m. Es un umbral.
+- Mecanismo: la anchoveta evita el agua de más de 20 °C (supuesto A6). Las capas de arriba tienen casi la misma temperatura, así que la isoterma de 20 °C pasa de 14 m (oxiclina de 90 m) a 58 m (95 m) y a 76 m (100 m). El cardumen la sigue y sale del alcance del guanay (32 m) y del piquero (10 m).
+- Ninguna regla dice "abandonar la caza en El Niño": el colapso sale de la profundidad del cardumen, la vista de las aves y su límite de buceo.
+- Tabla comparativa (`resultados/exp4/tabla_escenarios.csv`): normal y moderado son iguales (38-39 capturas por ave); en El Niño fuerte, 0 capturas, la energía baja de 1 a 0.875 en 30 min y el cardumen no se fragmenta (polarización 0.89 contra 0.64).
+- Ninguna ave muere en 30 min. Al ritmo de gasto supuesto, sin comer aguantarían ~4 h de vuelo. No se afirma mortalidad: es una comparación dentro del modelo.
+- Las capturas suben en dos escalones (~20 y ~40) porque las aves llenan el buche (20 anchovetas), vuelven juntas a la isla, descansan 10 min y salen de nuevo. Es un efecto de los supuestos del buche y del descanso.
+
+### Limitaciones
+
+- La posición del umbral (90-100 m) depende de la temperatura máxima de 20 °C (supuesto A6) y del perfil interpolado. La fase 6 mide cuánto pesa.
+- Corridas de 30 min: no hay mortalidad ni ciclo día-noche.
+
+### Criterio de terminado
+
+- Cada nivel tiene 20 réplicas (E1): cumplido.
+- Las conclusiones están escritas como comparaciones dentro del modelo: cumplido.
+
+## Fase 6: sensibilidad LHS-PRCC (14/12/2026)
+
+### Decisión
+
+- E2: distribución triangular de ±50 % en torno al valor base (la temperatura máxima usa su rango de 17 a 24 °C, decisión A6). Son 26 parámetros: 25 [supuesto] más uno ficticio que no entra al modelo, como control (Marino et al. 2008). 100 muestras LHS (se pensaron 150 y se bajaron por tiempo; el mínimo para 26 parámetros es ~35). Cada muestra se corre una vez en El Niño moderado (intensidad 0.5, donde el umbral de temperatura está en juego), con 60 aves y 30 min. Salidas: capturas por ave, energía media de las aves (reemplaza a "aves vivas", porque en 30 min no muere ninguna) y polarización del cardumen.
+
+### Hecho
+
+- `codigo/sensibilidad/lhs_prcc.py`: muestreo con `scipy.stats.qmc.LatinHypercube`, distribución triangular por transformada inversa y PRCC propio (rangos, residuos de regresión lineal y correlación de los residuos; p-valor con t de Student). Se comprobó con datos inventados: recupera +0.93 y −0.87 en los parámetros que influyen y ~0 en los que no.
+- Resultados en `resultados/lhs_prcc/` (muestras, distribuciones, corridas y `prcc.csv`) y figuras `f06_prcc_final.png` y `f06_prcc_tiempo.png`.
+- El entorno se reinició a mitad del análisis. Como las corridas se guardan una por una, se retomó desde la 43 sin repetir nada.
+
+### Resultados (PRCC a los 30 min; significativo con p < 0.01)
+
+| Salida | Parámetros significativos (PRCC) |
+|---|---|
+| Capturas por ave | temperatura máxima +0.60; escala del cardumen −0.49; velocidad de huida −0.33 |
+| Energía media de las aves | escala −0.56; temperatura máxima +0.52; velocidad de huida −0.38; ganancia por presa +0.33; velocidad de buceo del piquero +0.31 |
+| Polarización del cardumen | temperatura máxima −0.41; escala −0.40; velocidad de huida −0.30 |
+
+- Control: el parámetro ficticio no es significativo en ninguna salida (PRCC entre −0.15 y −0.03; p > 0.2).
+- Los PRCC son estables en el tiempo (de 5 a 30 min), así que el resultado no depende del momento en que se mide.
+- La temperatura máxima de la anchoveta (A6) es lo que más controla la alimentación de las aves: con más tolerancia al calor, el cardumen se queda arriba y las aves comen más. Es el mismo mecanismo del umbral de la fase 5, y confirma que la posición de ese umbral depende de este supuesto. Es el parámetro que más conviene buscar en la literatura.
+- La escala del cardumen (C3) pesa en contra de las aves: con unidades más grandes la anchoveta nada más rápido en metros por segundo y el cardumen es más grande. La velocidad de huida también protege a la anchoveta. Las dos son las limitaciones de escala anotadas en la fase 4.
+- Los parámetros de energía, buche, memoria y detección de las aves no son significativos para las capturas en este escenario.
+- 15 de las 100 muestras terminaron sin capturas: son las de temperatura máxima baja, donde incluso el moderado hunde el cardumen.
+
+### Criterio de terminado
+
+- Tabla de PRCC con p-valores para las salidas principales: cumplido (`resultados/lhs_prcc/prcc.csv`, 3 salidas × 26 parámetros × 6 tiempos). La salida "aves vivas" se reemplazó por la energía media (decisión E2).

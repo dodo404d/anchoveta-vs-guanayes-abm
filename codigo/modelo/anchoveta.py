@@ -186,6 +186,8 @@ class Cardumen:
         self.amenaza = np.zeros((self.numero, 3))
         self.estados = np.full(self.numero, NADAR)
         self.comido = np.zeros(self.numero)
+        # Superindividuos (decisión C3): anchovetas que quedan en cada agente
+        self.peces = np.full(self.numero, p["peces_por_agente"], dtype=int)
         self._respetar_limites()
 
     def radios(self):
@@ -328,9 +330,22 @@ class Cardumen:
         """Quita del cardumen a las anchovetas capturadas."""
         quedan = np.ones(self.numero, dtype=bool)
         quedan[np.atleast_1d(indices)] = False
-        for nombre in ("posiciones", "direcciones", "alerta", "amenaza", "estados", "comido"):
+        for nombre in ("posiciones", "direcciones", "alerta", "amenaza", "estados", "comido", "peces"):
             setattr(self, nombre, getattr(self, nombre)[quedan])
         self.numero = int(quedan.sum())
+
+    def capturar_pez(self, indice):
+        """
+        Un ave atrapa una anchoveta del superindividuo indicado. Si el agente se
+        queda sin peces, sale del modelo.
+        """
+        self.peces[indice] -= 1
+        if self.peces[indice] <= 0:
+            self.eliminar(indice)
+
+    def total_peces(self):
+        """Anchovetas que quedan en el cardumen."""
+        return int(self.peces.sum())
 
     def fraccion_estados(self):
         """Fracción de anchovetas en cada estado (diccionario)."""

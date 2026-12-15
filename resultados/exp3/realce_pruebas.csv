@@ -1,0 +1,13 @@
+aves,medida,sin_realce_media,sin_realce_de,con_realce_media,con_realce_de,hipotesis_con_realce,p_valor
+10,fraccion_comiendo,0.5111,0.0480,0.5895,0.0549,greater,4.77e-07
+10,minuto_primer_hallazgo,2.0383,0.6548,0.9507,0.3030,less,8.49e-09
+10,bandada_media,2.4607,0.4487,4.2106,1.3441,greater,1.11e-09
+10,capturas_por_ave,18.2567,1.2792,19.5967,0.5537,greater,1.90e-06
+50,fraccion_comiendo,0.5588,0.0290,0.6051,0.0483,greater,6.68e-06
+50,minuto_primer_hallazgo,1.7782,0.3744,0.8230,0.2046,less,1.84e-11
+50,bandada_media,10.0662,0.4958,16.2026,5.4151,greater,1.11e-09
+50,capturas_por_ave,18.5513,0.7850,19.3707,0.5321,greater,1.42e-05
+150,fraccion_comiendo,0.5906,0.0420,0.6176,0.0428,greater,3.64e-03
+150,minuto_primer_hallazgo,1.8247,0.4849,0.9418,0.2309,less,1.84e-11
+150,bandada_media,31.6558,2.0872,47.9595,17.6243,greater,1.60e-09
+150,capturas_por_ave,18.0420,0.8725,18.9773,0.8877,greater,8.16e-06

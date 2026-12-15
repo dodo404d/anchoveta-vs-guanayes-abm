@@ -44,6 +44,7 @@ PASOS_FORMACION = 300         # el cardumen se forma antes del ataque (30 s) [su
 PASOS_ATAQUE = 1500           # 150 s de ataque, como la prueba 03 [supuesto]
 PASOS_PROFUNDIDAD = 6000      # 10 min simulados [supuesto]
 CADA = 10                     # pasos entre mediciones
+NUMERO = 300                  # un cardumen con las 300 anchovetas-agente (C2)
 
 CONDICIONES = {
     # nombre: (lado del ataque o None, contagio)
@@ -124,7 +125,7 @@ def correr_ataque(tarea):
     lado, contagio = CONDICIONES[nombre]
     generador = generador_de(1, indice, replica)
     ambiente = Ambiente("normal", generador)
-    cardumen = Cardumen(ambiente, generador, contagio=contagio)
+    cardumen = Cardumen(ambiente, generador, numero=NUMERO, contagio=contagio)
     for _ in range(PASOS_FORMACION):
         cardumen.paso()
         ambiente.actualizar(P.CARDUMEN["paso_tiempo"])
@@ -169,7 +170,7 @@ def correr_profundidad(tarea):
     ambiente = Ambiente(escenario, generador)
     if noche:
         ambiente.tiempo = SEGUNDOS_HASTA_NOCHE
-    cardumen = Cardumen(ambiente, generador)
+    cardumen = Cardumen(ambiente, generador, numero=NUMERO)
     serie = []
     for t in range(1, PASOS_PROFUNDIDAD + 1):
         cardumen.paso()
@@ -305,7 +306,7 @@ def figura_ataque_series(plt):
     """Fracción de anchovetas huyendo y distancia al vecino más cercano en el tiempo."""
     filas = leer_csv(os.path.join(SALIDA, "ataque_series.csv"))
     fig, ejes = plt.subplots(1, 2, figsize=(11, 4), sharex=True)
-    claves = (("huyendo", "fracción de anchovetas huyendo"), ("vecino", "vecino más cercano [longitudes corporales]"))
+    claves = (("huyendo", "fracción de anchovetas huyendo"), ("vecino", "vecino más cercano [unidades = m]"))
     for eje, (clave, titulo) in zip(ejes, claves):
         for color, nombre in zip(COLORES, CONDICIONES):
             datos = [f for f in filas if f["condicion"] == nombre]

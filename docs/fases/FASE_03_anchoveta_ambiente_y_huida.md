@@ -1,5 +1,7 @@
 # Fase 3: anchoveta frente al ambiente y al peligro
 
+**Estado:** hecha (13/12/2026). Resultados en `docs/AVANCE.md`. Con la escala de la fase 4 (1 unidad = 1 m) se repitió el experimento 2: el contagio reduce las capturas de forma significativa con los dos tipos de ataque.
+
 ## Objetivo
 
 Agregar a la anchoveta lo que la conecta con El Niño y con los depredadores: preferencia de profundidad, alimento y huida con memoria corta. Demostrar que la evasión colectiva emerge.

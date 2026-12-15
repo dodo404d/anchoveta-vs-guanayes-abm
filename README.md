@@ -37,9 +37,13 @@ python procesar_perfiles.py       # perfiles por escenario
 cd ../modelo
 python verificar_ambiente.py      # comprobaciones y figuras del ambiente
 python verificar_cardumen.py      # comprobaciones del cardumen
+python verificar_aves.py          # comprobaciones de las aves y la simulación
 cd ../..
 python codigo/experimentos/exp1_diagrama_fases.py   # experimento 1 (tarda; ver codigo/experimentos)
-python codigo/experimentos/exp2_ataque.py           # experimento 2 (unos 25 min en 2 núcleos)
+python codigo/experimentos/exp2_ataque.py           # experimento 2 (unos 40 min en 2 núcleos)
+python codigo/experimentos/exp3_realce_local.py     # experimento 3 (unos 45 min en 2 núcleos)
+python codigo/experimentos/exp4_barrido_nino.py     # experimento 4 (unas 3 h en 2 núcleos)
+python codigo/sensibilidad/lhs_prcc.py              # LHS-PRCC (unas 1.5 h en 2 núcleos)
 ```
 
-El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0, 1, 2 y 3. Los prototipos del estudio previo están en `pruebas/`.
+El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 6. Los prototipos del estudio previo están en `pruebas/`.

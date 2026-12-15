@@ -18,10 +18,10 @@ Se sigue el modelado orientado a patrones (Grimm et al. 2005, Science 310: 987-9
 | Patrón | Escala | Evidencia | Estado |
 |---|---|---|---|
 | P1. Estados del cardumen: enjambre, toro y grupo paralelo según Δro y Δra | individuo → grupo | Couzin et al. 2002, Fig. 3 | reproducido en la prueba 02 |
-| P2. La huida contagiada reduce capturas y abre un hueco alrededor del depredador | grupo | Handegard et al. 2012; Couzin 2002 | prueba 03; en el experimento 2 solo con ataque desde arriba |
-| P3. Bandadas de caza sin líder por realce local, más grandes cuanto más aves hay | aves | Thiebault et al. 2014; Veit y Harrison 2017 | reproducido en la prueba 04 |
+| P2. La huida contagiada reduce capturas y abre un hueco alrededor del depredador | grupo | Handegard et al. 2012; Couzin 2002 | experimento 2 (con la escala de la fase 4): significativo con ataque desde arriba y lateral |
+| P3. Bandadas de caza sin líder por realce local, más grandes cuanto más aves hay | aves | Thiebault et al. 2014; Veit y Harrison 2017 | experimento 3 (fase 4): bandadas de 4, 16 y 48 aves de media con 10, 50 y 150 aves |
 | P4. Cardúmenes someros en año normal (3-34 m) y profundos en El Niño (75-120 m de mayor abundancia; hasta 190 m) | columna de agua | Weimerskirch et al. 2012; Castillo et al. 2025 | emerge en el experimento 2 (fase 3): ~13 m en año normal, ~96 m de día y ~13 m de noche en El Niño fuerte |
-| P5. La accesibilidad de la anchoveta (profundidad de la oxiclina) controla a las aves | población | Barbraud et al. 2018; Bertrand et al. 2010 | es la salida del experimento 4 |
+| P5. La accesibilidad de la anchoveta (profundidad de la oxiclina) controla a las aves | población | Barbraud et al. 2018; Bertrand et al. 2010 | experimento 4 (fase 5): umbral entre 90 y 100 m de oxiclina; de ~34 capturas por ave a 0 |
 
 Conclusión: el realismo se pone en lo que conecta esos patrones (profundidades en metros, alcance de buceo por especie, percepción y memoria limitadas, oxiclina por escenario) y se deja fuera todo lo demás.
 
