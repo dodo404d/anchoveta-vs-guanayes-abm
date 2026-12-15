@@ -22,4 +22,8 @@ Mostrar en vivo, en la laptop, la emergencia que las fases 2-5 midieron.
 
 ## Criterio de terminado
 
-- Corre a ≥ 25 cuadros por segundo con el número de agentes acordado (prueba 01: ~1 000-1 500 anchovetas caben en 33 ms por cuadro con la regla topológica).
+- Corre a ≥ 25 cuadros por segundo con el modelo final: 3 cardúmenes de 100 anchovetas-agente (regla métrica, decisión C1) y 60 aves, a 1 paso de simulación por cuadro. (Antes decía 1 000-1 500 anchovetas con la regla topológica, cifra de la prueba 01 que ya no corresponde al modelo; ajustado el 15/12/2026.)
+
+## Estado
+
+Terminada el 15/12/2026 (ver `docs/AVANCE.md`).

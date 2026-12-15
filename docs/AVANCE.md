@@ -466,3 +466,151 @@ Las bandadas se miden ahora por cercanía (aves a menos de 20 m), así que son m
 - La escala y la velocidad de huida son significativas en los dos escenarios; se reconoce en la defensa de la escala.
 
 Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquero), `f05_series_escenarios`, `f06_prcc_final`, `f06_prcc_tiempo` y las nuevas `f06_prcc_final_normal` y `f06_prcc_tiempo_normal`.
+
+## Fase 7: visor 3D (15/12/2026)
+
+### Decisiones
+
+- G2: el profesor sí pide artículo, con figuras. Antes de escribirlo, el equipo prueba el modelo en el visor.
+- G4: la paleta y el flujo de Canva quedan para el final.
+- El criterio de la fase 7 se ajustó al modelo final: 3 cardúmenes de 100 anchovetas-agente (regla métrica) y 60 aves, en lugar de las 1 000-1 500 anchovetas de la prueba 01 con la regla topológica.
+- V2: botones dibujados con pygame. Se hizo una previa con Dear ImGui (imgui-bundle) solo para comparar; queda fuera del repositorio.
+- V3: para la velocidad, primero se optimiza el código sin cambiar resultados. El modo reproducción (corrida larga calculada en la nube y reproducida en el visor) y la mezcla de los dos quedan anotados en `DECISIONES_PENDIENTES.md`, sin hacerse.
+- V4: el mismo color para todos los cardúmenes; el color indica el estado de cada anchoveta.
+
+### Hecho
+
+- `codigo/visor/visor.py`:
+  - zonas del agua como bloques: agua más caliente que 20 °C (naranja, solo cuando existe) y agua sin oxígeno bajo la oxiclina (rojo); entre los dos queda la franja habitable;
+  - isla con regla de buceo (10 m del piquero y 32 m del guanay) y etiquetas de los límites;
+  - anchovetas como flechas y aves como puntos, con color por estado; halo alrededor de cada grupo de anchovetas, con una línea vertical que marca su profundidad;
+  - estela de las aves (sus últimos ~10 s) y una línea de cada ave que recluta hacia el ave zambulléndose que sigue (la regla de realce local, solo dibujada);
+  - color del cielo según la hora;
+  - panel lateral con botones (pausa, reinicio, +5 min, velocidad x1-x64, escenario, deslizador de intensidad de El Niño de 0 a 1, hora de inicio 07:00 o 17:45, realce local, contagio, cámara, capas y captura) y cuatro gráficas en el tiempo (profundidad del cardumen con los límites de buceo, la isoterma y la oxiclina; capturas por especie; energía media; polarización);
+  - ventana que se maximiza, se estira y pasa a pantalla completa (F11); `--pantalla` elige el monitor.
+- La hora de inicio se cambia solo dentro del proceso del visor; el modelo no cambia.
+- Optimización del modelo sin cambiar resultados: la percepción de amenazas y la elección de estados de la anchoveta van vectorizadas, el contagio recorre listas de Python y algunas normas y recortes usan operaciones equivalentes con menos costo por llamada. El estado final de tres corridas de prueba (3000 pasos, dos escenarios, 60 y 150 aves) es idéntico bit a bit antes y después, y las tres verificaciones pasan. Tiempo por paso con 60 aves: de 6.8 a 4.9 ms; con 150 aves, de 10.7 a 7.9 ms.
+- Capturas en `figuras/visor/` (semilla 1): `f07_normal_volumen.png` y `f07_normal_grupo.png` (5 min), `f07_nino_fuerte_lateral.png` (5 min) y `f07_nino_fuerte_anochecer.png` (inicio a las 17:45, 25 min).
+
+### Criterio de terminado
+
+- 32-42 cuadros por segundo en la laptop (i5-13420H, segundo monitor) con 60 aves y 3 cardúmenes de 100, a 1 paso por cuadro, en el escenario normal y en El Niño fuerte: cumplido (≥ 25). A x16 avanza ~15 veces más rápido que el tiempo real.
+
+### Lo que se ve
+
+- Año normal: el cardumen está a ~13 m, dentro del alcance de las dos aves; la mayoría de las aves se zambulle y aparecen bandadas.
+- El Niño, intensidad 0.70: el agua está a más de 20 °C hasta los 72 m y el cardumen se queda justo debajo; las aves no capturan nada.
+- El Niño fuerte desde las 17:45: de día el cardumen está a ~96 m; a las 18:00 las aves vuelven a la isla y el cardumen sube a ~14 m (Castillo et al. 2025 describen la subida nocturna).
+
+### Observación sobre la energía de las aves
+
+- No se encontró cuánto aguantan sin comer el guanay ni el piquero. Para el cormorán grande en el Ártico se estimó que sus reservas alcanzaban para unos 3 días al final del invierno (Grémillet et al. 2005, J. Exp. Biol., doi:10.1242/jeb.01884) [por verificar en el texto completo]. El gasto supuesto del modelo (muerte tras ~4 h de vuelo sin comer, decisión A2) es mucho más rápido que eso. Como las corridas duran 30 min y no se afirma mortalidad, no cambia los resultados, pero hay que decirlo así.
+
+## Visor: segunda ronda (15/12/2026)
+
+### Decisiones
+
+- A8: las aves se evalúan con corridas de 30 min y la energía como indicador; no se usa un modelo en dos escalas, porque en El Niño fuerte el día de muerte saldría solo de las reservas y el gasto supuestos.
+- V5: El Niño se cambia en vivo, sin reiniciar, de forma gradual (0.005 de intensidad por paso; de normal a fuerte en 20 s simulados). El Niño real se instala en meses: el cambio en vivo es solo para la demostración, y los experimentos siguen con escenarios fijos.
+- V6: clic sobre un halo o un ave para seguirlo con la cámara; el botón "Vista general" vuelve a la vista del inicio.
+
+### Hecho
+
+- `ambiente.py`: método `cambiar_intensidad`, que mueve la oxiclina, interpola la temperatura y recorta el plancton al nuevo hábitat (las celdas nuevas vuelven a crecer con la recuperación normal). Con intensidad 0, 0.5 y 1 da la misma oxiclina, temperatura (diferencia < 4·10⁻¹⁵ °C) y plancton que los escenarios fijos. Las corridas que no lo llaman no cambian: las tres corridas de referencia siguen idénticas bit a bit y las tres verificaciones pasan.
+- `visor.py`:
+  - bloque celeste de agua apta (fría y con oxígeno), entre el agua caliente (o la superficie) y la oxiclina;
+  - reloj de agujas arriba al centro, con la hora y si es de día o de noche;
+  - escenario y deslizador de El Niño en vivo; cada cambio queda marcado con una línea vertical morada en las gráficas;
+  - seguimiento por clic de un grupo de anchovetas (se busca en cada cuadro el halo más cercano a su centro anterior, porque el grupo se divide y se junta) o de un ave; anillo amarillo sobre lo que se sigue y cámara que se mueve sin saltos;
+  - gráficas con números en el eje vertical; al pasar el mouse muestran una lectura con el minuto, la hora, el valor y qué significa; la lectura queda fija aunque la gráfica siga avanzando, y cambia cuando el mouse se mueve;
+  - ayuda breve al pasar el mouse por los botones (realce local, contagio, horas de inicio, capas, vista general y +5 min).
+- La previa con Dear ImGui tiene los mismos cambios (fuera del repositorio).
+
+### Grupos de anchovetas: ¿es realista que se dividan y se junten?
+
+- Los halos unen anchovetas-agente a menos de 5 m; no son los 3 cardúmenes del modelo. Los grupos se dividen con los ataques (huida contagiada) y se vuelven a juntar por la atracción de Couzin. Nada en las reglas habla de grupos: es emergente.
+- Es coherente con lo observado. En la anchoveta, los cardúmenes miden de metros a decenas de metros y se agrupan en conjuntos de cardúmenes de escala kilométrica (Bertrand et al. 2008, Prog. Oceanogr. 79: 264-277) [resumen verificado]. Handegard et al. (2012) vieron con sonar que los ataques en grupo fragmentan el cardumen, y Weber et al. (2014) observaron con ecosonda multihaz un grupo de peces que se dividió y se volvió a unir [resumen verificado].
+- Escala: un cardumen de 100 agentes representa 100 000 anchovetas (superindividuos de 1000, decisión C3) y mide 10-20 m, dentro del rango de un cardumen real. Los 3 cardúmenes juntos (300 000 anchovetas en 600 × 600 m) equivalen a un pequeño conjunto de cardúmenes.
+- Limitación (supuesto de A7): los agentes de cardúmenes distintos no se ven entre sí, así que dos grupos de cardúmenes distintos se cruzan sin unirse. Dentro de un mismo cardumen sí se unen.
+
+## Visor: tercera ronda (15/12/2026)
+
+### Decisiones
+
+- V7: botones para saltar en el tiempo (+30 min, +1 h, +3 h, +6 h) en un apartado propio, separado de "+5 min", porque hacen cosas distintas: "+5 min" simula cada paso y el salto no simula.
+- V8: al reiniciar el visor, el cardumen aparece donde lo dejarían las reglas y no siempre a 7 m.
+
+### Hecho
+
+- `ambiente.py`:
+  - `profundidad_isoterma`: la función pasó del visor al ambiente;
+  - `desfase` del reloj y `saltar(segundos)`: adelanta la hora y recupera el plancton con la solución exacta de dP/dt = r (K - P).
+- `simulacion.py`:
+  - `profundidad_habitable`: de día con agua más caliente que 20 °C arriba, 5 m bajo la isoterma, sin bajar de 12 m sobre la oxiclina; de noche o sin agua caliente, 7 m (Weimerskirch et al. 2012) [derivado de las reglas]. En El Niño fuerte de día da 101 m, y el cardumen queda cerca de 99 m al minuto, sin el descenso inicial desde 7 m;
+  - opción `inicio_habitable` (falsa por defecto);
+  - `Simulacion.saltar`: además del ambiente, vence las memorias (huida de la anchoveta, recuerdo y descanso de las aves). Posiciones, energía y capturas no cambian.
+- Las tres corridas de referencia siguen idénticas bit a bit y las tres verificaciones pasan: los experimentos no usan nada de esto.
+- `visor.py`:
+  - de noche, el agua más caliente que 20 °C se marca solo con su borde, y la columna sobre la oxiclina se ve apta; la leyenda y las etiquetas dicen "de noche no lo evita";
+  - los saltos quedan marcados en las gráficas con una línea blanca; el eje sigue en minutos simulados y el estado muestra las horas saltadas;
+  - el reloj baja debajo del texto de estado cuando la ventana es angosta.
+- Prueba: El Niño fuerte desde las 07:00, salto de +12 h a las 19:00. En 2 min simulados las 60 aves vuelven a la isla y el cardumen sube de ~100 a 13 m.
+
+### Agua caliente de noche
+
+- En el modelo, el perfil de temperatura no cambia entre el día y la noche: es el de las botellas IMARPE de un día y la climatología. Lo que cambia de noche es la conducta: la anchoveta no evita el agua caliente (Castillo et al. 2025; parámetro `evita_calor_de_noche`). El ciclo diario de temperatura del mar afecta sobre todo a los primeros metros [por verificar].
+
+## Visor: paneles con Dear ImGui (15/12/2026)
+
+### Decisión
+
+- V2 cambia: tras probar los dos paneles, el equipo eligió Dear ImGui (imgui-bundle 1.93.101, con ImPlot para las gráficas). Entra a `requirements.txt`; el panel de pygame se retira.
+
+### Hecho
+
+- `visor.py`: la escena 3D sigue con pygame y PyOpenGL; todos los textos y paneles pasan a ImGui:
+  - tema oscuro con acento celeste y letra Roboto (incluida en imgui-bundle);
+  - panel de estado arriba a la izquierda, sin repetir lo que ya está en los controles (oxiclina, reglas, velocidad);
+  - reloj arriba al centro con los saltos en el tiempo;
+  - leyenda plegable abajo a la izquierda, con barras que cambian durante la simulación: fracción de anchovetas y de aves en cada estado, y fracción de anchovetas en cada zona del agua, con su profundidad, temperatura y oxígeno;
+  - panel derecho con botones agrupados, el estado activo resaltado y las gráficas en pestañas (todas juntas o una sola más grande).
+- El oxígeno de la leyenda es el del modelo: sobre la oxiclina, al menos 0.8 mL/L; debajo, menos (umbral de Bertrand et al. 2010). No se muestra un perfil de oxígeno medido, porque las botellas IMARPE ponen el umbral a 84 m en 1996 y el modelo usa 50 m (decisión D1).
+- 54-57 cuadros por segundo en el segundo monitor, a x1 (antes 32-37): ya no se copia una imagen del panel en cada cuadro.
+- Rediseño (15/12/2026): el estado y la leyenda pasan a una columna fija a la izquierda, que se puede ocultar, y la escena 3D se dibuja entre la columna y el panel derecho, así ningún panel la tapa. Secciones plegables en los dos lados, íconos de Font Awesome (incluidos en imgui-bundle) y las cuatro gráficas una debajo de otra con barra de desplazamiento. ~36 cuadros por segundo a 1600 × 900 en la pantalla principal.
+- Revisado a pedido del equipo: con El Niño de día el cardumen oscila en el borde de los 20 °C (supuesto A6) y no baja a la zona sin oxígeno. Es lo que dicen las reglas: la anchoveta solo baja mientras el agua pasa de 20 °C y la oxiclina la empuja hacia arriba. Medido a intensidad 0.75 y 1: 57 % del tiempo en PROFUNDIZAR y 43 % en NADAR, profundidad media a 0.3 m de la isoterma, y el pez más hondo 16-23 m sobre la oxiclina.
+
+## Margen térmico y aprendizaje entre viajes (15/12/2026)
+
+### Decisiones
+
+- A9: la anchoveta empieza a evitar el agua 1 °C antes de su máximo (`anticipacion_temperatura`, [supuesto], rango 0-2 °C en el LHS-PRCC). El peso hacia abajo crece de 0 en 19 °C a 1 en 21 °C. Con 0 se recupera la regla anterior.
+- A10: cada especie elige el rumbo de salida con su propia regla (Weimerskirch et al. 2010, PLoS ONE 5: e9928):
+  - guanay: la balsa de la colonia guarda el rumbo de cada guanay que volvió con peces durante `memoria_balsa` = 30 min [supuesto]; al salir toma el promedio circular de esos rumbos, con un desvío de hasta ±0.35 rad [supuesto], y vuela en esa dirección hasta ver peces o llegar al borde;
+  - piquero: guarda el sitio de su último viaje con peces y vuelve a él al salir; lo olvida tras un viaje sin peces ("gana-se-queda, pierde-cambia", [supuesto]).
+  - Con `aprendizaje=False` las aves salen al azar, como antes. Cada viaje queda registrado en `Aves.viajes` (salida, llegada, capturas, segundos hasta la primera zambullida y regla usada).
+- A11 (abierta): en El Niño las aves no llenan el buche y no vuelven a la isla en el día, así que no hay viajes de los que aprender.
+
+### Pruebas cortas (2 h simuladas, 60 aves, una corrida por caso, en la laptop)
+
+| Caso | Capturas por guanay (sin / con) | Capturas por piquero (sin / con) | Viajes terminados (sin / con) |
+|---|---|---|---|
+| Año normal, semilla 1 | 128.8 / 137.8 | 131.2 / 159.4 | 374 / 426 |
+| Año normal, semilla 2 | 131.3 / 126.1 | 153.2 / 153.5 | 390 / 388 |
+| El Niño moderado, semilla 1 | 4.9 / 4.9 | 1.8 / 1.8 | 0 / 0 |
+
+- En año normal no hay un efecto claro: todas las salidas encuentran peces en ~20-45 s, así que aprender el rumbo casi no ahorra búsqueda. Con dos semillas, la diferencia cambia de signo.
+- En El Niño moderado ningún ave terminó un viaje, por A11.
+- Margen térmico (10 min simulados, después de 2 min): con intensidad 0.75, la fracción de anchovetas sobre 20 °C bajó de 0.57 a 0.00 y la profundidad media pasó de 78.6 a 89.8 m (isoterma de 20 °C a 78.7 m, oxiclina a 102 m). Con intensidad 1, de 95.9 a 108.2 m (oxiclina a 120 m). El vaivén de ±2 m de la profundidad media sigue: es el movimiento del propio cardumen.
+- Estos cambios alteran los resultados: los experimentos 3 y 4 y los dos LHS-PRCC de la nube se hicieron con el modelo anterior y deben repetirse (en Google Cloud, consultando antes).
+- Visor: botón "Aprendizaje" en Reglas, línea azul con el rumbo de la balsa y puntos verdes en los sitios que recuerdan los piqueros, con su leyenda.
+
+## Visor: formas por especie y preparación de los modelos de Blender (15/12/2026)
+
+- Cada especie tiene su forma (`codigo/visor/formas.py`): guanay como esfera (80 caras) y piquero como octaedro alargado hacia su rumbo. Las dos van sombreadas y con el color del estado, dibujadas 8 veces más grandes que en la realidad (`ESCALA_AVE`). Al zambullirse se inclinan hacia abajo.
+- Panel "Nuestros agentes" en la columna izquierda: la anchoveta, el guanay y el piquero girando, con su nombre científico, cuántos agentes hay y su regla principal.
+- Lector de `.obj` de Blender, con colores del `.mtl` y poses opcionales de buceo y posado. Si hay un modelo, reemplaza a la forma simple en la escena y en el panel, y el estado se marca con un punto sobre el ave. Probado con un `.obj` de prueba. Guía en `docs/GUIA_BLENDER.md`, con tres opciones por especie; se recomienda la de vuelo y buceo.
+- Los nombres de la regla de buceo y de los límites del agua ya no se encuentran entre sí (por ejemplo "guanay 32 m" y "20 °C a 38 m").
+- ~33 cuadros por segundo a 1600 × 900.
+- Paneles más limpios: sin el contador de cuadros por segundo en la columna izquierda, el detalle de cada zona del agua aparece al pasar el mouse, y Simulación, Reglas y Vista empiezan plegadas en el panel derecho.
+- Previas de los modelos para elegir: 3 estilos (facetado, suave, origami) × 3 poses (vuelo, buceo, posado) por especie, armadas por código y renderizadas en Blender 5.3. Quedan como material de trabajo, fuera del repositorio.
+

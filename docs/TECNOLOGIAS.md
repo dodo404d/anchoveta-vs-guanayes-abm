@@ -12,6 +12,7 @@ Todo corre en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB d
 | Figuras y curvas en el tiempo | matplotlib | 3.10.8 | instalado |
 | Ventana, teclado y ratón del visor | pygame-ce | 2.5.8 | instalado |
 | Dibujo 3D del visor | PyOpenGL | 3.1.10 | instalado |
+| Paneles del visor (botones, gráficas, leyenda) | imgui-bundle (Dear ImGui + ImPlot) | 1.93.101 | instalado (decisión V2) |
 | Réplicas en paralelo | `multiprocessing` (biblioteca estándar) | — | incluido en Python |
 | Sensibilidad | LHS-PRCC en Python (`scipy.stats.qmc.LatinHypercube` y correlación de rangos parcial), como en la PC3 | — | por programar en la fase 6 |
 | Notebook final | Jupyter | — | por confirmar si está instalado |
