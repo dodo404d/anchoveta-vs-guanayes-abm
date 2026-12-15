@@ -25,11 +25,12 @@ from aves import Aves, ZAMBULLIRSE
 def parametros_con_cambios(cambios=None):
     """
     Copias de los diccionarios de parametros.py con los cambios pedidos.
-    Devuelve (CARDUMEN, ANCHOVETA, HUIDA, AVES, ESPECIES).
+    Devuelve (CARDUMEN, ANCHOVETA, HUIDA, AVES, ESPECIES); AVES lleva además
+    los parámetros de APRENDIZAJE.
     """
     import copy
     tablas = {"CARDUMEN": dict(P.CARDUMEN), "ANCHOVETA": dict(P.ANCHOVETA), "HUIDA": dict(P.HUIDA),
-              "AVES": dict(P.AVES), "ESPECIES": copy.deepcopy(P.ESPECIES)}
+              "AVES": dict(P.AVES), "ESPECIES": copy.deepcopy(P.ESPECIES), "APRENDIZAJE": dict(P.APRENDIZAJE)}
     for clave, valor in (cambios or {}).items():
         destino = tablas[clave[0]]
         for parte in clave[1:-1]:
@@ -37,7 +38,25 @@ def parametros_con_cambios(cambios=None):
         if clave[-1] not in destino:
             raise KeyError("Parámetro desconocido: " + " / ".join(clave))
         destino[clave[-1]] = type(destino[clave[-1]])(valor)
-    return (tablas["CARDUMEN"], tablas["ANCHOVETA"], tablas["HUIDA"], tablas["AVES"], tablas["ESPECIES"])
+    aves = dict(tablas["AVES"], **tablas["APRENDIZAJE"])
+    return (tablas["CARDUMEN"], tablas["ANCHOVETA"], tablas["HUIDA"], aves, tablas["ESPECIES"])
+
+
+def profundidad_habitable(ambiente, p=P.CARDUMEN, a=P.ANCHOVETA):
+    """
+    Profundidad [m] donde las reglas dejarían al cardumen al empezar:
+    - de noche, o si toda el agua está más fría que la temperatura máxima,
+      la profundidad_inicial (mediana de 7 m en año normal, Weimerskirch et al. 2012);
+    - de día con agua caliente arriba, 5 m bajo la isoterma de la temperatura
+      máxima (la regla PROFUNDIZAR lo lleva ahí), sin bajar de la franja de
+      ESPESOR_BORDE_OXICLINA + 2 m sobre la oxiclina [derivado de las reglas].
+    """
+    isoterma = ambiente.profundidad_isoterma(a["temperatura_maxima"] - a.get("anticipacion_temperatura", 0.0))
+    evita_calor = ambiente.es_de_dia() or a["evita_calor_de_noche"]
+    if isoterma is None or not evita_calor:
+        return p["profundidad_inicial"]
+    piso = ambiente.profundidad_oxiclina - P.ESPESOR_BORDE_OXICLINA - 2.0
+    return max(p["profundidad_inicial"], min(isoterma + 5.0, piso))
 
 
 class Simulacion:
@@ -45,13 +64,18 @@ class Simulacion:
 
     def __init__(self, escenario, numero_aves, semilla, realce=True, memoria=True,
                  numero_cardumenes=None, agentes_por_cardumen=None, contagio=True,
-                 intensidad=None, cambios=None):
+                 intensidad=None, cambios=None, inicio_habitable=False, aprendizaje=True):
         """
         Crea el ambiente, reparte los cardúmenes al azar y suelta las aves desde la isla.
         intensidad: de 0 (normal) a 1 (El Niño fuerte); reemplaza al escenario (fase 5).
         cambios: valores que reemplazan a los de parametros.py, como
             {("AVES", "velocidad_vuelo"): 12.0, ("ESPECIES", "guanay", "velocidad_buceo"): 4.0}
             (análisis de sensibilidad, fase 6).
+        inicio_habitable: si True, los cardúmenes aparecen donde las reglas los
+            dejarían (ver profundidad_habitable) y no a profundidad_inicial. Lo usa
+            el visor; los experimentos de las fases 2-6 empiezan a profundidad_inicial.
+        aprendizaje: si False, las aves salen de la isla con rumbo al azar, sin la
+            regla de salida de su especie (para comparar).
         """
         self.generador = np.random.default_rng(semilla)
         self.ambiente = Ambiente(escenario, self.generador, intensidad=intensidad)
@@ -59,17 +83,35 @@ class Simulacion:
         self.p = p
         self.dt = p["paso_tiempo"]
         numero_cardumenes = p["numero_cardumenes"] if numero_cardumenes is None else numero_cardumenes
+        profundidad = profundidad_habitable(self.ambiente, p, a) if inicio_habitable else p["profundidad_inicial"]
         self.cardumenes = []
         for _ in range(numero_cardumenes):
             # Lejos de la isla y de las paredes [supuesto]
             centro = (self.generador.uniform(150.0, 550.0), self.generador.uniform(50.0, 550.0),
-                      -p["profundidad_inicial"])
+                      -profundidad)
             self.cardumenes.append(Cardumen(self.ambiente, self.generador, numero=agentes_por_cardumen,
                                             centro=centro, contagio=contagio, p=p, a=a, h=h))
         self.aves = Aves(self.ambiente, self.generador, numero_aves, realce=realce, memoria=memoria,
-                         q=q, especies=especies)
+                         q=q, especies=especies, aprendizaje=aprendizaje)
         self.tiempo = 0.0
         self.peces_iniciales = sum(c.total_peces() for c in self.cardumenes)
+
+    def saltar(self, segundos):
+        """
+        Adelanta el reloj del día sin simular ese tiempo (visor). Solo cambia lo
+        que depende del tiempo y no de las decisiones de los agentes: la hora, el
+        plancton y las memorias que ya habrían vencido. Las posiciones, la energía
+        y las capturas quedan igual; después del salto, los agentes reaccionan a
+        la nueva hora con sus reglas de siempre.
+        """
+        self.ambiente.saltar(segundos)
+        for cardumen in self.cardumenes:
+            cardumen.alerta[:] = 0                       # la memoria de huida dura 10 pasos
+        aves = self.aves
+        aves.recuerdo = np.maximum(aves.recuerdo - segundos, 0.0)
+        aves.descanso = np.maximum(aves.descanso - segundos, 0.0)
+        # Los rumbos de la balsa envejecen lo mismo que el salto
+        aves.balsa = [(t - segundos, angulo) for t, angulo in aves.balsa]
 
     def paso(self):
         """Avanza un paso de tiempo."""

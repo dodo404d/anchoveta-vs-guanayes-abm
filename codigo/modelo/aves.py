@@ -11,6 +11,14 @@ Autómata de cada ave, revisado en cada paso:
   DESCANSAR    en la isla: vacía el buche y espera antes de salir de nuevo
   MUERTA       su energía llegó a cero (decisión A2)
 
+Aprendizaje entre viajes: cada especie elige el rumbo de salida con su propia
+regla, según Weimerskirch et al. (2010):
+  guanay   (balsa)          toma el rumbo de los guanayes que volvieron con
+                            peces en los últimos minutos (la balsa de la colonia)
+  piquero  (memoria propia) vuelve al sitio de su último viaje con peces; lo
+                            olvida si un viaje termina sin peces
+Lo que aprende una especie no lo usa la otra.
+
 Cada ave percibe solo lo que tiene cerca: un cardumen a menos de 40 m y a menos
 de su profundidad de buceo, y a otras aves zambulléndose a menos de 150 m. Su memoria es la
 última zona con peces durante unos minutos. Ninguna regla habla de bandadas.
@@ -31,11 +39,14 @@ class Aves:
     """Todas las aves del modelo. Posiciones en metros (z > 0 en el aire)."""
 
     def __init__(self, ambiente, generador, numero, realce=True, memoria=True,
-                 q=P.AVES, especies=P.ESPECIES):
+                 q=None, especies=P.ESPECIES, aprendizaje=True):
         """
         numero: aves-agente. realce: si ven a otras aves zambulléndose.
         memoria: si recuerdan la última zona con peces.
+        aprendizaje: si usan la regla de salida de su especie (si no, salen al azar).
         """
+        # Los parámetros de APRENDIZAJE que falten se toman de parametros.py
+        q = dict(P.APRENDIZAJE, **(P.AVES if q is None else q))
         self.ambiente = ambiente
         self.generador = generador
         self.q = q
@@ -47,6 +58,8 @@ class Aves:
         self.buceo_maximo = np.array([especies[e]["buceo_maximo"] for e in self.especie])
         self.velocidad_buceo = np.array([especies[e]["velocidad_buceo"] for e in self.especie])
         self.duracion_buceo = np.array([especies[e]["duracion_buceo"] for e in self.especie])
+        self.aprendizaje = aprendizaje
+        self.regla_salida = np.array([especies[e]["regla_salida"] for e in self.especie])
 
         # Todas salen de la isla, a la altura de vuelo, con rumbo mar adentro
         self.isla = np.array([P.ISLA["x"], P.ISLA["y"], q["altura_vuelo"]])
@@ -65,6 +78,17 @@ class Aves:
         self.recuerdo = np.zeros(numero)
         # Primer instante en que cada ave encontró peces (NaN si nunca)
         self.primer_hallazgo = np.full(numero, np.nan)
+        # Aprendizaje entre viajes: la balsa guarda (tiempo, rumbo) de cada guanay
+        # que volvió con peces; cada piquero guarda el sitio de su último viaje con peces
+        self.balsa = []
+        self.sitio_exito = np.full((numero, 2), np.nan)
+        # Registro de cada viaje (para medir si los viajes mejoran)
+        self.viajes = []
+        self.numero_viaje = np.zeros(numero, dtype=int)
+        self.inicio_viaje = np.zeros(numero)
+        self.hallazgo_viaje = np.full(numero, np.nan)
+        self.capturas_al_salir = np.zeros(numero, dtype=int)
+        self.guia_viaje = np.array(["azar"] * numero, dtype=object)
 
     # ------------------------------------------------------------------
     def amenazas(self):
@@ -81,6 +105,86 @@ class Aves:
         vivas = max(self.vivas(), 1)
         cuentas = np.bincount(self.estados, minlength=len(NOMBRES_ESTADOS))
         return {n: cuentas[i] / vivas for i, n in enumerate(NOMBRES_ESTADOS) if n != "MUERTA"}
+
+    # ------------------------------------------------------------------
+    # Aprendizaje entre viajes
+    # ------------------------------------------------------------------
+    def rumbo_balsa(self, tiempo):
+        """
+        Rumbo que indica la balsa: promedio circular de los rumbos de los guanayes
+        que volvieron con peces hace menos de memoria_balsa segundos. None si no hay.
+        """
+        recientes = [angulo for t, angulo in self.balsa if tiempo - t <= self.q["memoria_balsa"]]
+        if not recientes:
+            return None
+        return float(np.arctan2(np.mean(np.sin(recientes)), np.mean(np.cos(recientes))))
+
+    def _punto_en_rumbo(self, angulo):
+        """Punto donde el rumbo que sale de la isla llega al borde del volumen."""
+        x0, y0 = self.isla[0], self.isla[1]
+        dx, dy = np.cos(angulo), np.sin(angulo)
+        largos = []
+        if dx > 1e-9:
+            largos.append((self.ambiente.largo_x - x0) / dx)
+        elif dx < -1e-9:
+            largos.append(-x0 / dx)
+        if dy > 1e-9:
+            largos.append((self.ambiente.ancho_y - y0) / dy)
+        elif dy < -1e-9:
+            largos.append(-y0 / dy)
+        largo = max(min(largos), 0.0) if largos else 0.0
+        return np.array([x0 + largo * dx, y0 + largo * dy])
+
+    def _salir(self, ave, tiempo):
+        """
+        El ave deja la isla para un nuevo viaje. Rumbo al azar mar adentro; con
+        aprendizaje, cada especie lo cambia con su propia regla:
+        - guanay: toma el rumbo de la balsa (con un desvío al azar) y vuela en esa
+          dirección hasta ver peces o llegar al borde;
+        - piquero: vuela al sitio de su último viaje con peces.
+        Usa la misma memoria de zona que BUSCAR (zona_recordada y recuerdo).
+        """
+        self.estados[ave] = BUSCAR
+        self.rumbo[ave] = self.generador.uniform(-np.pi / 2, np.pi / 2)
+        guia = "azar"
+        if self.aprendizaje:
+            if self.regla_salida[ave] == "balsa":
+                rumbo = self.rumbo_balsa(tiempo)
+                if rumbo is not None:
+                    desvio = self.q["dispersion_rumbo_balsa"]
+                    self.rumbo[ave] = rumbo + self.generador.uniform(-desvio, desvio)
+                    self.zona_recordada[ave] = self._punto_en_rumbo(self.rumbo[ave])
+                    self.recuerdo[ave] = self.q["memoria"]
+                    guia = "balsa"
+            elif self.regla_salida[ave] == "memoria_propia" and not np.isnan(self.sitio_exito[ave, 0]):
+                self.zona_recordada[ave] = self.sitio_exito[ave]
+                self.recuerdo[ave] = self.q["memoria"]
+                guia = "memoria_propia"
+        self.numero_viaje[ave] += 1
+        self.inicio_viaje[ave] = tiempo
+        self.hallazgo_viaje[ave] = np.nan
+        self.capturas_al_salir[ave] = self.capturas[ave]
+        self.guia_viaje[ave] = guia
+
+    def _llegar(self, ave, tiempo):
+        """
+        El ave llega a la isla: registra el viaje y, si trajo peces, lo que
+        aprende su especie (el guanay deja su rumbo en la balsa; el piquero
+        guarda el sitio). Un viaje sin peces le borra el sitio al piquero.
+        """
+        capturas = int(self.capturas[ave] - self.capturas_al_salir[ave])
+        self.viajes.append({"ave": int(ave), "especie": str(self.especie[ave]), "viaje": int(self.numero_viaje[ave]),
+                            "guia": str(self.guia_viaje[ave]), "salida": float(self.inicio_viaje[ave]),
+                            "llegada": float(tiempo), "capturas": capturas,
+                            "busqueda": float(self.hallazgo_viaje[ave] - self.inicio_viaje[ave])})
+        if not self.aprendizaje:
+            return
+        if self.regla_salida[ave] == "balsa":
+            if capturas > 0:
+                dx, dy = self.zona_recordada[ave] - self.isla[:2]
+                self.balsa.append((tiempo, float(np.arctan2(dy, dx))))
+        elif self.regla_salida[ave] == "memoria_propia":
+            self.sitio_exito[ave] = self.zona_recordada[ave] if capturas > 0 else np.nan
 
     # ------------------------------------------------------------------
     def _volar_hacia(self, ave, destino, dt):
@@ -128,7 +232,7 @@ class Aves:
                     objetivo = peces[cercano]
             if objetivo is not None:
                 direccion = objetivo - self.posiciones[ave]
-                direccion /= max(np.linalg.norm(direccion), 1e-9)
+                direccion /= max(np.sqrt(np.dot(direccion, direccion)), 1e-9)   # = np.linalg.norm
                 self.posiciones[ave] += self.velocidad_buceo[ave] * dt * direccion
                 # No baja más que su buceo máximo
                 self.posiciones[ave, 2] = max(self.posiciones[ave, 2], -self.buceo_maximo[ave])
@@ -162,7 +266,8 @@ class Aves:
         # Distancias ave-pez (horizontal y 3D), calculadas de una vez
         horizontal = np.hypot(self.posiciones[:, None, 0] - peces[None, :, 0],
                               self.posiciones[:, None, 1] - peces[None, :, 1])
-        distancias3d = np.linalg.norm(self.posiciones[:, None, :] - peces[None, :, :], axis=2)
+        diferencia = self.posiciones[:, None, :] - peces[None, :, :]
+        distancias3d = np.sqrt(np.add.reduce(diferencia * diferencia, axis=2))   # = np.linalg.norm(..., axis=2)
         # Una anchoveta es visible si está cerca en el plano y a su alcance de buceo
         visible = (horizontal < q["radio_deteccion_peces"]) & \
                   (-peces[None, :, 2] <= self.buceo_maximo[:, None])
@@ -193,8 +298,7 @@ class Aves:
             if estado == DESCANSAR:
                 self.descanso[ave] -= dt
                 if self.descanso[ave] <= 0.0 and de_dia:
-                    self.estados[ave] = BUSCAR
-                    self.rumbo[ave] = self.generador.uniform(-np.pi / 2, np.pi / 2)
+                    self._salir(ave, tiempo)
                 continue
 
             # De noche o con el buche lleno, vuelve a la isla
@@ -204,6 +308,7 @@ class Aves:
                 self._volar_hacia(ave, self.isla, dt)
                 if np.hypot(*(self.posiciones[ave, :2] - self.isla[:2])) < P.ISLA["radio"]:
                     self.estados[ave] = DESCANSAR
+                    self._llegar(ave, tiempo)
                     self.buche[ave] = 0
                     self.descanso[ave] = q["descanso_isla"]
                 continue
@@ -221,6 +326,8 @@ class Aves:
                     self.cardumen_objetivo[ave] = cardumen_de[cercana]
                     if np.isnan(self.primer_hallazgo[ave]):
                         self.primer_hallazgo[ave] = tiempo
+                    if np.isnan(self.hallazgo_viaje[ave]):
+                        self.hallazgo_viaje[ave] = tiempo
                 else:
                     self._volar_hacia(ave, peces[cercana], dt)
                 continue

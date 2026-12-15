@@ -60,6 +60,7 @@ class Ambiente:
         self.isla = np.array([P.ISLA["x"], P.ISLA["y"], 0.0])
 
         perfiles = leer_perfiles()
+        self._perfiles = perfiles
         self.perfil_profundidad = perfiles["profundidad_m"]
         self.perfil_temperatura = perfiles[datos["columna_temperatura"]]
         if intensidad is not None:
@@ -68,7 +69,29 @@ class Ambiente:
             self.perfil_temperatura = (1.0 - intensidad) * normal + intensidad * fuerte
 
         self.tiempo = 0.0
+        # Segundos que el reloj del día se adelantó con saltar() sin simularlos
+        self.desfase = 0.0
         self._crear_plancton()
+
+    def cambiar_intensidad(self, intensidad):
+        """
+        Cambia la intensidad de El Niño (0 = normal, 1 = fuerte) sin reiniciar:
+        mueve la oxiclina, interpola la temperatura y recorta el plancton al
+        nuevo hábitat (las celdas que quedan sobre la oxiclina vuelven a crecer
+        con la recuperación normal). Lo usa el visor para mostrar la respuesta en
+        vivo; los experimentos usan escenarios fijos y no llaman a este método.
+        """
+        intensidad = float(intensidad)
+        normal, fuerte = P.ESCENARIOS["normal"], P.ESCENARIOS["nino_fuerte"]
+        self.intensidad = intensidad
+        self.profundidad_oxiclina = float(normal["profundidad_oxiclina"] + intensidad *
+                                          (fuerte["profundidad_oxiclina"] - normal["profundidad_oxiclina"]))
+        perfiles = self._perfiles
+        self.perfil_temperatura = ((1.0 - intensidad) * perfiles[normal["columna_temperatura"]]
+                                   + intensidad * perfiles[fuerte["columna_temperatura"]])
+        habitable = self._z_celdas > -self.profundidad_oxiclina
+        self.capacidad_plancton = self._capacidad_sin_oxiclina * habitable[None, None, :]
+        self.plancton = np.minimum(self.plancton, self.capacidad_plancton)
 
     # ------------------------------------------------------------------
     # Consultas sobre el espacio
@@ -90,6 +113,21 @@ class Ambiente:
         resultado = np.interp(profundidad, self.perfil_profundidad, self.perfil_temperatura)
         return np.where(z <= 0.0, resultado, np.nan)
 
+    def profundidad_isoterma(self, temperatura):
+        """
+        Primera profundidad [m] a la que el agua baja de la temperatura dada, o
+        None si toda la columna está más fría (no hay agua demasiado caliente).
+        """
+        perfil_z = self.perfil_profundidad
+        perfil_t = self.perfil_temperatura
+        if perfil_t[0] <= temperatura:
+            return None
+        for i in range(1, len(perfil_z)):
+            if perfil_t[i] <= temperatura:
+                fraccion = (perfil_t[i - 1] - temperatura) / (perfil_t[i - 1] - perfil_t[i])
+                return float(perfil_z[i - 1] + fraccion * (perfil_z[i] - perfil_z[i - 1]))
+        return None
+
     def distancia_sobre_oxiclina(self, z):
         """Metros entre el punto y la oxiclina (positivo si está por encima, en agua habitable)."""
         return np.asarray(z, dtype=float) + self.profundidad_oxiclina
@@ -107,7 +145,7 @@ class Ambiente:
         """
         distancia = self.distancia_sobre_oxiclina(z)
         empuje = 1.0 - distancia / P.ESPESOR_BORDE_OXICLINA
-        return np.clip(empuje, 0.0, 1.0)
+        return np.minimum(np.maximum(empuje, 0.0), 1.0)   # = np.clip(empuje, 0, 1)
 
     def limitar_peces(self, posiciones, direcciones):
         """
@@ -156,7 +194,7 @@ class Ambiente:
     def hora_del_dia(self):
         """Hora local [0, 24) según el tiempo simulado y el factor de tiempo."""
         c = P.CICLO_DIA
-        horas = c["hora_inicial"] + self.tiempo * c["factor_tiempo"] / 3600.0
+        horas = c["hora_inicial"] + (self.tiempo + self.desfase) * c["factor_tiempo"] / 3600.0
         return horas % 24.0
 
     def es_de_dia(self):
@@ -193,15 +231,18 @@ class Ambiente:
             horizontal = np.maximum(horizontal, np.exp(-distancia2 / (2 * q["radio_parche"] ** 2)))
         vertical = np.exp(Z / q["profundidad_caracteristica"])  # Z < 0: decae hacia abajo
         habitable = Z > -self.profundidad_oxiclina               # no hay plancton bajo la oxiclina
-        self.capacidad_plancton = (q["fondo"] + (q["capacidad"] - q["fondo"]) * horizontal) * vertical * habitable
+        # Capacidad sin el corte de la oxiclina (se guarda para cambiar_intensidad)
+        self._capacidad_sin_oxiclina = (q["fondo"] + (q["capacidad"] - q["fondo"]) * horizontal) * vertical
+        self._z_celdas = zs
+        self.capacidad_plancton = self._capacidad_sin_oxiclina * habitable
         self.plancton = self.capacidad_plancton.copy()
 
     def _indices_celda(self, posiciones):
         """Índices (i, j, k) de la celda de plancton de cada posición (recortados a la rejilla)."""
         posiciones = np.atleast_2d(posiciones)
-        i = np.clip((posiciones[:, 0] / self.celda_h).astype(int), 0, self.nx - 1)
-        j = np.clip((posiciones[:, 1] / self.celda_h).astype(int), 0, self.ny - 1)
-        k = np.clip((-posiciones[:, 2] / self.celda_v).astype(int), 0, self.nz - 1)
+        i = np.minimum(np.maximum((posiciones[:, 0] / self.celda_h).astype(int), 0), self.nx - 1)
+        j = np.minimum(np.maximum((posiciones[:, 1] / self.celda_h).astype(int), 0), self.ny - 1)
+        k = np.minimum(np.maximum((-posiciones[:, 2] / self.celda_v).astype(int), 0), self.nz - 1)
         return i, j, k
 
     def concentracion_plancton(self, posiciones):
@@ -242,6 +283,17 @@ class Ambiente:
     # ------------------------------------------------------------------
     # Avance en el tiempo
     # ------------------------------------------------------------------
+    def saltar(self, segundos):
+        """
+        Adelanta el reloj del día sin simular ese tiempo (lo usa el visor para
+        ver otra hora del día). El plancton se recupera lo que se recuperaría en
+        ese tiempo: la solución exacta de dP/dt = r (K - P),
+        P = K - (K - P) exp(-r t).
+        """
+        self.desfase += segundos
+        r = P.PLANCTON["tasa_recuperacion"]
+        self.plancton = self.capacidad_plancton - (self.capacidad_plancton - self.plancton) * np.exp(-r * segundos)
+
     def actualizar(self, dt):
         """
         Avanza el reloj y recupera el plancton hacia su capacidad con una

@@ -16,7 +16,8 @@ pasos. Ninguna regla menciona el cardumen, el remolino ni la evasión colectiva.
 
 Estados de la anchoveta (fase 3), elegidos en cada paso por prioridad:
   HUIR         recuerda una amenaza (la vio o se la contagió una vecina)
-  PROFUNDIZAR  de día, el agua donde está supera su temperatura máxima
+  PROFUNDIZAR  de día, el agua donde está se acerca a su temperatura máxima
+               (desde anticipacion_temperatura grados antes)
   COMER        hay plancton suficiente en su celda
   NADAR        ninguna de las anteriores: cardumen y búsqueda de plancton
 
@@ -41,7 +42,8 @@ ARRIBA = np.array([0.0, 0.0, 1.0])
 
 def normalizar(vectores):
     """Lleva cada vector (último eje) a longitud 1; los vectores nulos quedan en cero."""
-    normas = np.linalg.norm(vectores, axis=-1, keepdims=True)
+    # Igual a np.linalg.norm(vectores, axis=-1, keepdims=True), sin su costo fijo por llamada
+    normas = np.sqrt(np.add.reduce(vectores * vectores, axis=-1, keepdims=True))
     return np.where(normas > 1e-12, vectores / np.maximum(normas, 1e-12), 0.0)
 
 
@@ -115,7 +117,8 @@ def direccion_deseada(posiciones, direcciones, rr, ro, ra, coseno_ciego):
 
 def girar_hacia(actual, deseada, angulo_maximo):
     """Gira cada rumbo actual hacia el deseado sin pasar del ángulo máximo [rad]."""
-    coseno = np.clip(np.sum(actual * deseada, axis=-1, keepdims=True), -1.0, 1.0)
+    # np.minimum/np.maximum dan lo mismo que np.clip, con menos costo por llamada
+    coseno = np.minimum(np.maximum(np.sum(actual * deseada, axis=-1, keepdims=True), -1.0), 1.0)
     # Componente de la dirección deseada perpendicular al rumbo actual
     perpendicular = normalizar(deseada - actual * coseno)
     # Si son opuestos no hay componente perpendicular: se elige un eje cualquiera
@@ -215,11 +218,18 @@ class Cardumen:
         if amenazas is None or len(amenazas) == 0:
             return
         radio = self.h["radio_deteccion"] * self.unidad
-        for amenaza in np.atleast_2d(amenazas):
-            distancia = np.linalg.norm(self.posiciones - amenaza, axis=1)
-            la_ve = distancia < radio
-            self.alerta[la_ve] = self.h["memoria_pasos"]
-            self.amenaza[la_ve] = amenaza
+        amenazas = np.atleast_2d(amenazas)
+        # distancia[j, i]: de la amenaza j a la anchoveta i
+        diferencia = self.posiciones[None, :, :] - amenazas[:, None, :]
+        distancia = np.sqrt(np.add.reduce(diferencia * diferencia, axis=2))
+        la_ve = distancia < radio
+        alguna = la_ve.any(axis=0)
+        if not np.any(alguna):
+            return
+        # Si varias amenazas la ven, recuerda la última de la lista (como el bucle original)
+        ultima = len(amenazas) - 1 - np.argmax(la_ve[::-1], axis=0)
+        self.alerta[alguna] = self.h["memoria_pasos"]
+        self.amenaza[alguna] = amenazas[ultima[alguna]]
 
     def contagiar(self):
         """
@@ -236,33 +246,40 @@ class Cardumen:
         alcance = self.radios()[2] * self.unidad
         _, vecinas = cKDTree(self.posiciones).query(self.posiciones, k=k + 1,
                                                     distance_upper_bound=alcance)
-        for pez in self.generador.permutation(self.numero):
-            if self.alerta[pez] > 0:
+        # Mismo bucle que la regla, sobre listas de Python (mucho más rápido que
+        # leer elemento por elemento de un arreglo de numpy)
+        alerta = self.alerta.tolist()
+        origen = list(range(self.numero))     # de quién copió cada una su amenaza
+        lista_vecinas = vecinas[:, 1:].tolist()
+        for pez in self.generador.permutation(self.numero).tolist():
+            if alerta[pez] > 0:
                 continue
-            for vecina in vecinas[pez, 1:]:
-                if vecina < self.numero and self.alerta[vecina] > 1:
-                    self.alerta[pez] = self.alerta[vecina] - 1
-                    self.amenaza[pez] = self.amenaza[vecina]
+            for vecina in lista_vecinas[pez]:
+                if vecina < self.numero and alerta[vecina] > 1:
+                    alerta[pez] = alerta[vecina] - 1
+                    origen[pez] = origen[vecina]
                     break
+        self.alerta = np.array(alerta, dtype=self.alerta.dtype)
+        self.amenaza = self.amenaza[origen]
 
     # ------------------------------------------------------------------
     # Autómata: elegir el estado de cada anchoveta
     # ------------------------------------------------------------------
+    def umbral_calor(self):
+        """Temperatura desde la que la anchoveta ya evita el agua: el máximo menos la anticipación."""
+        return self.a["temperatura_maxima"] - self.a.get("anticipacion_temperatura", 0.0)
+
     def decidir_estados(self):
         """Estado de cada anchoveta según su memoria y lo que hay en su lugar."""
         de_dia = self.ambiente.es_de_dia()
         evita_calor = de_dia or self.a["evita_calor_de_noche"]
         temperatura = self.ambiente.temperatura(self.posiciones[:, 2])
         plancton = self.ambiente.concentracion_plancton(self.posiciones)
-        for pez in range(self.numero):
-            if self.alerta[pez] > 0:
-                self.estados[pez] = HUIR
-            elif evita_calor and temperatura[pez] > self.a["temperatura_maxima"]:
-                self.estados[pez] = PROFUNDIZAR
-            elif plancton[pez] >= self.a["umbral_comer"]:
-                self.estados[pez] = COMER
-            else:
-                self.estados[pez] = NADAR
+        # Las condiciones se revisan por prioridad: la primera que se cumple decide
+        condiciones = [self.alerta > 0,
+                       evita_calor & (temperatura > self.umbral_calor()),
+                       plancton >= self.a["umbral_comer"]]
+        self.estados = np.select(condiciones, [HUIR, PROFUNDIZAR, COMER], default=NADAR).astype(self.estados.dtype)
         return temperatura
 
     # ------------------------------------------------------------------
@@ -293,7 +310,9 @@ class Cardumen:
 
         # PROFUNDIZAR: baja con más fuerza cuanto más cálida está el agua
         if np.any(profundiza):
-            exceso = (temperatura[profundiza] - self.a["temperatura_maxima"]) / self.a["margen_temperatura"]
+            # El peso crece de 0 (en el umbral) a 1 (margen_temperatura sobre el máximo)
+            exceso = (temperatura[profundiza] - self.umbral_calor()) / (
+                self.a.get("anticipacion_temperatura", 0.0) + self.a["margen_temperatura"])
             peso = np.clip(exceso, 0.0, 1.0)[:, None]
             deseada[profundiza] = normalizar((1.0 - peso) * deseada[profundiza] + peso * ABAJO)
 

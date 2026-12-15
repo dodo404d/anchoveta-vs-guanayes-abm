@@ -11,7 +11,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 - [x] Fase 4: aves (14/12/2026)
 - [x] Fase 5: escenarios de El Niño y experimentos (14/12/2026)
 - [x] Fase 6: sensibilidad LHS-PRCC (14/12/2026)
-- [ ] Fase 7: visor 3D
+- [x] Fase 7: visor 3D (15/12/2026)
 - [ ] Fase 8: autómatas y descripción del modelo
 - [ ] Fase 9: entregables y ensayo
 
@@ -20,9 +20,9 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 | | Código | Decisión | Opciones | Recomendación | Bloquea | Decidido |
 |---|---|---|---|---|---|---|
 | ☑ | G1 | Dónde se sube a GitHub | (a) dentro del repo `BioComp` del curso; (b) un repo propio para el proyecto | (b) repo propio: Bianca puede colaborar sin acceso al resto del curso y el repo queda limpio, solo con el proyecto | antes del primer `push` | (b) repo propio, 13/12/2026 |
-| ☐ | G2 | ¿El profesor pide artículo escrito además de la exposición? | sí / no | se espera la respuesta del delegado | fase 9 | se define al final; pregunta enviada al delegado (13/12/2026) |
+| ☑ | G2 | ¿El profesor pide artículo escrito además de la exposición? | sí / no | se espera la respuesta del delegado | fase 9 | sí, con figuras; antes de escribirlo se prueba el modelo en el visor (15/12/2026) |
 | ☑ | G3 | Nombre del repo | `guanayes-anchoveta-nino-3d`, `anchoveta-vs-guanayes-abm`, `enjambre-humboldt-3d` y otros | — | antes del primer `push` | `anchoveta-vs-guanayes-abm` (https://github.com/dodo404d/anchoveta-vs-guanayes-abm), 13/12/2026 |
-| ☐ | G4 | Paleta y flujo de la presentación en Canva | por elegir (cada tarea lleva paleta distinta) | — | fase 9 | se escoge al final (13/12/2026) |
+| ☐ | G4 | Paleta y flujo de la presentación en Canva | por elegir (cada tarea lleva paleta distinta) | — | fase 9 | se escoge al final, cuando todo lo demás esté terminado (13/12/2026; confirmado el 15/12/2026) |
 | ☑ | — | Carpeta `NO-GITHUB/` (fuera de git) para el material de trabajo local que se comparte a mano | — | — | — | 13/12/2026 |
 | ☑ | — | Equipo de 2: Hector Espinoza Benavente y Bianca Grazia Merchan Torres; las fases se reparten más adelante | — | — | — | 13/12/2026 |
 
@@ -64,6 +64,10 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 | ☑ | A2 | Modelo de energía de las aves | gasto por vuelo y buceo, ganancia por presa, muerte en cero; todos supuestos | sí, simple, y todo al LHS-PRCC | sí, simple: gasto por vuelo, buceo y reposo, ganancia por presa, muerte en cero; todo [supuesto] → LHS-PRCC, 14/12/2026 |
 | ☑ | A4 | Memoria de las aves | recordar la última zona con peces durante pocos minutos / sin memoria | recordar la última zona: es la "memoria limitada" que pide el profesor | recuerdan la última zona con peces durante 300 s [supuesto] → LHS-PRCC, 14/12/2026 |
 | ☑ | A7 | Número de cardúmenes en el volumen | uno de 300 agentes; varios más pequeños | varios, para que las aves tengan entre qué elegir (la prueba 04 usaba 4 parches) | 3 cardúmenes de 100 agentes, 14/12/2026 (consultado: no estaba en las fases). Los agentes de cardúmenes distintos no se ven entre sí [supuesto] |
+| ☑ | A8 | Cuánto aguantan las aves sin comer | (1) mantener las corridas de 30 min y usar la energía como indicador; (2) modelo en dos escalas (minutos en el visor, días con un balance de energía) | (1): en El Niño fuerte las aves no comen, así que el día de muerte saldría solo de las reservas y el gasto supuestos (resultado circular); además el volumen de 600 m sobreestima lo que comen en año normal | (1); se cita la literatura (días de reservas en cormoranes, Grémillet et al. 2005) y no se afirma mortalidad (15/12/2026) |
+| ☑ | A9 | Cómo evita la anchoveta el agua caliente | umbral de 20 °C (todo o nada) / empezar a evitarla unos grados antes | empezar antes, como [supuesto] | `anticipacion_temperatura` = 1 °C [supuesto], rango 0-2 °C en el LHS-PRCC (0 = regla anterior). Con El Niño el cardumen queda dentro del agua apta en vez de oscilar en el borde de 20 °C (15/12/2026) |
+| ☑ | A10 | Aprendizaje entre viajes (puntaje adicional que pide el profesor) | sin aprendizaje / regla de salida propia de cada especie | regla propia de cada especie | guanay: rumbo de la balsa de la colonia; piquero: sitio de su último viaje con peces (Weimerskirch et al. 2010). `memoria_balsa` y `dispersion_rumbo_balsa` [supuesto] → LHS-PRCC (15/12/2026) |
+| ☐ | A11 | Viajes en El Niño: con el buche lleno como única razón para volver, las aves no regresan a la isla en todo el día y no hay viajes de los que aprender | (a) duración máxima del viaje, con fuente de GPS; (b) medir el aprendizaje de un día al siguiente (corridas de varios días, en la nube) | — | por decidir (15/12/2026) |
 
 ### Fase 5: escenarios y experimentos
 
@@ -84,6 +88,13 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 | | Código | Decisión | Opciones | Recomendación | Decidido |
 |---|---|---|---|---|---|
 | ☑ | V1 | Nivel gráfico | puntos y flechas / modelos low-poly | puntos y flechas: lo que se evalúa es la emergencia, no lo gráfico | puntos y flechas (15/12/2026) |
+| ☑ | V2 | Controles del visor | teclas / botones con pygame / botones con Dear ImGui | botones con pygame, sin dependencias nuevas | botones con pygame; se hace una previa con Dear ImGui solo para comparar (15/12/2026). Cambiado tras probar las dos: paneles con Dear ImGui (imgui-bundle 1.93.101), que entra a `requirements.txt` (15/12/2026) |
+| ☑ | V3 | Velocidad del visor | (1) optimizar el código sin cambiar resultados; (2) modo reproducción: una corrida larga (horas, con día y noche) calculada en Google Cloud, guardada (~15 MB por hora simulada con una foto por segundo) y reproducida en el visor a cualquier velocidad; (3) mezcla: en vivo para las reglas y reproducción para las horas largas | (2) | (1) primero; (2) y (3) quedan anotadas por si se necesitan, sin hacerse (15/12/2026) |
+| ☑ | V4 | Colores de los cardúmenes | uno por cardumen / el mismo para todos | — | el mismo color; el color indica el estado de cada anchoveta (15/12/2026) |
+| ☑ | V5 | Cambiar El Niño en el visor | reiniciar el escenario / cambiar en vivo | en vivo | en vivo y gradual: la intensidad avanza 0.005 por paso (de normal a fuerte en 20 s simulados), sin reiniciar; los escenarios fijos son intensidad 0, 0.5 y 1. Solo para la demostración: los experimentos usan escenarios fijos (15/12/2026) |
+| ☑ | V6 | Cámara | botón que pasa por los grupos / clic sobre un grupo o un ave | clic | clic sobre un halo o un ave para seguirlo; el botón vuelve a la vista general (15/12/2026) |
+| ☑ | V7 | Ver otras horas del día en el visor | simular horas completas (lento) / saltar en el tiempo | saltar | botones +30 min, +1 h, +3 h y +6 h en un apartado propio, "Saltar en el tiempo (sin simular)", separado de +5 min (que sí simula). El salto adelanta la hora y recupera el plancton; posiciones, energía y capturas quedan igual y los agentes reaccionan después a la nueva hora (15/12/2026) |
+| ☑ | V8 | Dónde aparece el cardumen al reiniciar el visor | a 7 m siempre / donde lo dejarían las reglas | donde lo dejarían las reglas | de día con agua caliente arriba, 5 m bajo la isoterma de 20 °C (sin bajar de 12 m sobre la oxiclina); si no, a 7 m (Weimerskirch et al. 2012). Solo en el visor: los experimentos de las fases 2-6 siguen empezando a 7 m (15/12/2026) |
 
 ### Fase 8: documentación
 

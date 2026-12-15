@@ -165,6 +165,12 @@ ANCHOVETA = {
     "temperatura_maxima": 20.0,       # [°C] [supuesto]
     # Grados por encima del máximo con los que el empuje hacia abajo llega a 1
     "margen_temperatura": 1.0,        # [°C] [supuesto]
+    # Grados ANTES del máximo desde los que ya evita el agua (revisión del
+    # 15/12/2026). Los peces responden de forma gradual a un gradiente de
+    # temperatura y no como un interruptor; con 0 se vuelve a la regla de umbral,
+    # que hacía oscilar al cardumen justo en el borde de los 20 °C. Ninguna fuente
+    # leída da la cifra para la anchoveta [supuesto] → LHS-PRCC.
+    "anticipacion_temperatura": 1.0,  # [°C] [supuesto]
     # Plancton mínimo en la celda para comer (estado COMER)
     "umbral_comer": 0.2,              # [adimensional] [supuesto]
     # Plancton que come cada anchoveta-agente por paso
@@ -234,15 +240,37 @@ AVES = {
     "fraccion_guanay": 2.0 / 3.0,    # resto: piqueros
 }
 
+# Aprendizaje entre viajes (revisión del 15/12/2026): cada especie elige el rumbo
+# de salida con su propia regla (ESPECIES[...]["regla_salida"]). Weimerskirch et
+# al. (2010), con GPS en Perú: los guanayes forman una balsa frente a la colonia
+# cuya posición sigue el rumbo de las bandadas que regresan, y salen en esa
+# dirección; los piqueros se guían sobre todo por su memoria personal. El
+# artículo no da cifras de cuánto dura la información ni de su precisión.
+APRENDIZAJE = {
+    # Cuánto tiempo sigue en la balsa el rumbo de un guanay que volvió con peces
+    "memoria_balsa": 1800.0,          # [s] [supuesto]
+    # Desvío al azar del rumbo que toma de la balsa (la balsa indica una
+    # dirección, no un punto)
+    "dispersion_rumbo_balsa": 0.35,   # [rad] (~20°) [supuesto]
+    # Piquero: guarda el sitio de su último viaje con peces y lo olvida tras un
+    # viaje sin peces (regla "gana-se-queda, pierde-cambia") [supuesto]
+}
+
 ESPECIES = {
     "guanay": {   # buceador de persecución
         "buceo_maximo": BUCEO_MAXIMO["guanay"],   # [m] [fuente] Weimerskirch 2012
         "velocidad_buceo": 5.0,                   # [m/s] [supuesto] prueba 03
         "duracion_buceo": 40.0,                   # [s] máximo bajo el agua [supuesto]
+        # Al salir de la isla se guía por la balsa de la colonia: el rumbo de las
+        # aves que volvieron con peces [fuente] Weimerskirch et al. 2010
+        "regla_salida": "balsa",
     },
     "piquero": {  # buceador en picada
         "buceo_maximo": BUCEO_MAXIMO["piquero"],  # [m] [fuente] Weimerskirch 2012
         "velocidad_buceo": 8.0,                   # [m/s] [supuesto] picada más rápida
         "duracion_buceo": 10.0,                   # [s] [supuesto]
+        # Al salir de la isla se guía por su propia memoria: vuelve al sitio de su
+        # último viaje con peces [fuente] Weimerskirch et al. 2010
+        "regla_salida": "memoria_propia",
     },
 }

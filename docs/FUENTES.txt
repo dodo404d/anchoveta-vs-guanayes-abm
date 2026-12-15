@@ -223,6 +223,31 @@ bibliográficos; las cifras que se usen se verifican en el texto antes de citarl
   predators. Ecological Applications 17(2): 331-337. Flota de cerco peruana
   (809 barcos) con trayectorias de Lévy. [Resumen VERIFICADO; autores y páginas POR VERIFICAR]
 
+- Bertrand, A. et al. (2008). Schooling behaviour and environmental forcing in
+  relation to anchoveta distribution: an analysis across multiple spatial scales.
+  Progress in Oceanography 79: 264-277. Jerarquía de escalas: individuo (dm),
+  núcleos (m), cardúmenes (m a decenas de m), conjuntos de cardúmenes (km).
+  A escala mayor que el cardumen domina el ambiente. [Resumen VERIFICADO; texto
+  completo no leído] (15/12/2026)
+- Weber, T. C., Grunbaum, D. y Stanton, T. K. (2014). Observations of fission/fusion
+  processes in fish aggregations using a multibeam echosounder. Univ. of New
+  Hampshire, CCOM (https://scholars.unh.edu/ccom/58). Un grupo de peces observado
+  con sonar se divide y se vuelve a unir. [Resumen VERIFICADO; dónde se publicó
+  POR VERIFICAR] (15/12/2026)
+
+- Weimerskirch, H., Bertrand, S., Silva, J., Marques, J. C. y Goya, E. (2010). Use of
+  social information in seabirds: compass rafts indicate the heading of food patches.
+  PLoS ONE 5(3): e9928. DOI 10.1371/journal.pone.0009928. En Perú, el guanay forma
+  balsas frente a la colonia cuya posición sigue el rumbo de las bandadas que
+  regresan, y las aves salen en esa dirección (información social); el piquero se
+  guía sobre todo por su memoria. [Resumen VERIFICADO; acceso abierto PMC2847911]
+  (15/12/2026)
+- Ward, P. y Zahavi, A. (1973). The importance of certain assemblages of birds as
+  "information-centres" for food-finding. Ibis 115(4): 517-534.
+  DOI 10.1111/j.1474-919x.1973.tb01990.x. Hipótesis del centro de información:
+  en colonias y dormideros, las aves sin éxito siguen a las exitosas hacia el
+  alimento. [Cita VERIFICADA; texto no leído] (15/12/2026)
+
 8. DATOS DEL AMBIENTE (FASE 1, 13/12/2026)
 - Reagan, J. R. et al. (2024). World Ocean Atlas 2023. NOAA NCEI. Climatología anual
   a 1°: temperatura (promedio de décadas, woa23_decav_t00an01) y oxígeno disuelto

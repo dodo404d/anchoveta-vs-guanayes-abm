@@ -102,6 +102,9 @@ def lista_parametros():
         ("duracion_buceo_guanay", ("ESPECIES", "guanay", "duracion_buceo")),
         ("velocidad_buceo_piquero", ("ESPECIES", "piquero", "velocidad_buceo")),
         ("duracion_buceo_piquero", ("ESPECIES", "piquero", "duracion_buceo")),
+        # Aprendizaje entre viajes (revisión del 15/12/2026)
+        ("memoria_balsa", ("APRENDIZAJE", "memoria_balsa")),
+        ("dispersion_rumbo_balsa", ("APRENDIZAJE", "dispersion_rumbo_balsa")),
     ]
     lista = []
     for nombre, clave in claves:
@@ -110,6 +113,9 @@ def lista_parametros():
     # Decisión A6: rango propio, con el máximo de la zona óptima de Castillo et al. 2022
     lista.insert(1, ("temperatura_maxima", ("ANCHOVETA", "temperatura_maxima"), 17.0,
                      base("ANCHOVETA", "temperatura_maxima"), 24.0, False))
+    # Anticipación: de 0 (la regla de umbral anterior) a 2 °C
+    lista.insert(2, ("anticipacion_temperatura", ("ANCHOVETA", "anticipacion_temperatura"), 0.0,
+                     base("ANCHOVETA", "anticipacion_temperatura"), 2.0, False))
     lista.append(("ficticio", None, 0.5, 1.0, 1.5, False))
     return lista
 
