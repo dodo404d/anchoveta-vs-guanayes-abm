@@ -206,7 +206,9 @@ def ave(especie, estilo, pose):
     direccion = cabeza - np.array(cuello[-2])
     direccion = direccion / np.linalg.norm(direccion)
     direccion = direccion if pose != "posado" else np.array([1.0, 0, -0.1])
-    cono(m, cabeza + 0.03 * direccion, cabeza + (0.03 + largo_pico) * direccion, 0.018, lados, "pico")
+    direccion = direccion / np.linalg.norm(direccion)
+    # El pico nace dentro de la cabeza (el tubo termina en cabeza), así no queda separado
+    cono(m, cabeza - 0.01 * direccion, cabeza + largo_pico * direccion, 0.02, lados, "pico")
 
     # Alas (en coordenadas del cuerpo, para que sigan su inclinación)
     inclinado = pose == "posado" and piquero

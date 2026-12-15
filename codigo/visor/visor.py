@@ -487,9 +487,14 @@ def dibujar_malla_panel(lista, malla, color, centro, tamano, giro):
     """
     r = np.array([[1, 0, 0], [0, math.cos(0.45), -math.sin(0.45)], [0, math.sin(0.45), math.cos(0.45)]]) \
         @ formas.rotacion(giro, 0.0)
-    puntos = malla.triangulos @ r.T
+    # Se centra en el centro de la caja que envuelve al modelo (no en su origen) y
+    # se escala con su radio, que no cambia al girar: el modelo queda centrado y quieto
+    vertices = malla.triangulos.reshape(-1, 3)
+    centro_modelo = (vertices.min(axis=0) + vertices.max(axis=0)) / 2
+    radio = max(np.linalg.norm(vertices - centro_modelo, axis=1).max(), 1e-9)
+    puntos = (malla.triangulos - centro_modelo) @ r.T
     normales = malla.normales @ r.T
-    escala = 0.5 * tamano / max(np.abs(puntos).max(), 1e-9)
+    escala = 0.5 * tamano / radio
     hacia_el_ojo = normales[:, 1] < 0.0            # el ojo mira desde -y
     brillo = malla.luz(normales)
     orden = np.argsort(-puntos[:, :, 1].mean(axis=1))
