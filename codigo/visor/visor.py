@@ -1465,6 +1465,27 @@ class Visor:
             dibujar_malla_panel(lista, malla, color, imgui.ImVec2(inicio.x + lado / 2, inicio.y + lado / 2),
                                 lado * 0.8, giro)
             imgui.dummy(imgui.ImVec2(lado, lado))
+            if imgui.is_item_hovered():
+                # Viñeta grande con el mismo modelo, para verlo mejor; va a la derecha
+                # de la columna para no tapar las otras tarjetas
+                alto_vineta = 240.0 + 2 * imgui.get_style().window_padding.y + imgui.get_text_line_height() + 8
+                imgui.set_next_window_pos(imgui.ImVec2(ANCHO_IZQUIERDA + 8,
+                                                       min(inicio.y - 60, ALTO - alto_vineta - 8)))
+                imgui.begin_tooltip()
+                grande = 240.0
+                esquina = imgui.get_cursor_screen_pos()
+                lista_grande = imgui.get_window_draw_list()
+                lista_grande.add_rect_filled(esquina, imgui.ImVec2(esquina.x + grande, esquina.y + grande),
+                                             u32(fondo), 10.0)
+                dibujar_malla_panel(lista_grande, malla, color,
+                                    imgui.ImVec2(esquina.x + grande / 2, esquina.y + grande / 2), grande * 0.85, giro)
+                imgui.dummy(imgui.ImVec2(grande, grande))
+                imgui.push_font(FUENTES["negrita"], 15.0)
+                imgui.text(nombre)
+                imgui.pop_font()
+                imgui.same_line()
+                texto_suave(cientifico)
+                imgui.end_tooltip()
             imgui.same_line()
             imgui.begin_group()
             imgui.push_font(FUENTES["negrita"], 15.0)
