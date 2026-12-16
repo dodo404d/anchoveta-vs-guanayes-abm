@@ -695,3 +695,9 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 - `docs/DESCRIPCION_MODELO.md`: descripción con el protocolo ODD (Grimm et al. 2020): propósito y patrones, entidades y escalas, orden de ejecución, conceptos de diseño, inicialización, datos de entrada y submodelos.
 - `docs/PARAMETROS.md`: tabla final de 81 parámetros con su origen (17 de fuente, 4 derivados y 60 supuestos; 30 entran al LHS-PRCC con su rango), generada desde `parametros.py` con `codigo/automatas/tabla_parametros.py`. Para que cada parámetro tenga su marca, en `parametros.py` se agregaron marcas en los comentarios de la oxiclina de cada escenario y de la energía de las aves (no cambia ningún valor; las tres comprobaciones del modelo pasan).
 
+### Autómatas más simples, uno por especie (16/12/2026)
+
+- Los diagramas se rehicieron al estilo de la Fig. 4 de Segovia-Juárez et al. (2004): en cada flecha va el nombre corto del proceso ("Ataque", "Agua cálida", "Ve peces a ≤ 32 m", "Sigue la balsa") en vez de la fórmula lógica, sin bucles, sin recuadro de leyenda y con pocos recuadros de entidades. Las condiciones exactas quedan en las tablas de `AUTOMATAS.md`.
+- Ahora son tres: anchoveta, guanay y piquero. El guanay y el piquero tienen los mismos estados porque en el código son la misma clase (`Aves`); sus diagramas cambian en el alcance de buceo, el tiempo bajo el agua y la regla de salida.
+- La comprobación acepta una flecha o dos seguidas en el mismo paso (por ejemplo, Huir → Nadar → Comer al olvidar la amenaza).
+

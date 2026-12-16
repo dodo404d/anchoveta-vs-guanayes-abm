@@ -28,7 +28,7 @@ Hay un borrador de los diagramas de la anchoveta, el guanay y el piquero (máqui
 
 Terminada el 16/12/2026 (ver `docs/AVANCE.md`). Los diagramas salen del código actual; el borrador del 13/12/2026 no se usó.
 
-- `docs/AUTOMATAS.md` y `figuras/automatas/anchoveta.png` y `aves.png` (`codigo/automatas/dibujar_automatas.py`).
+- `docs/AUTOMATAS.md` y `figuras/automatas/anchoveta.png`, `guanay.png` y `piquero.png` (`codigo/automatas/dibujar_automatas.py`).
 - `codigo/automatas/verificar_automatas.py`: corre el modelo y comprueba que cada cambio de estado sea una flecha de los diagramas.
 - `docs/DESCRIPCION_MODELO.md` (ODD).
 - `docs/PARAMETROS.md`, generada desde `parametros.py` con `codigo/automatas/tabla_parametros.py`.

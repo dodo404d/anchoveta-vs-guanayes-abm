@@ -24,37 +24,47 @@ from anchoveta import NOMBRES_ESTADOS as ESTADOS_PEZ
 from aves import NOMBRES_ESTADOS as ESTADOS_AVE
 from simulacion import Simulacion
 
-# Flechas del diagrama de la anchoveta (sin contar los bucles, que siempre valen)
-SIN_ALARMA = {"NADAR", "COMER", "PROFUNDIZAR"}
-FLECHAS_PEZ = set()
-for origen in SIN_ALARMA:
-    for destino in SIN_ALARMA | {"HUIR", "EMIGRAR"}:
-        FLECHAS_PEZ.add((origen, destino))
-for destino in SIN_ALARMA | {"EMIGRAR"}:
-    FLECHAS_PEZ.add(("HUIR", destino))
-FLECHAS_PEZ |= {("EMIGRAR", "HUIR"), ("EMIGRAR", "AFUERA"), ("AFUERA", "NADAR")}
-
-# Flechas del diagrama de las aves
+# Flechas del diagrama de la anchoveta (figuras/automatas/anchoveta.png)
+FLECHAS_PEZ = {
+    ("NADAR", "COMER"), ("COMER", "NADAR"),
+    ("NADAR", "PROFUNDIZAR"), ("PROFUNDIZAR", "NADAR"), ("COMER", "PROFUNDIZAR"),
+    ("NADAR", "HUIR"), ("COMER", "HUIR"), ("PROFUNDIZAR", "HUIR"), ("HUIR", "NADAR"),
+    ("PROFUNDIZAR", "EMIGRAR"), ("EMIGRAR", "AFUERA"), ("AFUERA", "NADAR"),
+}
+# Flechas de los diagramas del guanay y del piquero (son las mismas)
 FLECHAS_AVE = {
     ("BUSCAR", "RECLUTAR"), ("BUSCAR", "ZAMBULLIRSE"), ("BUSCAR", "VOLVER"),
-    ("RECLUTAR", "BUSCAR"), ("RECLUTAR", "ZAMBULLIRSE"), ("RECLUTAR", "VOLVER"),
+    ("RECLUTAR", "BUSCAR"), ("RECLUTAR", "ZAMBULLIRSE"),
     ("ZAMBULLIRSE", "BUSCAR"), ("ZAMBULLIRSE", "VOLVER"),
     ("VOLVER", "DESCANSAR"), ("DESCANSAR", "BUSCAR"),
 }
-# En un mismo paso el ave puede encadenar dos flechas del diagrama: decide
-# volver y llega a la isla (pasa por VOLVER), o sale a la altura de vuelo y ya
-# es de noche. Se aceptan si las dos flechas existen.
+# En un mismo paso un agente puede encadenar dos flechas del diagrama. La
+# anchoveta elige su estado de nuevo en cada paso: al olvidar la amenaza pasa
+# por Nadar y en el mismo paso puede quedar en Comer o Profundizar. El ave puede
+# decidir volver y llegar a la isla en el mismo paso, o salir del agua cuando ya
+# anocheció. Se aceptan si las dos flechas existen.
+ESTADOS_DIBUJADOS_PEZ = ["NADAR", "COMER", "PROFUNDIZAR", "HUIR", "EMIGRAR", "AFUERA"]
 VIVOS = ["BUSCAR", "RECLUTAR", "ZAMBULLIRSE", "VOLVER", "DESCANSAR"]
 
 
-def flecha_valida_ave(origen, destino):
+def flecha_o_dos(flechas, estados, origen, destino):
     """True si el cambio es una flecha del diagrama o dos seguidas dentro del mismo paso."""
-    if origen == destino or destino == "MUERTA" or (origen, destino) in FLECHAS_AVE:
+    if origen == destino or (origen, destino) in flechas:
         return True
-    for medio in VIVOS:
-        if (origen, medio) in FLECHAS_AVE and (medio, destino) in FLECHAS_AVE:
+    for medio in estados:
+        if (origen, medio) in flechas and (medio, destino) in flechas:
             return True
     return False
+
+
+def flecha_valida_pez(origen, destino):
+    """Cambio de estado de una anchoveta."""
+    return flecha_o_dos(FLECHAS_PEZ, ESTADOS_DIBUJADOS_PEZ, origen, destino)
+
+
+def flecha_valida_ave(origen, destino):
+    """Cambio de estado de un ave (Muerta se alcanza desde cualquier estado)."""
+    return destino == "MUERTA" or flecha_o_dos(FLECHAS_AVE, VIVOS, origen, destino)
 
 
 def registrar_peces(sim, previos, cambios):
@@ -127,19 +137,19 @@ def main():
 
     bien = True
     for nombre, cambios, es_valida in (
-            ("anchoveta", cambios_pez, lambda o, d: (o, d) in FLECHAS_PEZ),
+            ("anchoveta", cambios_pez, flecha_valida_pez),
             ("aves", cambios_ave, flecha_valida_ave)):
         print(f"\n{nombre}: cambios de estado observados")
         for (origen, destino), veces in sorted(cambios.items()):
             valida = es_valida(origen, destino)
             bien &= valida
             print(f"  {origen:>12} -> {destino:<12} {veces:>8}  {'dibujada' if valida else 'NO ESTÁ EN EL DIAGRAMA'}")
-    dibujadas_pez = {f for f in FLECHAS_PEZ - set(cambios_pez) if f[0] != f[1]}
+    dibujadas_pez = FLECHAS_PEZ - set(cambios_pez)
     dibujadas_ave = FLECHAS_AVE - set(cambios_ave)
     print("\nflechas dibujadas que no se vieron en estas corridas:")
     print("  anchoveta:", sorted(dibujadas_pez) or "ninguna")
     print("  aves:", sorted(dibujadas_ave) or "ninguna")
-    print("\n" + ("todos los cambios observados están en los diagramas" if bien
+    print("\n" + ("todos los cambios observados están en los diagramas (una flecha o dos en el mismo paso)" if bien
                   else "HAY CAMBIOS QUE NO ESTÁN EN LOS DIAGRAMAS"))
     return 0 if bien else 1
 
