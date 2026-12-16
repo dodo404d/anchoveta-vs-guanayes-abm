@@ -40,6 +40,7 @@ Uso (desde codigo/visor/):
   python visor.py --pantalla 1                          (segundo monitor)
   python visor.py --escenario nino_fuerte --aves 60 --semilla 3
   python visor.py --captura ../../figuras/visor/normal.png --minutos 5
+  python visor.py --exodo                               (empieza como el botón Éxodo a la costa)
 """
 
 import argparse
@@ -1955,6 +1956,8 @@ def main():
     parser.add_argument("--segundos", type=float,
                         help="cierra la ventana tras estos segundos e imprime los cuadros por segundo medios")
     parser.add_argument("--velocidad", type=int, default=1, choices=[1, 4, 16, 64], help="pasos por cuadro")
+    parser.add_argument("--exodo", action="store_true",
+                        help="al empezar, hace lo mismo que el botón Éxodo a la costa")
     args = parser.parse_args()
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -1970,6 +1973,8 @@ def main():
         if args.intensidad is not None:
             visor.fijar_objetivo_nino(args.intensidad)
         visor.crear()
+    if args.exodo:
+        visor.exodo()
     if args.giro is not None:
         visor.camara[0] = math.radians(args.giro)
     if args.inclinacion is not None:

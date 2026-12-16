@@ -25,8 +25,9 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 │   ├── crudos/           Datos descargados sin modificar
 │   └── procesados/       Perfiles por escenario listos para el modelo
 ├── resultados/           Series de tiempo y tablas de los experimentos (CSV)
-├── figuras/              Figuras generadas por los scripts
-└── notebook/             Notebook final del curso
+├── figuras/              Figuras generadas por los scripts (autómatas y capturas del visor en subcarpetas)
+├── notebook/             Notebook completo y versión práctica corta
+└── articulo/             Artículo en LaTeX y su PDF
 ```
 
 ## Cómo ejecutar
@@ -53,4 +54,18 @@ cd codigo/visor
 python visor.py                                     # visor 3D en vivo (ver codigo/visor/README.md)
 ```
 
-El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 8. La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. Los prototipos del estudio previo están en `pruebas/`.
+Los notebooks de `notebook/` necesitan Jupyter (`pip install notebook`). `guanayes_anchoveta_nino.ipynb` recorre el ambiente, los autómatas, tres simulaciones en vivo y todos los experimentos; `guanayes_anchoveta_nino_practico.ipynb` es la versión corta. Cada uno tarda alrededor de un minuto. El artículo se compila con `pdflatex` en `articulo/`.
+
+## Resultados principales
+
+- Estados colectivos del cardumen: con solo las zonas de Couzin et al. (2002) aparecen enjambre (p = 0.18), toro (m = 0.90), paralelo dinámico (p = 0.90) y muy paralelo (p = 1.00) (experimento 1).
+- Huida contagiada: frente a un ataque desde arriba las capturas bajan de 18.23 a 12.43 por réplica (p = 9.8·10⁻¹²); frente a un ataque lateral no hay diferencia significativa (experimento 2).
+- Realce local: con 150 aves el primer hallazgo pasa de 1.84 a 1.07 minutos y la bandada media de 3.21 a 4.41 aves (experimento 3).
+- Profundidad del cardumen de día: 16.9 m en año normal, 47.2 m en El Niño moderado y 59.1 m (junto al fondo) en El Niño fuerte; de noche sube a unos 17 m en los tres (experimento 2).
+- El Niño como umbral: unas 39 capturas por ave en 30 minutos hasta una intensidad de 0.429; 1.28 (guanay) y 0.69 (piquero) en 0.5; ninguna desde 0.571. El cardumen pasa de 15.1 m a 47.9 m (experimento 4, 20 réplicas por intensidad).
+- Ventana del guanay: con intensidad 0.475 el cardumen baja a 33.8 m; en 5 minutos el guanay captura 3.00 anchovetas por ave y el piquero 0.55 (notebook).
+- Sensibilidad (LHS-PRCC, 30 parámetros supuestos): en El Niño moderado domina la temperatura máxima que tolera la anchoveta (PRCC +0.89), seguida de la anticipación térmica (−0.59); en año normal, la escala del cardumen (−0.61) y la velocidad de huida (−0.50). El parámetro ficticio de control no es significativo.
+
+La temperatura máxima de la anchoveta (20 °C) es un supuesto y fija la posición del umbral; el detalle y las limitaciones están en el artículo.
+
+El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 8 y la fase 9 (notebooks, artículo y capturas) está en curso. La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. Los prototipos del estudio previo están en `pruebas/`.

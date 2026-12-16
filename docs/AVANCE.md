@@ -701,3 +701,18 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 - Ahora son tres: anchoveta, guanay y piquero. El guanay y el piquero tienen los mismos estados porque en el código son la misma clase (`Aves`); sus diagramas cambian en el alcance de buceo, el tiempo bajo el agua y la regla de salida.
 - La comprobación acepta una flecha o dos seguidas en el mismo paso (por ejemplo, Huir → Nadar → Comer al olvidar la amenaza).
 
+## Fase 9: notebooks, capturas, artículo y README (16/12/2026)
+
+- Notebooks en `notebook/`: el completo recorre el ambiente, los tres autómatas, la regla de la anchoveta escrita con un `if` por condición (coincide con la del modelo en las 300 anchovetas), tres simulaciones en vivo de 5 minutos y los resultados de los experimentos 1-4 y del LHS-PRCC; el práctico deja solo los autómatas, las tres simulaciones, el barrido y el PRCC. Cada uno tarda alrededor de un minuto.
+- Simulaciones en vivo (semilla 1, 60 aves, 5 min desde las 7:00):
+
+| Caso | Profundidad media | Capturas por guanay | Capturas por piquero |
+|---|---|---|---|
+| Año normal | 12.6 m | 7.97 | 14.75 |
+| Ventana del guanay (0.475) | 33.8 m | 3.00 | 0.55 |
+| El Niño fuerte | 58.9 m | 0.00 | 0.00 |
+
+- Capturas `figuras/visor/f07_*` con el panel actual. Se agregó la opción `--exodo` al visor (hace lo mismo que el botón) para poder capturar la salida hacia la costa.
+- Artículo en `articulo/` (elsarticle, 11 páginas): introducción, métodos (ambiente, agentes, experimentos), resultados, discusión y conclusiones. No usa las fuentes de mortandad de aves de `FUENTES.txt` porque siguen POR VERIFICAR; la mortandad se menciona solo como limitación, sin cifras.
+- README con la sección de resultados principales.
+

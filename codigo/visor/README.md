@@ -29,7 +29,10 @@ python visor.py --pantalla 1
 python visor.py --escenario nino_fuerte --hora 17.75
 python visor.py --intensidad 0.7
 python visor.py --captura ../../figuras/visor/normal.png --minutos 5
+python visor.py --exodo
 ```
+
+`--exodo` empieza haciendo lo mismo que el botón "Éxodo a la costa"; junto con `--captura` sirve para guardar la imagen de la salida hacia la costa (`figuras/visor/f07_exodo.png`).
 
 `--pantalla` elige el monitor (0 es el principal). La ventana se puede maximizar, estirar o pasar a pantalla completa con F11.
 
