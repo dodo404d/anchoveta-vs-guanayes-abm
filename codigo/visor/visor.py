@@ -98,6 +98,16 @@ VISTA_INICIAL = (math.radians(35), math.radians(18), 900.0)     # giro, inclinac
 # El Niño real se instala en meses y los experimentos usan escenarios fijos.
 CAMBIO_NINO_POR_PASO = 0.005
 INTENSIDAD_ESCENARIO = {"normal": 0.0, "nino_moderado": 0.5, "nino_fuerte": 1.0}
+# Paso del deslizador de El Niño
+PASO_INTENSIDAD = 0.025
+# "Ventana del guanay": El Niño justo antes del moderado, cuando el agua de 19 °C
+# o más (la que el cardumen evita por el margen térmico, A9) llega a ~34 m y el
+# cardumen queda a ~32 m, al alcance del guanay (bucea hasta
+# 32 m) y fuera del piquero (10 m). En 30 min de día, 4 semillas: guanay 19.4
+# capturas por ave, piquero 4.8 (en año normal, ~38 y ~40) [derivado de corridas
+# del modelo, docs/AVANCE.md]
+INTENSIDAD_VENTANA_GUANAY = 0.475
+COLOR_VENTANA_GUANAY = (0.85, 0.62, 0.10)
 # Saltos en el tiempo: adelantan el reloj del día sin simular (texto, horas)
 SALTOS = (("+30 min", 0.5), ("+1 h", 1.0), ("+3 h", 3.0), ("+6 h", 6.0))
 COLOR_MARCA_NINO = (200, 160, 255)
@@ -595,9 +605,9 @@ class Visor:
     def nombre_escenario(self):
         """Texto del escenario actual; durante un cambio en vivo, también el destino."""
         escenario = self.escenario_exacto(self.intensidad)
-        texto = NOMBRE_ESCENARIO[escenario] if escenario else f"El Niño, intensidad {self.intensidad:.2f}"
+        texto = NOMBRE_ESCENARIO[escenario] if escenario else f"El Niño, intensidad {self.intensidad:.3g}"
         if abs(self.intensidad - self.intensidad_objetivo) > 1e-9:
-            texto += f"  (cambiando a {self.intensidad_objetivo:.2f})"
+            texto += f"  (cambiando a {self.intensidad_objetivo:.3g})"
         return texto
 
     def avanzar(self, pasos):
@@ -686,7 +696,7 @@ class Visor:
         """Intensidad elegida (botón o deslizador al soltar); queda marcada en las gráficas."""
         self.fijar_objetivo_nino(valor)
         if abs(self.intensidad_objetivo - self.intensidad) > 1e-9:
-            self.historial.marcas.append((self.sim.tiempo / 60.0, f"El Niño {valor:.2f}", COLOR_MARCA_NINO))
+            self.historial.marcas.append((self.sim.tiempo / 60.0, f"El Niño {valor:.3g}", COLOR_MARCA_NINO))
 
     def elegir_hora(self, hora):
         """Hora de inicio de la simulación (reinicia)."""
@@ -1304,19 +1314,39 @@ class Visor:
                                      lambda e: abs(self.intensidad_objetivo - INTENSIDAD_ESCENARIO[e]) < 1e-9)
             if elegido:
                 self.elegir_escenario(elegido[0])
-            imgui.set_next_item_width(-1)
-            cambio, valor = imgui.slider_float("##nino", self.valor_nino, 0.0, 1.0, "intensidad %.2f")
+            # El número va fuera de la barra para que el control no lo tape
+            texto_suave("intensidad")
+            imgui.same_line()
+            ancho_numero = imgui.calc_text_size("0.000").x
+            imgui.set_next_item_width(imgui.get_content_region_avail().x - ancho_numero - 8)
+            cambio, valor = imgui.slider_float("##nino", self.valor_nino, 0.0, 1.0, "")
             if cambio:
-                self.fijar_objetivo_nino(round(valor / 0.05) * 0.05)
+                self.fijar_objetivo_nino(round(valor / PASO_INTENSIDAD) * PASO_INTENSIDAD)
             if imgui.is_item_deactivated_after_edit():
                 self.elegir_intensidad(self.valor_nino)
+            imgui.same_line()
+            imgui.text(f"{self.valor_nino:.3f}")
+            # Botón de la situación en que solo el guanay alcanza al cardumen
+            activo = abs(self.intensidad_objetivo - INTENSIDAD_VENTANA_GUANAY) < 1e-9
+            claro = tuple(min(c * 1.2, 1.0) for c in COLOR_VENTANA_GUANAY)
+            imgui.push_style_color(imgui.Col_.button, c4(COLOR_VENTANA_GUANAY, 1.0 if activo else 0.35))
+            imgui.push_style_color(imgui.Col_.button_hovered, c4(claro, 0.85))
+            imgui.push_style_color(imgui.Col_.text, c4((1, 1, 1) if activo else claro))
+            if imgui.button(ICONO["ave"] + "  Ventana del guanay##ventana", imgui.ImVec2(-1, 0)):
+                self.elegir_intensidad(INTENSIDAD_VENTANA_GUANAY)
+            imgui.pop_style_color(3)
+            if imgui.is_item_hovered():
+                imgui.set_tooltip(f"El Niño a {INTENSIDAD_VENTANA_GUANAY:.3f}: el agua de 19 °C o más baja a ~34 m\n"
+                                  "y el cardumen, que la evita, se refugia a ~32 m. El guanay (bucea hasta 32 m)\n"
+                                  "todavía lo alcanza; el piquero (10 m) casi no come.\n"
+                                  "30 min de día: guanay ~19 capturas por ave, piquero ~5.")
             amb = self.sim.ambiente
             calor = "sin agua > 20 °C" if self.isoterma is None else f"agua > 20 °C hasta {self.isoterma:.0f} m"
             texto_suave(f"oxiclina {amb.profundidad_oxiclina:.0f} m  ·  {calor}")
             if abs(self.intensidad - self.intensidad_objetivo) > 1e-9:
                 avance = 1.0 - abs(self.intensidad_objetivo - self.intensidad) / max(
                     abs(self.intensidad_objetivo - self.intensidad_de_partida), 1e-9)
-                barra(avance, COLOR_MARCA_NINO, f"cambiando a {self.intensidad_objetivo:.2f}", 160, 8)
+                barra(avance, COLOR_MARCA_NINO, f"cambiando a {self.intensidad_objetivo:.3g}", 160, 8)
             fin_seccion()
 
         if seccion_plegable(ICONO["reglas"], "Reglas de los agentes", abierta_al_inicio=False):

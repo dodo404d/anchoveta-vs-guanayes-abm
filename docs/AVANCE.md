@@ -615,3 +615,20 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 - Previas de los modelos para elegir: 3 estilos (facetado, suave, origami) × 3 poses (vuelo, buceo, posado) por especie, armadas por código y renderizadas en Blender 5.3. Quedan como material de trabajo, fuera del repositorio.
 - Elegido el estilo facetado para las aves (15/12/2026). `codigo/visor/modelos/generar_modelos.py` arma los 6 modelos (guanay y piquero en vuelo, buceo y posado, ~280 triángulos cada uno), que se pueden abrir y retocar en Blender. En el visor se dibujan 12 veces más grandes que en la realidad y un poco más claros, porque el plumaje del guanay es casi negro. Su estado va en un punto de color sobre cada ave. ~30 cuadros por segundo a 1600 × 900.
 
+### Visor: reloj, cámara y ventana del guanay (15/12/2026)
+
+- El reloj se pliega con el botón de su esquina y deja solo la hora. La cámara se desplaza con clic derecho arrastrando o con las flechas; Inicio la devuelve al centro.
+- El deslizador de El Niño muestra el número fuera de la barra y avanza de a 0.025 (antes de a 0.05, que no dejaba llegar a la ventana del guanay).
+- Ventana del guanay. Se buscó la intensidad en que el guanay come y el piquero no. Depende de dónde queda el agua de 19 °C (la que el cardumen evita por el margen térmico, A9), que baja de golpe entre 0.40 (2 m) y 0.50 (52 m). Corridas de 30 min de día, 60 aves, semillas 1 a 4 (capturas medias por ave):
+
+| Intensidad | Profundidad media del cardumen | Guanay | Piquero |
+|---|---|---|---|
+| 0 (normal) | 14-15 m | 38 | 38-40 |
+| 0.45 | 16 m | 32-39 | 32-35 |
+| 0.465 | 24-26 m | 24-26 | 8-13 |
+| 0.47 | 27-30 m | 20-22 | 7-13 |
+| 0.475 | 30-35 m | 18-20 | 2-7 |
+| 0.48 | 36-39 m | 7-8 | 3-4 |
+
+  Se eligió 0.475 para el botón "Ventana del guanay": el cardumen queda a ~32 m, el límite de buceo del guanay (32 m), fuera del alcance del piquero (10 m). Weimerskirch et al. (2012) ya advierte que la diferencia entre especies crece cuando la anchoveta es poco accesible, en especial en años El Niño. La ventana es estrecha por cómo está armado el perfil de temperatura interpolado: es un resultado del modelo, no una medición.
+- Mapa del área de estudio: recorte de ETOPO 2022 (NOAA) en datos/crudos/etopo2022 y coordenada de la isla de UNESCO (ver FUENTES). Hallazgo: el fondo real alrededor de Pescadores está a ~50 m y casi todo el radio de 20 km tiene menos de 100 m, mientras que la caja del modelo tiene 250 m de agua (para contener la ZMO de 2023). Previas del mapa en estudio (2D regional, 3D regional y escena local), por elegir.

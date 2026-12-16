@@ -44,7 +44,8 @@ Los botones de los paneles hacen todo; las teclas son atajos. Al pasar el mouse 
 | +30 min, +1 h, +3 h, +6 h (reloj) | — | saltar en el tiempo sin simular |
 | x1, x4, x16, x64 | + / - | pasos de simulación por cuadro |
 | Normal, Moderado, Fuerte | 1 / 2 / 3 | escenario, en vivo (intensidad 0, 0.5 y 1) |
-| deslizador de El Niño | — | intensidad de 0 a 1 (oxiclina y temperatura interpoladas, como el barrido de la fase 5), en vivo |
+| deslizador de El Niño | — | intensidad de 0 a 1 en pasos de 0.025 (oxiclina y temperatura interpoladas, como el barrido de la fase 5), en vivo; el número va a la derecha de la barra |
+| Ventana del guanay | — | El Niño a 0.475: el cardumen queda a ~32 m, al alcance del guanay (32 m) y no del piquero (10 m) |
 | 07:00 / 17:45 | — | hora de inicio; reinicia (17:45 para ver el anochecer) |
 | Realce local / Contagio | E / C | activar o desactivar las reglas en vivo |
 | Aprendizaje | — | regla de salida de cada especie: balsa del guanay y memoria propia del piquero (línea azul y puntos verdes en la escena) |
