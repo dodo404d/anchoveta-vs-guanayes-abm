@@ -287,3 +287,17 @@ Agregadas en la fase 4 (14/12/2026)
   [CITA VERIFICADA; resumen leído] Advertencia: en su modelo de áfidos, los
   superindividuos de más de ~10 individuos cambiaron la dinámica. Limitación a
   mencionar en la presentación.
+
+Agregadas para el mapa del área de estudio (15/12/2026)
+- NOAA National Centers for Environmental Information (2022). ETOPO 2022 15 Arc-Second
+  Global Relief Model. https://doi.org/10.25921/fd45-gt74
+  [DATO DESCARGADO el 15/12/2026] Recorte de 12.30° S a 11.40° S y de 77.70° O a
+  76.95° O (217 × 181 celdas de 15", ~460 m), pedido por OPeNDAP al servidor THREDDS
+  de NCEI (archivo ETOPO_2022_v1_15s_N00W090_surface.nc, índices z[648:864][2952:3132]).
+  Guardado en datos/crudos/etopo2022/etopo2022_pescadores.ascii.
+  Lo que muestra: el fondo alrededor de la isla está a ~50 m y casi todo el radio de
+  forrajeo de 20 km tiene menos de 100 m. La isla es menor que una celda y no aparece.
+- UNESCO, Lista indicativa del Perú, n.° 6422 (Islas, islotes y puntas guaneras).
+  https://whc.unesco.org/fr/listesindicatives/6422
+  [COORDENADA VISTA EN BUSCADOR] Islote Grupo de Pescadores: 11.794067° S, 77.236382° O.
+  Otra fuente (buscador) da 11.774° S, 77.264° O, a ~3.5 km; se usa la de UNESCO.
