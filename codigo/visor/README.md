@@ -4,7 +4,7 @@ Visor 3D para la demo con pygame + PyOpenGL (fase 7), con puntos y flechas (deci
 
 ## Qué se ve
 
-- Zonas del agua como bloques: agua más caliente que 20 °C, la temperatura máxima de la anchoveta (naranja; solo existe cuando la superficie está más caliente, como en El Niño fuerte), agua apta, fría y con oxígeno (celeste), y agua sin oxígeno bajo la oxiclina (rojo; solo si la oxiclina queda sobre el fondo, porque en El Niño baja de él). El fondo marino real (61 m, ETOPO 2022) se dibuja plano: la caja cabe en una o dos celdas de ETOPO y no hay datos de rocas ni arena. De noche el agua caliente se marca solo con su borde: sigue caliente, pero la anchoveta no la evita.
+- Zonas del agua como bloques: agua de 19 °C o más, la que la anchoveta evita de día: su máximo de 20 °C menos 1 °C de anticipación (naranja; solo existe cuando la superficie está más caliente, como en El Niño o en la ventana del guanay), agua apta, fría y con oxígeno (celeste), y agua sin oxígeno bajo la oxiclina (rojo; solo si la oxiclina queda sobre el fondo, porque en El Niño baja de él). El fondo marino real (61 m, ETOPO 2022) se dibuja plano, con granos de arena solo como textura: la caja cabe en una o dos celdas de ETOPO y no hay datos de rocas ni arena. De noche el agua caliente se marca solo con su borde: sigue caliente, pero la anchoveta no la evita.
 - Isla con una regla de buceo máximo: 10 m (piquero) y 32 m (guanay).
 - Anchovetas como flechas, con color por estado (nadar, comer, profundizar, huir), y un halo alrededor de cada grupo de anchovetas con una línea vertical que marca su profundidad.
 - Aves con forma por especie: guanay como esfera y piquero como octaedro, de color según su estado (buscar, reclutar, zambullirse, volver o descansar), con una estela de sus últimos segundos. Se dibujan 8 veces más grandes que en la realidad para que se vean, y al zambullirse se inclinan hacia abajo. Con los modelos facetados de `modelos/` (vuelo, buceo y posado), cada ave lleva su plumaje, se dibuja 12 veces más grande y su estado va en un punto de color sobre ella (ver `modelos/README.md`). Una línea une a cada ave que recluta con el ave zambulléndose que sigue.
@@ -46,6 +46,7 @@ Los botones de los paneles hacen todo; las teclas son atajos. Al pasar el mouse 
 | Normal, Moderado, Fuerte | 1 / 2 / 3 | escenario, en vivo (intensidad 0, 0.5 y 1) |
 | deslizador de El Niño | — | intensidad de 0 a 1 en pasos de 0.025 (oxiclina y temperatura interpoladas, como el barrido de la fase 5), en vivo; el número va a la derecha de la barra |
 | Ventana del guanay | — | El Niño a 0.475: el cardumen queda a ~32 m, al alcance del guanay (32 m) y no del piquero (10 m) |
+| Éxodo a la costa | — | Pasa a El Niño fuerte si queda agua apta y salta en el tiempo, sin simular, hasta 10 s de luz antes de que la primera anchoveta se vaya. Desde ahí se ve en vivo cómo el cardumen baja al fondo y nada hacia la costa (violeta) |
 | 07:00 / 17:45 | — | hora de inicio; reinicia (17:45 para ver el anochecer) |
 | Realce local / Contagio | E / C | activar o desactivar las reglas en vivo |
 | Aprendizaje | — | regla de salida de cada especie: balsa del guanay y memoria propia del piquero (línea azul y puntos verdes en la escena) |

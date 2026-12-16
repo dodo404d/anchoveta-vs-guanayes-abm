@@ -55,12 +55,12 @@ from imgui_bundle import imgui, implot
 from imgui_bundle.python_backends.pygame_backend import PygameRenderer
 from OpenGL.GL import (GL_BLEND, GL_COLOR_ARRAY, GL_COLOR_BUFFER_BIT, GL_DEPTH_BUFFER_BIT, GL_DEPTH_TEST,
                        GL_FLOAT, GL_LINE_LOOP, GL_LINE_STRIP, GL_LINES, GL_TRIANGLES, GL_MODELVIEW, GL_MODELVIEW_MATRIX,
-                       GL_ONE_MINUS_SRC_ALPHA, GL_POINT_SMOOTH, GL_POINTS, GL_PROJECTION,
+                       GL_ONE_MINUS_SRC_ALPHA, GL_COMPILE, GL_POINT_SMOOTH, GL_POINTS, GL_PROJECTION,
                        GL_PROJECTION_MATRIX, GL_QUADS, GL_RGB, GL_SRC_ALPHA, GL_TRIANGLE_FAN,
                        GL_UNSIGNED_BYTE, GL_VERTEX_ARRAY, GL_VIEWPORT, glBegin, glBlendFunc, glClear,
                        glClearColor, glColor3f, glColor4f, glColorPointer, glDepthMask,
                        glDisableClientState, glDrawArrays, glEnable, glEnableClientState, glEnd,
-                       glGetDoublev, glGetIntegerv, glLineWidth, glLoadIdentity, glMatrixMode, glPointSize,
+                       glCallList, glEndList, glGenLists, glGetDoublev, glGetIntegerv, glNewList, glLineWidth, glLoadIdentity, glMatrixMode, glPointSize,
                        glReadPixels, glVertex3f, glVertexPointer, glViewport)
 from OpenGL.GLU import gluLookAt, gluPerspective, gluProject
 from scipy.sparse import coo_matrix
@@ -108,7 +108,11 @@ PASO_INTENSIDAD = 0.025
 # capturas por ave, piquero 4.8 (en año normal, ~38 y ~40) [derivado de corridas
 # del modelo, docs/AVANCE.md]
 INTENSIDAD_VENTANA_GUANAY = 0.475
+# El agua que la anchoveta evita de día: desde su máximo menos la anticipación (19 °C, A9)
+TEMPERATURA_EVITADA = P.ANCHOVETA["temperatura_maxima"] - P.ANCHOVETA["anticipacion_temperatura"]
 COLOR_VENTANA_GUANAY = (0.85, 0.62, 0.10)
+# Botón "Éxodo a la costa": salta hasta 10 s de luz antes de que la anchoveta se vaya
+MARGEN_EXODO = 10.0          # [s]
 # Saltos en el tiempo: adelantan el reloj del día sin simular (texto, horas)
 SALTOS = (("+30 min", 0.5), ("+1 h", 1.0), ("+3 h", 3.0), ("+6 h", 6.0))
 COLOR_MARCA_NINO = (200, 160, 255)
@@ -592,7 +596,7 @@ class Visor:
         self.sim = Simulacion(escenario or "normal", self.args.aves, semilla=self.args.semilla,
                               realce=self.realce, contagio=self.contagio, aprendizaje=self.aprendizaje,
                               intensidad=None if escenario else self.intensidad, inicio_habitable=True)
-        self.isoterma = self.sim.ambiente.profundidad_isoterma(P.ANCHOVETA["temperatura_maxima"])
+        self.isoterma = self.sim.ambiente.profundidad_isoterma(TEMPERATURA_EVITADA)
         self.historial = Historial()
         self.historial.registrar(self.sim)
         self.estela = np.repeat(self.sim.aves.posiciones[None, :, :], MUESTRAS_ESTELA, axis=0)
@@ -635,7 +639,7 @@ class Visor:
         if abs(self.intensidad_objetivo - self.intensidad) < 1e-9:
             self.intensidad = self.intensidad_objetivo
         self.sim.ambiente.cambiar_intensidad(self.intensidad)
-        self.isoterma = self.sim.ambiente.profundidad_isoterma(P.ANCHOVETA["temperatura_maxima"])
+        self.isoterma = self.sim.ambiente.profundidad_isoterma(TEMPERATURA_EVITADA)
 
     def calcular_grupos(self):
         """
@@ -834,14 +838,39 @@ class Visor:
         cambio de El Niño en curso se completa primero. Queda marcado en las
         gráficas, cuyo eje sigue en minutos simulados.
         """
-        if abs(self.intensidad_objetivo - self.intensidad) > 1e-9:
-            self.intensidad = self.intensidad_objetivo
-            self.sim.ambiente.cambiar_intensidad(self.intensidad)
-            self.isoterma = self.sim.ambiente.profundidad_isoterma(P.ANCHOVETA["temperatura_maxima"])
+        self.completar_cambio_nino()
         self.sim.saltar(horas * 3600.0)
         texto = f"+{horas:g} h" if horas >= 1 else f"+{horas * 60:.0f} min"
         self.historial.marcas.append((self.sim.tiempo / 60.0, "salto " + texto, COLOR_MARCA_SALTO))
         self.historial.registrar(self.sim)
+
+    def completar_cambio_nino(self):
+        """Termina de golpe un cambio gradual de El Niño (antes de un salto en el tiempo)."""
+        if abs(self.intensidad_objetivo - self.intensidad) > 1e-9:
+            self.intensidad = self.intensidad_objetivo
+            self.sim.ambiente.cambiar_intensidad(self.intensidad)
+            self.isoterma = self.sim.ambiente.profundidad_isoterma(TEMPERATURA_EVITADA)
+
+    def exodo(self):
+        """
+        Botón "Éxodo a la costa": si todavía hay agua apta pasa a El Niño fuerte
+        y salta en el tiempo (sin simular) hasta que a la primera anchoveta le
+        faltan MARGEN_EXODO segundos de luz en el fondo para irse. Desde ahí la
+        salida se ve en vivo: el cardumen baja al fondo y nada hacia la costa.
+        """
+        tmax = P.ANCHOVETA["temperatura_maxima"]
+        if self.sim.ambiente.hay_refugio(tmax, espesor=0.0):
+            self.elegir_intensidad(1.0)
+        self.completar_cambio_nino()
+        segundos = self.sim.segundos_hasta_la_salida(MARGEN_EXODO)
+        if segundos is None:
+            return
+        if segundos > 0.0:
+            self.sim.saltar(segundos)
+            self.historial.marcas.append((self.sim.tiempo / 60.0, f"éxodo (+{segundos / 3600.0:.1f} h)",
+                                          COLOR_PEZ[EMIGRAR]))
+            self.historial.registrar(self.sim)
+        self.pausa = False
 
     # ------------------------------------------------------------------
     # Dibujo 3D
@@ -883,7 +912,7 @@ class Visor:
             piso = amb.piso()
             # Agua sin oxígeno solo si la oxiclina queda sobre el fondo (en El Niño baja de él)
             if amb.hay_zona_sin_oxigeno():
-                self._bloque(-amb.profundidad_oxiclina, -amb.profundidad_fondo, COLOR_SIN_OXIGENO + (0.09,), "arriba")
+                self._bloque(-amb.profundidad_oxiclina, -amb.profundidad_fondo, COLOR_SIN_OXIGENO + (0.22,), "arriba")
             techo_apto = 0.0
             if self.isoterma is not None:
                 abajo_caliente = -min(self.isoterma, amb.profundidad_fondo)
@@ -901,6 +930,7 @@ class Visor:
         # Fondo marino (plano: la caja cabe en una o dos celdas de ETOPO)
         self._plano(-amb.profundidad_fondo, COLOR_FONDO_MARINO + (0.55,))
         glDepthMask(True)
+        self._arena()
         self._etiquetas()
 
     def centro_vista(self):
@@ -963,6 +993,33 @@ class Visor:
         for x, y in ((0, 0), (amb.largo_x, 0), (amb.largo_x, amb.ancho_y), (0, amb.ancho_y)):
             glVertex3f(*a_gl(x, y, z))
         glEnd()
+
+    def _arena(self):
+        """
+        Granos de arena sobre el fondo: puntos al azar con tonos de arena, solo
+        como textura (no hay datos del tipo de fondo). Se sortean una vez.
+        """
+        amb = self.sim.ambiente
+        if getattr(self, "lista_arena", None) is None:
+            # Se guardan en una lista de OpenGL para no recorrerlos en cada cuadro
+            azar = np.random.default_rng(7)
+            n = 9000
+            granos = np.column_stack([azar.uniform(0, amb.largo_x, n), azar.uniform(0, amb.ancho_y, n)])
+            tono = azar.uniform(0.0, 1.0, (n, 1))
+            claro, oscuro = np.array([0.86, 0.78, 0.60]), np.array([0.45, 0.38, 0.28])
+            colores = oscuro + tono * (claro - oscuro)
+            z = -amb.profundidad_fondo + 0.15
+            self.lista_arena = glGenLists(1)
+            glNewList(self.lista_arena, GL_COMPILE)
+            glBegin(GL_POINTS)
+            for (x, y), color in zip(granos, colores):
+                glColor3f(*color)
+                glVertex3f(*a_gl(x, y, z))
+            glEnd()
+            glEndList()
+        glPointSize(2.0)
+        glCallList(self.lista_arena)
+        glPointSize(1.0)
 
     def _bloque(self, z_arriba, z_abajo, color, borde):
         """
@@ -1207,9 +1264,10 @@ class Visor:
         else:
             marcas.append((-amb.profundidad_fondo, f"fondo {amb.profundidad_fondo:.0f} m (oxiclina a "
                            f"{amb.profundidad_oxiclina:.0f} m, bajo el fondo)", (200, 175, 130)))
-        if self.isoterma is not None:
-            nota = "" if amb.es_de_dia() else " (de noche no lo evita)"
-            marcas.append((-self.isoterma, f"{P.ANCHOVETA['temperatura_maxima']:.0f} °C a {self.isoterma:.0f} m{nota}",
+        # Si el agua evitada llega al fondo, su nivel queda fuera de la caja y no se rotula
+        if self.isoterma is not None and self.isoterma < amb.profundidad_fondo:
+            nota = " (la evita)" if amb.es_de_dia() else " (de noche no la evita)"
+            marcas.append((-self.isoterma, f"{TEMPERATURA_EVITADA:.0f} °C a {self.isoterma:.0f} m{nota}",
                            (255, 150, 40)))
         lista = imgui.get_background_draw_list()
         visibles = []
@@ -1244,7 +1302,7 @@ class Visor:
         if amb.hay_zona_sin_oxigeno():
             referencias.append((amb.profundidad_oxiclina, (240, 70, 70), "oxiclina"))
         if self.isoterma is not None and self.isoterma < amb.profundidad_fondo:
-            referencias.append((self.isoterma, (255, 150, 40), "20 °C"))
+            referencias.append((self.isoterma, (255, 150, 40), f"{TEMPERATURA_EVITADA:.0f} °C"))
         fondo = amb.profundidad_fondo + 5.0
         return [
             ("profundidad", "Profundidad del cardumen [m]", [(h.profundidad, (180, 220, 255), "")],
@@ -1355,16 +1413,36 @@ class Visor:
                                   "y el cardumen, que la evita, se refugia a ~32 m. El guanay (bucea hasta 32 m)\n"
                                   "todavía lo alcanza; el piquero (10 m) casi no come.\n"
                                   "30 min de día: guanay ~19 capturas por ave, piquero ~5.")
+            # Botón para ver la salida de la anchoveta hacia la costa
+            hay_peces = any(c.numero > 0 for c in self.sim.cardumenes)
+            violeta = COLOR_PEZ[EMIGRAR]
+            imgui.push_style_color(imgui.Col_.button, c4(violeta, 0.35))
+            imgui.push_style_color(imgui.Col_.button_hovered, c4(violeta, 0.85))
+            imgui.push_style_color(imgui.Col_.text, c4((1, 1, 1)))
+            imgui.begin_disabled(not hay_peces)
+            if imgui.button(ICONO["anchoveta"] + "  Éxodo a la costa##exodo", imgui.ImVec2(-1, 0)):
+                self.exodo()
+            imgui.end_disabled()
+            imgui.pop_style_color(3)
+            if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+                tolerancia = P.ANCHOVETA["tolerancia_sin_refugio"] / 3600.0
+                imgui.set_tooltip(f"Pasa a El Niño fuerte (si queda agua apta) y salta en el tiempo, sin simular,\n"
+                                  f"hasta {MARGEN_EXODO:.0f} s antes de que la anchoveta se vaya: tras {tolerancia:.0f} h de luz\n"
+                                  "sin agua bajo 20 °C, baja al fondo y nada hacia la costa (estado EMIGRAR,\n"
+                                  "violeta). Vuelve sola si eliges un año con agua apta."
+                                  if hay_peces else "No quedan anchovetas en la caja.")
             amb = self.sim.ambiente
+            evitada = f"{TEMPERATURA_EVITADA:.0f} °C"
             if self.isoterma is None:
-                calor = "sin agua > 20 °C"
+                calor = f"sin agua de {evitada} o más"
             elif self.isoterma >= amb.profundidad_fondo:
-                calor = "agua > 20 °C hasta el fondo"
+                calor = f"agua de {evitada} o más hasta el fondo"
             else:
-                calor = f"agua > 20 °C hasta {self.isoterma:.0f} m"
+                calor = f"agua de {evitada} o más hasta {self.isoterma:.0f} m"
             oxiclina = (f"oxiclina {amb.profundidad_oxiclina:.0f} m" if amb.hay_zona_sin_oxigeno()
                         else f"oxiclina bajo el fondo ({amb.profundidad_fondo:.0f} m)")
-            texto_suave(f"{oxiclina}  ·  {calor}")
+            texto_suave(oxiclina)
+            texto_suave(calor)
             if abs(self.intensidad - self.intensidad_objetivo) > 1e-9:
                 avance = 1.0 - abs(self.intensidad_objetivo - self.intensidad) / max(
                     abs(self.intensidad_objetivo - self.intensidad_de_partida), 1e-9)
@@ -1430,7 +1508,7 @@ class Visor:
                 implot.setup_legend(implot.Location_.north_west, implot.LegendFlags_.horizontal)
             for valores, color, nombre in series:
                 implot.plot_line(nombre or clave, x, np.array(valores, dtype=np.float64), estilo_linea(color, 1.0, 2.0))
-            # Referencias (buceo, 20 °C, oxiclina) y marcas (El Niño en morado, saltos en blanco)
+            # Referencias (buceo, 19 °C, oxiclina) y marcas (El Niño en morado, saltos en blanco)
             for valor, color, texto in referencias:
                 implot.plot_inf_lines("##" + texto, np.array([valor], dtype=np.float64),
                                       estilo_linea(color, 0.7, 1.0, implot.InfLinesFlags_.horizontal))
@@ -1593,7 +1671,7 @@ class Visor:
         vivas = aves.vivas()
         zambullendo = float(np.sum(aves.estados == ZAMBULLIRSE)) / max(vivas, 1)
         saltado = sim.ambiente.desfase / 3600.0
-        tiempo = f"{sim.tiempo / 60:.1f} min" + (f" (+{saltado:g} h saltadas)" if saltado > 0 else "")
+        tiempo = f"{sim.tiempo / 60:.1f} min" + (f" (+{saltado:.1f} h saltadas)" if saltado > 0 else "")
         quedan = sim.total_peces()
         filas = [
             ("Tiempo simulado", tiempo, None, None),
@@ -1694,14 +1772,14 @@ class Visor:
         profundidades = -np.concatenate([c.posiciones[:, 2] for c in self.sim.cardumenes])
         peces = np.concatenate([c.peces for c in self.sim.cardumenes]).astype(float)
         total = max(peces.sum(), 1.0)
-        tmax = P.ANCHOVETA["temperatura_maxima"]
+        tmax = TEMPERATURA_EVITADA
 
         def temperatura(z):
             return float(amb.temperatura(-max(z, 0.0)))
 
         de_noche = not (amb.es_de_dia() or P.ANCHOVETA["evita_calor_de_noche"])
         zonas = [
-            {"nombre": f"más de {tmax:.0f} °C" + (" (de noche no la evita)" if de_noche else ""),
+            {"nombre": f"{tmax:.0f} °C o más" + (" (de noche no la evita)" if de_noche else " (la evita)"),
              "color": COLOR_CALIENTE, "arriba": 0.0, "abajo": isoterma, "oxigeno": "O2 ≥ 0.8 mL/L"},
             {"nombre": "fría y con oxígeno (apta)", "color": COLOR_APTA, "arriba": isoterma, "abajo": piso,
              "oxigeno": "O2 ≥ 0.8 mL/L"},
@@ -1710,7 +1788,7 @@ class Visor:
         ]
         # Qué decir de cada zona cuando no existe
         sin_zona = [f"no hay: toda el agua está bajo {tmax:.0f} °C",
-                    f"no hay: el agua sobre {tmax:.0f} °C llega al fondo",
+                    f"no hay: el agua de {tmax:.0f} °C o más llega al fondo",
                     f"no hay: la oxiclina ({oxiclina:.0f} m) está bajo el fondo ({fondo:.0f} m)"]
         for zona, vacia in zip(zonas, sin_zona):
             arriba, abajo = zona["arriba"], zona["abajo"]

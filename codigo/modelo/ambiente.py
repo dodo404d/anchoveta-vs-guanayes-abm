@@ -153,13 +153,20 @@ class Ambiente:
         return isoterma is None or isoterma < self.piso() - espesor
 
     def segundos_de_luz(self, segundos):
-        """Segundos de día dentro de los próximos `segundos` del reloj (para los saltos en el tiempo)."""
+        """
+        Segundos de día dentro de los próximos `segundos` del reloj (para los
+        saltos en el tiempo). Exacto: suma lo que el intervalo se cruza con cada
+        tramo de luz (amanecer a atardecer) de los días que abarca.
+        """
         c = P.CICLO_DIA
-        muestras = max(int(np.ceil(segundos / 60.0)), 1)      # una muestra por minuto
-        horas = (self.hora_del_dia() + (np.arange(muestras) + 0.5) * (segundos / muestras)
-                 * c["factor_tiempo"] / 3600.0) % 24.0
-        de_dia = (horas >= c["hora_amanecer"]) & (horas < c["hora_amanecer"] + c["horas_de_luz"])
-        return float(np.mean(de_dia) * segundos)
+        inicio = self.hora_del_dia()
+        fin = inicio + segundos * c["factor_tiempo"] / 3600.0
+        horas_de_luz = 0.0
+        for dia in range(-1, int(fin // 24.0) + 2):
+            amanecer = c["hora_amanecer"] + 24.0 * dia
+            atardecer = amanecer + c["horas_de_luz"]
+            horas_de_luz += max(0.0, min(fin, atardecer) - max(inicio, amanecer))
+        return horas_de_luz * 3600.0 / c["factor_tiempo"]
 
     def distancia_sobre_oxiclina(self, z):
         """Metros entre el punto y la oxiclina (positivo si está por encima, en agua habitable)."""

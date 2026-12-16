@@ -133,6 +133,31 @@ class Simulacion:
         # Los rumbos de la balsa envejecen lo mismo que el salto
         aves.balsa = [(t - segundos, angulo) for t, angulo in aves.balsa]
 
+    def segundos_hasta_la_salida(self, margen=10.0):
+        """
+        Cuántos segundos de reloj hay que saltar para que a la anchoveta más
+        cercana a irse le falten `margen` segundos de luz sin refugio para
+        emigrar (botón del visor para ver la salida). None si nadie puede irse:
+        queda agua apta o la caja está vacía. La búsqueda es por bisección
+        sobre las horas de luz del salto, que crecen con su duración.
+        """
+        tmax = self.a["temperatura_maxima"]
+        con_peces = [c for c in self.cardumenes if c.numero > 0]
+        if not con_peces or self.ambiente.hay_refugio(tmax, espesor=0.0):
+            return None
+        acumulado = max(float(c.sin_refugio.max()) for c in con_peces)
+        falta = self.a["tolerancia_sin_refugio"] - acumulado - margen
+        if falta <= 0.0:
+            return 0.0
+        corto, largo = 0.0, falta * 2.0 + 24.0 * 3600.0 / P.CICLO_DIA["factor_tiempo"]
+        for _ in range(60):
+            medio = 0.5 * (corto + largo)
+            if self.ambiente.segundos_de_luz(medio) < falta:
+                corto = medio
+            else:
+                largo = medio
+        return largo
+
     def lugar_de_regreso(self, dentro=False):
         """
         Punto por donde entra un cardumen que vuelve: el borde de la costa (x = 0)
