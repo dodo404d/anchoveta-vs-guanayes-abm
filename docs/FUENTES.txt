@@ -336,3 +336,26 @@ Agregadas para el fondo real y la salida de la anchoveta (15/12/2026)
   usa 3 m/s (velocidad de Couzin con 1 unidad = 1 m, decisión C3).
 - Ninguna fuente leída da cuánto tiempo aguanta la anchoveta sin agua apta antes de
   irse: la tolerancia de un día de luz es un supuesto (A13).
+
+Agregadas para la exposición: qué pasa con las aves después (decisión A11, 15/12/2026)
+- Jahncke, J. y Goya, E. (2000). Responses of three booby species to El Niño 1997-1998.
+  Waterbirds 23(1): 102-108. https://acnpsearch.tweb-dev.unibo.it/singlejournalindex/71464365
+  [RESUMEN VISTO EN BUSCADOR] Isla Lobos de Tierra, mayo 1996 a junio 1998: los piqueros
+  cambiaron de dieta y la anchoveta desapareció de la dieta de dos especies en 1998.
+- CMS (2023). Proposal for the inclusion of the Peruvian pelican in Appendix II. COP14
+  Doc.31.4.6. https://www.cms.int/sites/default/files/document/cms_cop14_doc.31.4.6_proposal-inclusion-peruvian-pelican_e.pdf
+  [RESUMEN VISTO EN BUSCADOR; cifras POR VERIFICAR] Las aves guaneras cayeron más de 76 %
+  con El Niño de 1965; la caída de 1997-98 no se ha revertido; con poca anchoveta baja la
+  reproducción y puede haber mortalidad de adultos.
+- BirdLife International. Ficha del guanay (Leucocarbo bougainvilliorum).
+  https://datazone.birdlife.org/species/factsheet/guanay-cormorant-leucocarbo-bougainvilliorum/text
+  [RESUMEN VISTO EN BUSCADOR; POR VERIFICAR] 3.7 millones de guanayes en la costa norte y
+  centro en 1996, frente a 21 millones en 1954.
+- Science News, "Desert penguins, climate, El Niño" (1998).
+  https://sciencenews.org/article/desert-penguins-climate-el-nino
+  [RESUMEN VISTO EN BUSCADOR; POR VERIFICAR] Ninguna ave guanera se reprodujo en Punta San
+  Juan durante El Niño 1997-98.
+- Cifra citada en resúmenes de buscador sin fuente primaria identificada (POR VERIFICAR antes
+  de usarla): El Niño 1982-83 causó fracaso reproductivo total y la muerte de ~1.7 millones de
+  aves adultas en los sitios de estudio de la costa peruana. Majluf (ya en este archivo): ~80 %
+  de las poblaciones de aves marinas perdidas en 1997-98.
