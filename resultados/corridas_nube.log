@@ -48,3 +48,61 @@ lhs: 100/100
 prcc: listo
 figuras listas
 2026-12-15 06:06:05  LHS-PRCC normal: listo
+
+# Segunda ronda (fondo real de 61 m, margen térmico, aprendizaje entre viajes y salida hacia la costa)
+2026-12-16 02:04:25  inicio, 32 procesos
+2026-12-16 02:04:25  experimento 2: empieza
+ataque: listo
+profundidad: lista
+figuras de ataque_replicas.csv
+figuras de profundidad_series.csv
+2026-12-16 02:06:56  experimento 2: listo
+2026-12-16 02:06:56  experimento 3: empieza
+realce: listo
+escenarios: listo
+figura de realce_replicas.csv
+figura de escenarios_series.csv
+2026-12-16 02:12:39  experimento 3: listo
+2026-12-16 02:12:39  experimento 4: empieza
+barrido: 20/180
+barrido: 40/180
+barrido: 60/180
+barrido: 80/180
+barrido: 100/180
+barrido: 120/180
+barrido: 140/180
+barrido: 160/180
+barrido: 180/180
+barrido: listo
+figuras listas
+2026-12-16 02:24:39  experimento 4: listo
+2026-12-16 02:24:39  LHS-PRCC moderado: empieza
+lhs: 100 corridas por hacer (0 ya hechas)
+lhs: 10/100
+lhs: 20/100
+lhs: 30/100
+lhs: 40/100
+lhs: 50/100
+lhs: 60/100
+lhs: 70/100
+lhs: 80/100
+lhs: 90/100
+lhs: 100/100
+prcc: listo
+figuras listas
+2026-12-16 02:31:53  LHS-PRCC moderado: listo
+2026-12-16 02:31:53  LHS-PRCC normal: empieza
+lhs: 100 corridas por hacer (0 ya hechas)
+lhs: 10/100
+lhs: 20/100
+lhs: 30/100
+lhs: 40/100
+lhs: 50/100
+lhs: 60/100
+lhs: 70/100
+lhs: 80/100
+lhs: 90/100
+lhs: 100/100
+prcc: listo
+figuras listas
+2026-12-16 02:39:40  LHS-PRCC normal: listo

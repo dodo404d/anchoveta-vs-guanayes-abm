@@ -660,3 +660,25 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 - Bloque sin oxígeno más opaco (se perdía sobre el fondo) y granos de arena en el fondo, solo como textura.
 - Revisión de un caso visto en el visor (año normal, semilla 1, minuto 13-15): un ave sigue zambulléndose sobre una sola anchoveta-agente. Es un superindividuo de ~960 peces que quedó a ~200 m de su cardumen, a 36-43 m; cada captura se lleva un pez de los 1000, así que el agente sigue ahí. El guanay lo alcanza solo cuando sube de 32 m. Los piqueros siguen a los guanayes que se zambullen (realce local) pero no ven al pez (bucean hasta 10 m) y se quedan en RECLUTAR varios minutos. Sin cambios en el modelo: queda para decidir si un agente que pierde a su cardumen debe volver a él y si el reclutamiento tiene un límite de tiempo.
 - En la ventana del guanay parte del cardumen sube sobre los 34 m: la columna está casi pareja (19.66 °C en la superficie, 19.00 °C a 34 m) y el empuje hacia abajo crece con los grados sobre 19 °C, así que es débil. En 15 min, 45 % está bajo 34 m y los que están arriba quedan en promedio a 19.14 °C (máximo 19.64 °C), siempre bajo los 20 °C que tolera. Con el empuje completo ya a 20 °C (margen_temperatura = 0) casi no cambia (66 % contra 67 % sobre el borde). Se deja así.
+
+### Segunda ronda en Google Cloud (15/12/2026)
+
+Repetidos en la VM `guanayes` (c2d-highcpu-32 spot, 35 min) los experimentos que dependen del ambiente y de las aves, con el modelo actual: fondo real de 61 m (A12), salida hacia la costa (A13), margen térmico (A9) y aprendizaje entre viajes (A10). Se agregó el experimento 2 a `nube/correr_todo.sh`. El experimento 1 (espacio abierto) no cambia. La primera ronda queda como evidencia en `NO-GITHUB/nube_ronda1/` y en `~/ronda1/` de la VM; el registro de las dos rondas está en `resultados/corridas_nube.log`. La VM quedó apagada, no borrada.
+
+Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; capturas medias por ave):
+
+| Intensidad | Ronda 1 | Ronda 2 | Profundidad media ronda 2 |
+|---|---|---|---|
+| 0 (normal) | 39.0 | 39.3 | 14 m |
+| 0.429 | 38.7 | 38.6 | 15 m |
+| 0.5 (moderado) | 38.9 | 1.1 | 48 m |
+| 0.571 | 34.3 | 0 | 60 m |
+| 0.714 a 1 | 0 | 0 | 59-60 m (en el fondo; antes 74-96 m) |
+
+- El colapso de la alimentación sigue siendo un umbral, pero se adelantó: ahora ocurre entre 0.43 y 0.5 (antes entre 0.57 y 0.71). La causa es la anticipación de 1 °C (A9): en 0.5 el agua de 19 °C ya baja a ~52 m, aunque no haya agua de 20 °C. Con el fondo de 61 m el cardumen de El Niño fuerte queda pegado al fondo (59 m) en lugar de bajar a 96 m.
+- Experimento 2, profundidad sin depredador (30 réplicas): de día, normal 16.9 m, moderado 47.2 m (antes 18.2) y fuerte 59.1 m (antes 96.0); de noche los tres suben a 16-18 m.
+- Experimento 2, ataque de prueba (año normal): desde arriba, la huida contagiada sigue reduciendo las capturas (18.2 contra 12.4, p = 1e-11); en el ataque lateral la diferencia (11.8 contra 11.3) ya no es significativa (p = 0.12; antes 0.014).
+- Experimento 3, año normal: idéntico a la ronda 1 (18.75 capturas por ave). El Niño moderado: 0.7 capturas por ave (antes 19.3) y bandadas medias de 6.4 aves.
+- LHS-PRCC en El Niño moderado (100 muestras, 31 parámetros, a los 30 min): capturas por ave con temperatura máxima +0.89, anticipación −0.59, velocidad de huida −0.40, capacidad del buche +0.38 y velocidad de buceo del guanay +0.36. El fondo (30-100 m) no es significativo.
+- LHS-PRCC en año normal: capturas por ave con escala −0.61, velocidad de huida −0.50, velocidad de buceo del guanay +0.48, capacidad del buche +0.36 y descanso en la isla −0.31. El fondo tampoco es significativo.
+- Figuras regeneradas: f03, f04, f05 y f06.

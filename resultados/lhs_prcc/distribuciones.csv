@@ -1,6 +1,7 @@
 parametro,clave,minimo,moda,maximo,entero
 escala_m,CARDUMEN/metros_por_unidad,0.5,1,1.5,0
 temperatura_maxima,ANCHOVETA/temperatura_maxima,17,20,24,0
+anticipacion_temperatura,ANCHOVETA/anticipacion_temperatura,0,1,2,0
 margen_temperatura,ANCHOVETA/margen_temperatura,0.5,1,1.5,0
 umbral_comer,ANCHOVETA/umbral_comer,0.1,0.2,0.3,0
 consumo_plancton,ANCHOVETA/consumo_por_paso,5e-05,0.0001,0.00015,0
@@ -25,4 +26,7 @@ velocidad_buceo_guanay,ESPECIES/guanay/velocidad_buceo,2.5,5,7.5,0
 duracion_buceo_guanay,ESPECIES/guanay/duracion_buceo,20,40,60,0
 velocidad_buceo_piquero,ESPECIES/piquero/velocidad_buceo,4,8,12,0
 duracion_buceo_piquero,ESPECIES/piquero/duracion_buceo,5,10,15,0
+memoria_balsa,APRENDIZAJE/memoria_balsa,900,1800,2700,0
+dispersion_rumbo_balsa,APRENDIZAJE/dispersion_rumbo_balsa,0.175,0.35,0.525,0
+profundidad_fondo,VOLUMEN/profundidad_fondo,30,61,100,0
 ficticio,(ficticio),0.5,1,1.5,0
