@@ -10,7 +10,8 @@ estado de la simulación (codigo/modelo/simulacion.py); no cambia ninguna regla.
 Qué se ve:
   - zonas del agua como bloques semitransparentes: agua más caliente que la
     temperatura máxima de la anchoveta (naranja, solo si existe), agua apta,
-    fría y con oxígeno (celeste), y agua sin oxígeno bajo la oxiclina (rojo);
+    fría y con oxígeno (celeste), y agua sin oxígeno bajo la oxiclina (rojo,
+    solo si la oxiclina queda sobre el fondo); el fondo marino real (61 m);
   - isla con una regla de buceo máximo: 10 m (piquero) y 32 m (guanay);
   - anchovetas como flechas, con color por estado, y un halo alrededor de cada
     grupo de anchovetas con una línea vertical que marca su profundidad;
@@ -70,7 +71,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "modelo"))
 
 import parametros as P                                 # noqa: E402
-from anchoveta import COMER, HUIR, NADAR, PROFUNDIZAR  # noqa: E402
+from anchoveta import COMER, EMIGRAR, HUIR, NADAR, PROFUNDIZAR  # noqa: E402
 from aves import BUSCAR, DESCANSAR, MUERTA, RECLUTAR, VOLVER, ZAMBULLIRSE  # noqa: E402
 from simulacion import Simulacion                      # noqa: E402
 
@@ -115,7 +116,8 @@ COLOR_MARCA_SALTO = (230, 230, 230)
 
 NOMBRE_ESCENARIO = {"normal": "Año normal", "nino_moderado": "El Niño moderado", "nino_fuerte": "El Niño fuerte"}
 COLOR_PEZ = {NADAR: (0.75, 0.85, 1.00), COMER: (0.30, 0.95, 0.40),
-             PROFUNDIZAR: (1.00, 0.60, 0.10), HUIR: (1.00, 0.15, 0.15)}
+             PROFUNDIZAR: (1.00, 0.60, 0.10), HUIR: (1.00, 0.15, 0.15), EMIGRAR: (0.80, 0.45, 1.00)}
+COLOR_FONDO_MARINO = (0.42, 0.36, 0.27)
 COLOR_AVE = {BUSCAR: (1.00, 1.00, 1.00), RECLUTAR: (1.00, 0.95, 0.20), ZAMBULLIRSE: (1.00, 0.20, 0.90),
              VOLVER: (0.55, 0.55, 0.55), DESCANSAR: (0.35, 0.35, 0.35), MUERTA: (0.0, 0.0, 0.0)}
 COLOR_CALIENTE = (1.00, 0.55, 0.10)
@@ -878,20 +880,26 @@ class Visor:
         self._marcar_seguido()
         amb = self.sim.ambiente
         if self.mostrar["bloques"]:
-            self._bloque(-amb.profundidad_oxiclina, -amb.profundidad_fondo, COLOR_SIN_OXIGENO + (0.09,), "arriba")
+            piso = amb.piso()
+            # Agua sin oxígeno solo si la oxiclina queda sobre el fondo (en El Niño baja de él)
+            if amb.hay_zona_sin_oxigeno():
+                self._bloque(-amb.profundidad_oxiclina, -amb.profundidad_fondo, COLOR_SIN_OXIGENO + (0.09,), "arriba")
             techo_apto = 0.0
             if self.isoterma is not None:
+                abajo_caliente = -min(self.isoterma, amb.profundidad_fondo)
                 if amb.es_de_dia() or P.ANCHOVETA["evita_calor_de_noche"]:
-                    self._bloque(0.0, -self.isoterma, COLOR_CALIENTE + (0.11,), "abajo")
-                    techo_apto = -min(self.isoterma, amb.profundidad_oxiclina)
+                    self._bloque(0.0, abajo_caliente, COLOR_CALIENTE + (0.11,), "abajo")
+                    techo_apto = -min(self.isoterma, piso)
                 else:
                     # De noche el agua sigue igual de caliente, pero la anchoveta no la
                     # evita: solo se marca el borde y toda el agua oxigenada es apta
-                    self._bloque(0.0, -self.isoterma, COLOR_CALIENTE + (0.0,), "abajo")
-            # Franja habitable: entre el agua caliente (o la superficie) y la oxiclina
-            if techo_apto > -amb.profundidad_oxiclina:
-                self._bloque(techo_apto, -amb.profundidad_oxiclina, COLOR_APTA + (0.07,), None)
+                    self._bloque(0.0, abajo_caliente, COLOR_CALIENTE + (0.0,), "abajo")
+            # Franja habitable: entre el agua caliente (o la superficie) y el piso
+            if techo_apto > -piso:
+                self._bloque(techo_apto, -piso, COLOR_APTA + (0.07,), None)
         self._plano(0.0, (0.25, 0.55, 0.95, 0.20))
+        # Fondo marino (plano: la caja cabe en una o dos celdas de ETOPO)
+        self._plano(-amb.profundidad_fondo, COLOR_FONDO_MARINO + (0.55,))
         glDepthMask(True)
         self._etiquetas()
 
@@ -902,7 +910,7 @@ class Visor:
                 return self.seguido["centro"] + self.desplazamiento
             return self.sim.aves.posiciones[self.seguido["indice"]] + self.desplazamiento
         amb = self.sim.ambiente
-        return np.array([amb.largo_x / 2.0, amb.ancho_y / 2.0, -60.0]) + self.desplazamiento
+        return np.array([amb.largo_x / 2.0, amb.ancho_y / 2.0, -20.0]) + self.desplazamiento
 
     def _camara(self):
         """Cámara en órbita alrededor del centro de la vista."""
@@ -1029,7 +1037,7 @@ class Visor:
     def _anchovetas(self):
         """Cada anchoveta-agente como una flecha corta (cola oscura, punta clara)."""
         largo = min(max(self.camara[2] / 150.0, LARGO_FLECHA[0]), LARGO_FLECHA[1])
-        tabla = np.array([COLOR_PEZ[e] for e in (NADAR, COMER, PROFUNDIZAR, HUIR)], dtype=np.float32)
+        tabla = np.array([COLOR_PEZ[e] for e in (NADAR, COMER, PROFUNDIZAR, HUIR, EMIGRAR)], dtype=np.float32)
         vertices, colores = [], []
         for cardumen in self.sim.cardumenes:
             if cardumen.numero == 0:
@@ -1192,8 +1200,13 @@ class Visor:
         xr, yr = P.ISLA["x"] + 20.0, P.ISLA["y"] - P.ISLA["radio"] - 10.0
         marcas = [(4.0, "superficie", (110, 170, 255)),
                   (-P.ESPECIES["piquero"]["buceo_maximo"], "piquero 10 m", (100, 230, 255)),
-                  (-P.ESPECIES["guanay"]["buceo_maximo"], "guanay 32 m", (70, 130, 255)),
-                  (-amb.profundidad_oxiclina, f"oxiclina {amb.profundidad_oxiclina:.0f} m", (240, 70, 70))]
+                  (-P.ESPECIES["guanay"]["buceo_maximo"], "guanay 32 m", (70, 130, 255))]
+        if amb.hay_zona_sin_oxigeno():
+            marcas.append((-amb.profundidad_oxiclina, f"oxiclina {amb.profundidad_oxiclina:.0f} m", (240, 70, 70)))
+            marcas.append((-amb.profundidad_fondo, f"fondo {amb.profundidad_fondo:.0f} m", (200, 175, 130)))
+        else:
+            marcas.append((-amb.profundidad_fondo, f"fondo {amb.profundidad_fondo:.0f} m (oxiclina a "
+                           f"{amb.profundidad_oxiclina:.0f} m, bajo el fondo)", (200, 175, 130)))
         if self.isoterma is not None:
             nota = "" if amb.es_de_dia() else " (de noche no lo evita)"
             marcas.append((-self.isoterma, f"{P.ANCHOVETA['temperatura_maxima']:.0f} °C a {self.isoterma:.0f} m{nota}",
@@ -1227,10 +1240,12 @@ class Visor:
         amb = self.sim.ambiente
         referencias = [(P.ESPECIES["piquero"]["buceo_maximo"], (100, 230, 255), "piquero"),
                        (P.ESPECIES["guanay"]["buceo_maximo"], (70, 130, 255), "guanay"),
-                       (amb.profundidad_oxiclina, (240, 70, 70), "oxiclina")]
-        if self.isoterma is not None:
+                       (amb.profundidad_fondo, (200, 175, 130), "fondo")]
+        if amb.hay_zona_sin_oxigeno():
+            referencias.append((amb.profundidad_oxiclina, (240, 70, 70), "oxiclina"))
+        if self.isoterma is not None and self.isoterma < amb.profundidad_fondo:
             referencias.append((self.isoterma, (255, 150, 40), "20 °C"))
-        fondo = max(amb.profundidad_oxiclina + 10.0, 60.0)
+        fondo = amb.profundidad_fondo + 5.0
         return [
             ("profundidad", "Profundidad del cardumen [m]", [(h.profundidad, (180, 220, 255), "")],
              0.0, fondo, True, referencias),
@@ -1341,8 +1356,15 @@ class Visor:
                                   "todavía lo alcanza; el piquero (10 m) casi no come.\n"
                                   "30 min de día: guanay ~19 capturas por ave, piquero ~5.")
             amb = self.sim.ambiente
-            calor = "sin agua > 20 °C" if self.isoterma is None else f"agua > 20 °C hasta {self.isoterma:.0f} m"
-            texto_suave(f"oxiclina {amb.profundidad_oxiclina:.0f} m  ·  {calor}")
+            if self.isoterma is None:
+                calor = "sin agua > 20 °C"
+            elif self.isoterma >= amb.profundidad_fondo:
+                calor = "agua > 20 °C hasta el fondo"
+            else:
+                calor = f"agua > 20 °C hasta {self.isoterma:.0f} m"
+            oxiclina = (f"oxiclina {amb.profundidad_oxiclina:.0f} m" if amb.hay_zona_sin_oxigeno()
+                        else f"oxiclina bajo el fondo ({amb.profundidad_fondo:.0f} m)")
+            texto_suave(f"{oxiclina}  ·  {calor}")
             if abs(self.intensidad - self.intensidad_objetivo) > 1e-9:
                 avance = 1.0 - abs(self.intensidad_objetivo - self.intensidad) / max(
                     abs(self.intensidad_objetivo - self.intensidad_de_partida), 1e-9)
@@ -1473,7 +1495,8 @@ class Visor:
         peces, aves = self.fracciones_estados()
         if seccion_plegable(ICONO["anchoveta"], "Anchovetas"):
             texto_suave("fracción en cada estado")
-            for nombre, estado in (("nadar", NADAR), ("comer", COMER), ("profundizar", PROFUNDIZAR), ("huir", HUIR)):
+            for nombre, estado in (("nadar", NADAR), ("comer", COMER), ("profundizar", PROFUNDIZAR), ("huir", HUIR),
+                                   ("emigrar (hacia la costa)", EMIGRAR)):
                 fila_leyenda(nombre, COLOR_PEZ[estado], peces[estado])
             fila_leyenda("halo: grupo de anchovetas", COLOR_HALO, None)
             fin_seccion()
@@ -1508,10 +1531,12 @@ class Visor:
         aves = self.sim.aves
         guanayes = int(np.sum(aves.especie == "guanay"))
         piqueros = aves.numero - guanayes
-        agentes_pez = sum(c.numero for c in self.sim.cardumenes)
+        # Lo que se suelta al empezar (los que salen de la caja no cambian el agente)
+        peces = self.sim.peces_iniciales
+        agentes_pez = peces // P.CARDUMEN["peces_por_agente"]
         tarjetas = [
             (self.forma_pez, COLOR_PEZ[NADAR], "Anchoveta", "Engraulis ringens",
-             f"{agentes_pez} agentes = {agentes_pez} 000 peces", "cardumen: reglas de Couzin"),
+             f"{agentes_pez} agentes = {peces:,} peces".replace(",", " "), "cardumen: reglas de Couzin"),
             (self.pose_panel("guanay"), (0.55, 0.65, 0.85), "Guanay", "Leucocarbo bougainvillii",
              f"{guanayes} aves  ·  bucea hasta 32 m", "sale con el rumbo de la balsa"),
             (self.pose_panel("piquero"), (0.85, 0.78, 0.65), "Piquero", "Sula variegata",
@@ -1572,7 +1597,10 @@ class Visor:
         quedan = sim.total_peces()
         filas = [
             ("Tiempo simulado", tiempo, None, None),
-            ("Anchovetas", f"{quedan:,}".replace(",", " "), quedan / max(sim.peces_iniciales, 1), COLOR_PEZ[NADAR]),
+            ("Anchovetas en la caja", f"{quedan:,}".replace(",", " "), quedan / max(sim.peces_iniciales, 1),
+             COLOR_PEZ[NADAR]),
+            ("Se fueron a la costa", f"{sim.peces_afuera():,}".replace(",", " "),
+             sim.peces_afuera() / max(sim.peces_iniciales, 1), COLOR_PEZ[EMIGRAR]),
             ("Grupos de anchovetas", f"{len(self.grupos)}", None, None),
             ("Aves vivas", f"{vivas} de {aves.numero}", vivas / max(aves.numero, 1), COLOR_AVE[BUSCAR]),
             ("Aves zambulléndose", f"{100 * zambullendo:.0f} %", zambullendo, COLOR_AVE[ZAMBULLIRSE]),
@@ -1637,7 +1665,7 @@ class Visor:
 
     def fracciones_estados(self):
         """Fracción de anchovetas (contando los superindividuos) y de aves vivas en cada estado."""
-        peces = {e: 0.0 for e in (NADAR, COMER, PROFUNDIZAR, HUIR)}
+        peces = {e: 0.0 for e in (NADAR, COMER, PROFUNDIZAR, HUIR, EMIGRAR)}
         total = 0.0
         for cardumen in self.sim.cardumenes:
             for estado in peces:
@@ -1660,8 +1688,9 @@ class Visor:
         amb = self.sim.ambiente
         oxiclina = amb.profundidad_oxiclina
         fondo = amb.profundidad_fondo
+        piso = amb.piso()
         isoterma = self.isoterma if self.isoterma is not None else 0.0
-        isoterma = min(isoterma, oxiclina)
+        isoterma = min(isoterma, piso)
         profundidades = -np.concatenate([c.posiciones[:, 2] for c in self.sim.cardumenes])
         peces = np.concatenate([c.peces for c in self.sim.cardumenes]).astype(float)
         total = max(peces.sum(), 1.0)
@@ -1674,12 +1703,16 @@ class Visor:
         zonas = [
             {"nombre": f"más de {tmax:.0f} °C" + (" (de noche no la evita)" if de_noche else ""),
              "color": COLOR_CALIENTE, "arriba": 0.0, "abajo": isoterma, "oxigeno": "O2 ≥ 0.8 mL/L"},
-            {"nombre": "fría y con oxígeno (apta)", "color": COLOR_APTA, "arriba": isoterma, "abajo": oxiclina,
+            {"nombre": "fría y con oxígeno (apta)", "color": COLOR_APTA, "arriba": isoterma, "abajo": piso,
              "oxigeno": "O2 ≥ 0.8 mL/L"},
             {"nombre": "sin oxígeno (bajo la oxiclina)", "color": COLOR_SIN_OXIGENO, "arriba": oxiclina,
              "abajo": fondo, "oxigeno": "O2 < 0.8 mL/L"},
         ]
-        for zona in zonas:
+        # Qué decir de cada zona cuando no existe
+        sin_zona = [f"no hay: toda el agua está bajo {tmax:.0f} °C",
+                    f"no hay: el agua sobre {tmax:.0f} °C llega al fondo",
+                    f"no hay: la oxiclina ({oxiclina:.0f} m) está bajo el fondo ({fondo:.0f} m)"]
+        for zona, vacia in zip(zonas, sin_zona):
             arriba, abajo = zona["arriba"], zona["abajo"]
             zona["existe"] = abajo > arriba
             dentro = (profundidades >= arriba) & (profundidades < abajo)
@@ -1688,7 +1721,7 @@ class Visor:
                 zona["detalle"] = (f"{arriba:.0f}-{abajo:.0f} m  ·  {temperatura(arriba):.1f} a "
                                    f"{temperatura(abajo):.1f} °C  ·  {zona['oxigeno']}")
             else:
-                zona["detalle"] = f"no hay: toda el agua está bajo {tmax:.0f} °C"
+                zona["detalle"] = vacia
         return zonas
 
     # ------------------------------------------------------------------
