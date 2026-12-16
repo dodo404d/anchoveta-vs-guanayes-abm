@@ -12,10 +12,12 @@ Reglas de cada anchoveta (Couzin et al. 2002, p. 2-3):
 
 Cada pez percibe solo dentro de un radio y de un campo de visión. Su memoria es
 su rumbo y, desde la fase 3, la última posición de una amenaza durante unos pocos
-pasos. Ninguna regla menciona el cardumen, el remolino ni la evasión colectiva.
+pasos; desde el 15/12/2026, además, un contador del tiempo sin refugio. Ninguna regla menciona el cardumen, el remolino ni la evasión colectiva.
 
 Estados de la anchoveta (fase 3), elegidos en cada paso por prioridad:
   HUIR         recuerda una amenaza (la vio o se la contagió una vecina)
+  EMIGRAR      pasó un día de luz sin refugio: agua sobre su máximo y pegada
+               al piso (revisión del 15/12/2026); nada hacia la costa y sale
   PROFUNDIZAR  de día, el agua donde está se acerca a su temperatura máxima
                (desde anticipacion_temperatura grados antes)
   COMER        hay plancton suficiente en su celda
@@ -25,7 +27,9 @@ Hay dos niveles:
 - Las funciones trabajan en unidades de Couzin (rr = 1) y admiten lotes: un
   arreglo (..., N, 3) calcula varias réplicas independientes a la vez.
 - La clase Cardumen trabaja en metros dentro del ambiente (superficie, fondo,
-  paredes y oxiclina).
+  paredes y oxiclina). Las anchovetas que emigran salen por el borde de la
+  isla (x = 0, el lado de la costa) y quedan guardadas en el cardumen
+  (afuera) hasta que vuelven a entrar.
 
 El cálculo va vectorizado porque un bucle por pez es 30-80 veces más lento
 (prueba 01). La misma regla escrita con bucles está en verificar_cardumen.py,
@@ -151,8 +155,12 @@ def paso_libre(posiciones, direcciones, delta_ro, delta_ra, generador, p=P.CARDU
     return posiciones, direcciones
 
 
-NADAR, COMER, PROFUNDIZAR, HUIR = 0, 1, 2, 3
-NOMBRES_ESTADOS = ["NADAR", "COMER", "PROFUNDIZAR", "HUIR"]
+NADAR, COMER, PROFUNDIZAR, HUIR, EMIGRAR = 0, 1, 2, 3, 4
+NOMBRES_ESTADOS = ["NADAR", "COMER", "PROFUNDIZAR", "HUIR", "EMIGRAR"]
+HACIA_LA_COSTA = np.array([-1.0, 0.0, 0.0])     # la costa queda detrás de la isla (x < 0)
+# Arreglos con un valor por anchoveta-agente (se recortan y se amplían juntos)
+ATRIBUTOS_AGENTE = ("posiciones", "direcciones", "alerta", "amenaza", "estados", "comido", "peces",
+                    "sin_refugio", "emigrando")
 ABAJO = -ARRIBA
 
 
@@ -191,6 +199,11 @@ class Cardumen:
         self.comido = np.zeros(self.numero)
         # Superindividuos (decisión C3): anchovetas que quedan en cada agente
         self.peces = np.full(self.numero, p["peces_por_agente"], dtype=int)
+        # Memoria de la salida: segundos de luz sin refugio y si ya decidió emigrar
+        self.sin_refugio = np.zeros(self.numero)
+        self.emigrando = np.zeros(self.numero, dtype=bool)
+        # Superindividuos que salieron de la caja (anchovetas que lleva cada uno)
+        self.afuera = []
         self._respetar_limites()
 
     def radios(self):
@@ -199,7 +212,14 @@ class Cardumen:
         return rr, rr + self.delta_ro, rr + self.delta_ro + self.delta_ra
 
     def _respetar_limites(self):
-        """Rebote en paredes, superficie, fondo y oxiclina."""
+        """
+        Las que emigran y cruzan el borde de la costa salen de la caja; las demás
+        rebotan en paredes, superficie, fondo y oxiclina.
+        """
+        salen = np.flatnonzero(self.emigrando & (self.posiciones[:, 0] < 0.0))
+        if len(salen):
+            self.afuera.extend(int(n) for n in self.peces[salen])
+            self.eliminar(salen)
         self.posiciones, self.direcciones = self.ambiente.limitar_peces(
             self.posiciones, self.direcciones)
         techo_zmo = -self.ambiente.profundidad_oxiclina
@@ -277,10 +297,80 @@ class Cardumen:
         plancton = self.ambiente.concentracion_plancton(self.posiciones)
         # Las condiciones se revisan por prioridad: la primera que se cumple decide
         condiciones = [self.alerta > 0,
+                       self.emigrando,
                        evita_calor & (temperatura > self.umbral_calor()),
                        plancton >= self.a["umbral_comer"]]
-        self.estados = np.select(condiciones, [HUIR, PROFUNDIZAR, COMER], default=NADAR).astype(self.estados.dtype)
+        self.estados = np.select(condiciones, [HUIR, EMIGRAR, PROFUNDIZAR, COMER],
+                                 default=NADAR).astype(self.estados.dtype)
         return temperatura
+
+    def contar_sin_refugio(self, temperatura, dt):
+        """
+        Memoria de la salida. De día, la anchoveta que está en agua más cálida que
+        su máximo y pegada al piso (dentro de la franja del borde, sin poder
+        bajar más) suma dt a su contador; la que está en agua apta lo vuelve a 0.
+        De noche no evita el calor (decisión D3) y el contador se queda quieto.
+        Al llegar a la tolerancia decide emigrar y ya no se arrepiente.
+        """
+        if not (self.ambiente.es_de_dia() or self.a["evita_calor_de_noche"]):
+            return
+        caliente = temperatura > self.a["temperatura_maxima"]
+        en_el_piso = -self.posiciones[:, 2] >= self.ambiente.piso() - P.ESPESOR_BORDE_OXICLINA
+        sin_refugio = caliente & en_el_piso
+        self.sin_refugio[sin_refugio] += dt
+        self.sin_refugio[~caliente] = 0.0
+        self.emigrando |= self.sin_refugio >= self.a["tolerancia_sin_refugio"]
+
+    def sumar_sin_refugio(self, segundos_de_luz):
+        """
+        Para los saltos en el tiempo (sin simular): si en la columna no queda agua
+        apta, todas suman las horas de luz del salto (las reglas las habrían
+        llevado al piso); si queda, vuelven a 0. Las que llegan a la tolerancia
+        salen de inmediato. Devuelve cuántas anchovetas salieron.
+        """
+        if self.numero == 0 or segundos_de_luz <= 0.0:
+            return 0
+        if self.ambiente.hay_refugio(self.a["temperatura_maxima"], espesor=0.0):
+            self.sin_refugio[:] = 0.0
+            return 0
+        self.sin_refugio += segundos_de_luz
+        salen = np.flatnonzero(self.emigrando | (self.sin_refugio >= self.a["tolerancia_sin_refugio"]))
+        if len(salen) == 0:
+            return 0
+        peces = int(self.peces[salen].sum())
+        self.afuera.extend(int(n) for n in self.peces[salen])
+        self.eliminar(salen)
+        return peces
+
+    def regresar(self, centro):
+        """
+        Los superindividuos que salieron vuelven a entrar juntos, como cardumen,
+        alrededor de `centro` y con rumbo hacia mar adentro (+x). Devuelve cuántas
+        anchovetas entraron.
+        """
+        n = len(self.afuera)
+        if n == 0:
+            return 0
+        radio = min(self.p["radio_inicial_100"] * (n / 100.0) ** (1.0 / 3.0), self.radios()[2])
+        relativas, _ = condicion_inicial(n, radio, self.generador)
+        nuevos = {
+            "posiciones": np.asarray(centro, dtype=float) + relativas * self.unidad,
+            "direcciones": np.tile([1.0, 0.0, 0.0], (n, 1)),
+            "alerta": np.zeros(n, dtype=self.alerta.dtype),
+            "amenaza": np.zeros((n, 3)),
+            "estados": np.full(n, NADAR, dtype=self.estados.dtype),
+            "comido": np.zeros(n),
+            "peces": np.array(self.afuera, dtype=self.peces.dtype),
+            "sin_refugio": np.zeros(n),
+            "emigrando": np.zeros(n, dtype=bool),
+        }
+        for nombre in ATRIBUTOS_AGENTE:
+            setattr(self, nombre, np.concatenate([getattr(self, nombre), nuevos[nombre]]))
+        self.numero += n
+        peces = int(nuevos["peces"].sum())
+        self.afuera = []
+        self._respetar_limites()
+        return peces
 
     # ------------------------------------------------------------------
     # Un paso de tiempo
@@ -290,10 +380,14 @@ class Cardumen:
         Avanza un paso: percibe, decide su estado y se mueve.
         amenazas: posiciones (k, 3) en metros de los depredadores presentes.
         """
+        if self.numero == 0:
+            return
         self.percibir_amenazas(amenazas)
         self.contagiar()
         temperatura = self.decidir_estados()
+        self.contar_sin_refugio(temperatura, self.p["paso_tiempo"])
         huye = self.estados == HUIR
+        emigra = self.estados == EMIGRAR
         profundiza = self.estados == PROFUNDIZAR
         nada = self.estados == NADAR
 
@@ -315,6 +409,11 @@ class Cardumen:
                 self.a.get("anticipacion_temperatura", 0.0) + self.a["margen_temperatura"])
             peso = np.clip(exceso, 0.0, 1.0)[:, None]
             deseada[profundiza] = normalizar((1.0 - peso) * deseada[profundiza] + peso * ABAJO)
+
+        # EMIGRAR: nada hacia la costa sin dejar de seguir a su cardumen
+        if np.any(emigra):
+            w = self.a["peso_emigrar"]
+            deseada[emigra] = normalizar((1.0 - w) * deseada[emigra] + w * HACIA_LA_COSTA)
 
         # HUIR: se aleja de la amenaza recordada, ignora al cardumen
         if np.any(huye):
@@ -349,7 +448,7 @@ class Cardumen:
         """Quita del cardumen a las anchovetas capturadas."""
         quedan = np.ones(self.numero, dtype=bool)
         quedan[np.atleast_1d(indices)] = False
-        for nombre in ("posiciones", "direcciones", "alerta", "amenaza", "estados", "comido", "peces"):
+        for nombre in ATRIBUTOS_AGENTE:
             setattr(self, nombre, getattr(self, nombre)[quedan])
         self.numero = int(quedan.sum())
 
@@ -363,8 +462,12 @@ class Cardumen:
             self.eliminar(indice)
 
     def total_peces(self):
-        """Anchovetas que quedan en el cardumen."""
+        """Anchovetas que quedan en el cardumen (dentro de la caja)."""
         return int(self.peces.sum())
+
+    def peces_afuera(self):
+        """Anchovetas del cardumen que salieron de la caja y no han vuelto."""
+        return int(sum(self.afuera))
 
     def fraccion_estados(self):
         """Fracción de anchovetas en cada estado (diccionario)."""

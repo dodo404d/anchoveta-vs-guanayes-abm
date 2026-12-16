@@ -116,6 +116,11 @@ def lista_parametros():
     # Anticipación: de 0 (la regla de umbral anterior) a 2 °C
     lista.insert(2, ("anticipacion_temperatura", ("ANCHOVETA", "anticipacion_temperatura"), 0.0,
                      base("ANCHOVETA", "anticipacion_temperatura"), 2.0, False))
+    # Fondo marino real (revisión del 15/12/2026): percentiles 10 y 90 de ETOPO 2022
+    # dentro del radio de forrajeo de 20 km de la isla. La tolerancia sin refugio
+    # y el regreso no entran: en corridas de 30 min nunca se alcanza un día de luz
+    lista.append(("profundidad_fondo", ("VOLUMEN", "profundidad_fondo"), 30.0,
+                  base("VOLUMEN", "profundidad_fondo"), 100.0, False))
     lista.append(("ficticio", None, 0.5, 1.0, 1.5, False))
     return lista
 

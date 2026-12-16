@@ -53,14 +53,23 @@ def verificar_consultas():
         t_100 = float(amb.temperatura(-100.0))
         resultados.append(comprobar(t_sup > t_100, f"{escenario}: {t_sup:.1f} °C en superficie > {t_100:.1f} °C a 100 m"))
         # Límites: un pez fuera del agua vuelve al volumen
-        pos = np.array([[-5.0, 50.0, -10.0], [50.0, 50.0, 3.0], [50.0, 50.0, -260.0]])
+        pos = np.array([[-5.0, 50.0, -10.0], [50.0, 50.0, 3.0], [50.0, 50.0, -(amb.profundidad_fondo + 5.0)]])
         dirs = np.array([[-1.0, 0.0, 0.0], [0.0, 0.0, 1.0], [0.0, 0.0, -1.0]])
         pos2, dirs2 = amb.limitar_peces(pos, dirs)
         resultados.append(comprobar(bool(np.all(amb.es_agua(pos2))) and pos2[0, 0] >= 0,
                                     f"{escenario}: limitar_peces devuelve a los peces al agua"))
         # Plancton: no hay debajo de la oxiclina, se consume y se recupera
-        bajo = amb.concentracion_plancton(np.array([[300.0, 300.0, -(zo + 6)]]))[0]
-        resultados.append(comprobar(bajo == 0.0, f"{escenario}: sin plancton bajo la oxiclina"))
+        # Piso: la oxiclina si está sobre el fondo; si no, el fondo y no hay agua sin oxígeno
+        piso = amb.piso()
+        resultados.append(comprobar(piso == min(zo, amb.profundidad_fondo) and
+                                    amb.hay_zona_sin_oxigeno() == (zo < amb.profundidad_fondo),
+                                    f"{escenario}: piso a {piso:.0f} m (oxiclina {zo:.0f} m, fondo {amb.profundidad_fondo:.0f} m)"))
+        if amb.hay_zona_sin_oxigeno():
+            bajo = amb.concentracion_plancton(np.array([[300.0, 300.0, -(zo + 6)]]))[0]
+            resultados.append(comprobar(bajo == 0.0, f"{escenario}: sin plancton bajo la oxiclina"))
+        else:
+            cerca_fondo = amb.concentracion_plancton(np.array([[300.0, 300.0, -(amb.profundidad_fondo - 3)]]))[0]
+            resultados.append(comprobar(cerca_fondo > 0.0, f"{escenario}: oxiclina bajo el fondo, hay plancton hasta el fondo"))
         x_p, y_p = amb.centros_parches[0]
         punto = np.array([[x_p, y_p, -2.0]])
         antes = amb.concentracion_plancton(punto)[0]

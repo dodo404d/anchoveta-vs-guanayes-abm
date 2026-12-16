@@ -175,6 +175,31 @@ def main():
     comprobar(cardumen.numero == 47 and len(cardumen.alerta) == 47 and len(cardumen.posiciones) == 47,
               "eliminar quita a las capturadas de todos los arreglos", fallos)
 
+    # Salida y regreso (revisión del 15/12/2026): con El Niño fuerte no queda agua
+    # bajo 20 °C sobre el fondo; pegadas al piso suman tiempo sin refugio y, con
+    # una tolerancia corta, emigran hacia la costa y salen por x = 0
+    fuerte = Ambiente("nino_fuerte", np.random.default_rng(12))
+    comprobar(not fuerte.hay_refugio(P.ANCHOVETA["temperatura_maxima"], espesor=0.0),
+              "El Niño fuerte: no queda agua apta sobre el fondo", fallos)
+    corta = dict(P.ANCHOVETA, tolerancia_sin_refugio=5.0)
+    cardumen = A.Cardumen(fuerte, np.random.default_rng(13), numero=40,
+                          centro=(30.0, 300.0, -(fuerte.piso() - 4.0)), a=corta)
+    peces_inicio = cardumen.total_peces()
+    for _ in range(60):
+        cardumen.paso()
+    comprobar(bool(np.all(cardumen.emigrando)), "tras la tolerancia todas deciden emigrar", fallos)
+    for _ in range(600):
+        cardumen.paso()
+    comprobar(cardumen.numero == 0 and cardumen.peces_afuera() == peces_inicio,
+              f"todas salen por la costa ({cardumen.peces_afuera()} anchovetas afuera)", fallos)
+    normal_otra = Ambiente("normal", np.random.default_rng(14))
+    cardumen.ambiente = normal_otra
+    entraron = cardumen.regresar((8.0, 300.0, -10.0))
+    comprobar(entraron == peces_inicio and cardumen.numero == 40 and len(cardumen.sin_refugio) == 40
+              and cardumen.peces_afuera() == 0, "al regresar vuelven todas, con sus arreglos", fallos)
+    cardumen.paso()
+    comprobar(not np.any(cardumen.estados == AN.EMIGRAR), "en año normal ninguna emigra", fallos)
+
     print("todas las pruebas pasan" if not fallos else f"{len(fallos)} pruebas fallan")
     return len(fallos)
 

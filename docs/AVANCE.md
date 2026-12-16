@@ -632,3 +632,23 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 
   Se eligió 0.475 para el botón "Ventana del guanay": el cardumen queda a ~32 m, el límite de buceo del guanay (32 m), fuera del alcance del piquero (10 m). Weimerskirch et al. (2012) ya advierte que la diferencia entre especies crece cuando la anchoveta es poco accesible, en especial en años El Niño. La ventana es estrecha por cómo está armado el perfil de temperatura interpolado: es un resultado del modelo, no una medición.
 - Mapa del área de estudio: recorte de ETOPO 2022 (NOAA) en datos/crudos/etopo2022 y coordenada de la isla de UNESCO (ver FUENTES). Hallazgo: el fondo real alrededor de Pescadores está a ~50 m y casi todo el radio de 20 km tiene menos de 100 m, mientras que la caja del modelo tiene 250 m de agua (para contener la ZMO de 2023). Previas del mapa en estudio (2D regional, 3D regional y escena local), por elegir.
+
+### Fondo real y salida de la anchoveta (15/12/2026; decisiones A12 y A13)
+
+- Revisión del área de estudio con ETOPO 2022: dentro del radio de forrajeo de 20 km de Isla Pescadores el fondo tiene una mediana de 61 m (percentiles 10, 25, 75 y 90: 30, 45, 87 y 100 m). Cerca de la isla ETOPO repite valores exactos (-30, -50, -100 m), señal de que interpola isóbatas de cartas náuticas: sirve como orden de magnitud. El fondo de la caja pasa de 250 m a 61 m.
+- Piso del cardumen: la oxiclina o, si está más honda que el fondo (desde una intensidad de ~0.3), el fondo. En El Niño la caja no tiene agua sin oxígeno (Levin et al. 2002; Arntz et al. 2006).
+- Regla nueva de la anchoveta (estado EMIGRAR): cuenta las horas de luz en agua sobre 20 °C pegada al piso; a las 12 h nada hacia la costa y sale por el borde de la isla. Vuelve cuando hay una capa apta de al menos 10 m, un cardumen cada 5 min. Los saltos en el tiempo aplican la misma regla. Pruebas nuevas en verificar_ambiente.py (piso y plancton hasta el fondo) y verificar_cardumen.py (salida y regreso); todas pasan.
+- Resultados en 30 min de día, 60 aves (capturas medias por ave):
+
+| Intensidad | Profundidad media del cardumen | Guanay | Piquero |
+|---|---|---|---|
+| 0 (normal) | 14-15 m | 38 | 38-40 (igual que con 250 m) |
+| 0.475 (ventana del guanay) | 32-33 m | 19.5-19.6 | 4.7-11 |
+| 0.5 (moderado) | 47-48 m | 1.0-1.2 | 0.2 |
+| 0.7 | 60 m (en el fondo) | 0 | 0 |
+| 1 (fuerte) | 59 m (en el fondo) | 0 | 0 |
+
+- Con El Niño fuerte y saltos en el tiempo, los 300 000 peces salen hacia la costa tras ~1 día; al volver a año normal entran los tres cardúmenes en 10 min.
+- El fondo entra al LHS-PRCC (30-100 m). La tolerancia y el regreso no, porque en 30 min no se alcanza un día de luz.
+- Quedan desactualizados: experimentos 3 y 4 (moderado y fuerte), barrido de la fase 5 y los dos LHS-PRCC. Hay que repetirlos en Google Cloud (consultar antes).
+- Visor: el fondo marino se dibuja, la zona sin oxígeno solo aparece si la oxiclina queda sobre el fondo, color violeta para EMIGRAR y "Se fueron a la costa" en el estado.

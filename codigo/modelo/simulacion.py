@@ -5,7 +5,9 @@ En cada paso de 0.1 s:
   1. Cada cardumen se mueve; sus anchovetas ven a las aves que están bajo el agua.
   2. Las aves deciden y se mueven en orden aleatorio; las capturas se aplican
      al final del paso (así ninguna ave ve un índice que cambió a mitad de paso).
-  3. El ambiente avanza (plancton y reloj).
+  3. Si en la columna vuelve a haber agua apta, los cardúmenes que salieron de
+     la caja vuelven a entrar desde la costa, uno cada intervalo_regreso.
+  4. El ambiente avanza (plancton y reloj).
 
 Ejecutar desde codigo/modelo/ para una prueba rápida:  python simulacion.py
 """
@@ -49,13 +51,14 @@ def profundidad_habitable(ambiente, p=P.CARDUMEN, a=P.ANCHOVETA):
       la profundidad_inicial (mediana de 7 m en año normal, Weimerskirch et al. 2012);
     - de día con agua caliente arriba, 5 m bajo la isoterma de la temperatura
       máxima (la regla PROFUNDIZAR lo lleva ahí), sin bajar de la franja de
-      ESPESOR_BORDE_OXICLINA + 2 m sobre la oxiclina [derivado de las reglas].
+      ESPESOR_BORDE_OXICLINA + 2 m sobre el piso (la oxiclina o el fondo)
+      [derivado de las reglas].
     """
     isoterma = ambiente.profundidad_isoterma(a["temperatura_maxima"] - a.get("anticipacion_temperatura", 0.0))
     evita_calor = ambiente.es_de_dia() or a["evita_calor_de_noche"]
     if isoterma is None or not evita_calor:
         return p["profundidad_inicial"]
-    piso = ambiente.profundidad_oxiclina - P.ESPESOR_BORDE_OXICLINA - 2.0
+    piso = ambiente.piso() - P.ESPESOR_BORDE_OXICLINA - 2.0
     return max(p["profundidad_inicial"], min(isoterma + 5.0, piso))
 
 
@@ -78,8 +81,13 @@ class Simulacion:
             regla de salida de su especie (para comparar).
         """
         self.generador = np.random.default_rng(semilla)
-        self.ambiente = Ambiente(escenario, self.generador, intensidad=intensidad)
+        # El fondo está en VOLUMEN (lo usa el ambiente); el LHS-PRCC lo cambia con
+        # la clave ("VOLUMEN", "profundidad_fondo")
+        cambios = dict(cambios or {})
+        fondo = cambios.pop(("VOLUMEN", "profundidad_fondo"), None)
+        self.ambiente = Ambiente(escenario, self.generador, intensidad=intensidad, profundidad_fondo=fondo)
         p, a, h, q, especies = parametros_con_cambios(cambios)
+        self.a = a
         self.p = p
         self.dt = p["paso_tiempo"]
         numero_cardumenes = p["numero_cardumenes"] if numero_cardumenes is None else numero_cardumenes
@@ -95,6 +103,8 @@ class Simulacion:
                          q=q, especies=especies, aprendizaje=aprendizaje)
         self.tiempo = 0.0
         self.peces_iniciales = sum(c.total_peces() for c in self.cardumenes)
+        # Momento en que puede entrar el siguiente cardumen que salió (None: aún no hay refugio)
+        self.proximo_regreso = None
 
     def saltar(self, segundos):
         """
@@ -104,6 +114,16 @@ class Simulacion:
         y las capturas quedan igual; después del salto, los agentes reaccionan a
         la nueva hora con sus reglas de siempre.
         """
+        # Salida y regreso durante el salto: cuentan las horas de luz sin refugio y,
+        # si hay agua apta, los que estaban afuera ya habrían vuelto
+        luz = self.ambiente.segundos_de_luz(segundos)
+        for cardumen in self.cardumenes:
+            cardumen.sumar_sin_refugio(luz)
+        if self.ambiente.hay_refugio(self.a["temperatura_maxima"]):
+            for cardumen in self.cardumenes:
+                if cardumen.afuera:
+                    cardumen.regresar(self.lugar_de_regreso(dentro=True))
+            self.proximo_regreso = None
         self.ambiente.saltar(segundos)
         for cardumen in self.cardumenes:
             cardumen.alerta[:] = 0                       # la memoria de huida dura 10 pasos
@@ -112,6 +132,38 @@ class Simulacion:
         aves.descanso = np.maximum(aves.descanso - segundos, 0.0)
         # Los rumbos de la balsa envejecen lo mismo que el salto
         aves.balsa = [(t - segundos, angulo) for t, angulo in aves.balsa]
+
+    def lugar_de_regreso(self, dentro=False):
+        """
+        Punto por donde entra un cardumen que vuelve: el borde de la costa (x = 0)
+        a lo largo de la caja y a la profundidad donde lo dejarían sus reglas. En
+        los saltos en el tiempo (dentro=True) aparece ya dentro, en la zona donde
+        estaría tras nadar ese rato.
+        """
+        amb = self.ambiente
+        x = self.generador.uniform(150.0, 550.0) if dentro else 8.0
+        y = self.generador.uniform(100.0, amb.ancho_y - 100.0)
+        return (x, y, -profundidad_habitable(amb, self.p, self.a))
+
+    def regreso(self):
+        """
+        Regla de regreso: mientras en la columna haya agua apta, los cardúmenes que
+        salieron entran desde la costa, uno cada intervalo_regreso segundos.
+        """
+        if not any(c.afuera for c in self.cardumenes):
+            self.proximo_regreso = None
+            return
+        if not self.ambiente.hay_refugio(self.a["temperatura_maxima"]):
+            self.proximo_regreso = None
+            return
+        if self.proximo_regreso is None:
+            self.proximo_regreso = self.tiempo
+        if self.tiempo >= self.proximo_regreso:
+            for cardumen in self.cardumenes:
+                if cardumen.afuera:
+                    cardumen.regresar(self.lugar_de_regreso())
+                    break
+            self.proximo_regreso = self.tiempo + self.a["intervalo_regreso"]
 
     def paso(self):
         """Avanza un paso de tiempo."""
@@ -122,6 +174,7 @@ class Simulacion:
         # Se aplican de mayor a menor índice para que eliminar no corra los demás
         for k, indice in sorted(capturas, key=lambda c: (c[0], -c[1])):
             self.cardumenes[k].capturar_pez(indice)
+        self.regreso()
         self.ambiente.actualizar(self.dt)
         self.tiempo += self.dt
 
@@ -158,12 +211,18 @@ class Simulacion:
         return float(np.mean(valores)) if valores else float("nan")
 
     def total_peces(self):
-        """Anchovetas que quedan en todos los cardúmenes."""
+        """Anchovetas que quedan en todos los cardúmenes (dentro de la caja)."""
         return sum(c.total_peces() for c in self.cardumenes)
 
+    def peces_afuera(self):
+        """Anchovetas que salieron de la caja y no han vuelto."""
+        return sum(c.peces_afuera() for c in self.cardumenes)
+
     def profundidad_media(self):
-        """Profundidad media de todas las anchovetas-agente."""
+        """Profundidad media de todas las anchovetas-agente (NaN si no queda ninguna en la caja)."""
         posiciones = np.concatenate([c.posiciones for c in self.cardumenes])
+        if len(posiciones) == 0:
+            return float("nan")
         return M.profundidad_media(posiciones)
 
 

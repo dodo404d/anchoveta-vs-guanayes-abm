@@ -21,8 +21,14 @@ VOLUMEN = {
     # colonia (Weimerskirch et al. 2012), aquí se reduce a unos cientos de metros.
     "largo_x": 600.0,          # [m] [supuesto]
     "ancho_y": 600.0,          # [m] [supuesto]
-    # Fondo: debajo de la ZMO más profunda de 2023 (230 m, Castillo et al. 2025)
-    "profundidad_fondo": 250.0,  # [m] [derivado]
+    # Fondo real (revisión del 15/12/2026, opción A): mediana del fondo marino
+    # dentro del radio de forrajeo de 20 km de Isla Pescadores en ETOPO 2022
+    # (NOAA, celdas de ~460 m; percentil 10 = 30 m, percentil 90 = 100 m). Antes
+    # eran 250 m para contener la ZMO de 2023, pero cerca de la isla el fondo no
+    # llega a esa profundidad. Con oxiclinas más hondas que el fondo (El Niño) la
+    # caja no tiene zona sin oxígeno: el fondo queda oxigenado, como frente a
+    # Callao en 1997-98 (Levin et al. 2002) → LHS-PRCC de 30 a 100 m.
+    "profundidad_fondo": 61.0,   # [m] [derivado] ETOPO 2022
     # Altura del aire donde vuelan y buscan las aves
     "altura_aire": 60.0,       # [m] [supuesto]
 }
@@ -181,6 +187,19 @@ ANCHOVETA = {
     # reproduce que en El Niño la anchoveta sube a los primeros 40 m de noche
     # (Castillo et al. 2025) [fuente del patrón].
     "evita_calor_de_noche": False,
+    # Salida y regreso (revisión del 15/12/2026). Cada anchoveta-agente cuenta el
+    # tiempo de luz que pasa en agua sobre su temperatura máxima, pegada al piso
+    # (fondo u oxiclina) sin poder bajar más; el contador vuelve a 0 en cuanto
+    # está en agua apta. Al llegar a la tolerancia emigra hacia la costa (borde
+    # de la isla): en El Niño la anchoveta se repliega hacia la costa (IMARPE,
+    # crucero 9711; "33 años de aplicación hidroacústica"). Ninguna fuente leída
+    # da cuánto aguanta antes de irse: un día de luz [supuesto] → LHS-PRCC.
+    "tolerancia_sin_refugio": 12 * 3600.0,   # [s] [supuesto]
+    # Peso del rumbo hacia la costa frente a las reglas del cardumen al emigrar
+    "peso_emigrar": 0.8,              # [supuesto]
+    # Cuando vuelve a haber agua apta, los cardúmenes que salieron vuelven a
+    # entrar desde la costa uno tras otro, con este intervalo entre cardúmenes
+    "intervalo_regreso": 300.0,       # [s] [supuesto]
 }
 
 # Huida con memoria corta y contagio (decisión C4: regla de la prueba 03)

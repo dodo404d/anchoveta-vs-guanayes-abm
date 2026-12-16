@@ -301,3 +301,38 @@ Agregadas para el mapa del área de estudio (15/12/2026)
   https://whc.unesco.org/fr/listesindicatives/6422
   [COORDENADA VISTA EN BUSCADOR] Islote Grupo de Pescadores: 11.794067° S, 77.236382° O.
   Otra fuente (buscador) da 11.774° S, 77.264° O, a ~3.5 km; se usa la de UNESCO.
+
+Agregadas para el fondo real y la salida de la anchoveta (15/12/2026)
+- Levin, L., Gutiérrez, D., Rathburn, A. et al. (2002). Benthic processes on the Peru
+  margin: a transect across the oxygen minimum zone during the 1997-98 El Niño.
+  Progress in Oceanography 53: 1-27. [RESUMEN VISTO EN BUSCADOR]
+  https://investigadores.anid.cl/es/public_search/work?id=51259
+  Lo que se usa: frente a Callao, en enero de 1998, el borde superior de la ZMO bajó a
+  ~190 m (menos de 100 m en años normales) y hubo más oxígeno sobre la plataforma.
+  Sostiene que con la oxiclina bajo el fondo la caja no tenga agua sin oxígeno.
+- Arntz, W. E. et al. (2006). El Niño and similar perturbation effects on the benthos
+  of the Humboldt, California, and Benguela Current upwelling ecosystems. Advances in
+  Geosciences 6: 243-265. https://adgeo.copernicus.org/articles/6/243/2006/
+  [RESUMEN VISTO EN BUSCADOR] En El Niño la ZMO de la plataforma se oxigena; el oxígeno
+  sobre el fondo llega a multiplicarse por más de 10.
+- IMARPE. Distribución geográfica de la anchoveta entre Huacho y Pacasmayo a
+  diferentes estratos de profundidad. Crucero BIC Humboldt 9711.
+  https://repositorio.imarpe.gob.pe/items/0f2e299d-c817-42d5-b452-e832745fc785
+  [RESUMEN VISTO EN BUSCADOR] En noviembre de 1997 (El Niño) la anchoveta estaba
+  replegada hacia la costa (1 a 32 mn) y bajó hasta 150 m frente a Chicama. Base de
+  que la anchoveta emigre hacia la costa (A13).
+- IMARPE. 33 años de aplicación hidroacústica en el Perú en la determinación de la
+  distribución y biomasa de la anchoveta.
+  https://repositorio.imarpe.gob.pe/items/4fb1f0f4-5bef-4548-92be-b0b3a3bdfa51
+  [RESUMEN VISTO EN BUSCADOR] En condiciones frías la anchoveta se amplía hacia el
+  oeste y en las cálidas se repliega hacia la costa.
+- Ñiquen, M., Bouchon, M., Cahuín, S. y Díaz, E. (1999). Pesquería de anchoveta en el
+  mar peruano 1950-1999. Revista Peruana de Biología. https://www.redalyc.org/pdf/1750/175024151013.pdf
+  [RESUMEN VISTO EN BUSCADOR] En El Niño 1997-98 la anchoveta pasó de una distribución
+  amplia a una dispersa y corrida hacia el sur.
+- Velocidad de los cardúmenes de anchoveta peruana medida in situ: 0.36-0.88 m/s
+  (1.5-3 largos/s). https://www.researchgate.net/publication/259099263
+  [RESUMEN VISTO EN BUSCADOR; autores por confirmar] Solo como referencia: el modelo
+  usa 3 m/s (velocidad de Couzin con 1 unidad = 1 m, decisión C3).
+- Ninguna fuente leída da cuánto tiempo aguanta la anchoveta sin agua apta antes de
+  irse: la tolerancia de un día de luz es un supuesto (A13).

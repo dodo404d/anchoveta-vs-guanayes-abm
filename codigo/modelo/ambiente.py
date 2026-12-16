@@ -30,13 +30,15 @@ def leer_perfiles(ruta=P.RUTA_PERFILES):
 class Ambiente:
     """Estado del ambiente para un escenario de El Niño."""
 
-    def __init__(self, escenario="normal", generador=None, profundidad_oxiclina=None, intensidad=None):
+    def __init__(self, escenario="normal", generador=None, profundidad_oxiclina=None, intensidad=None,
+                 profundidad_fondo=None):
         """
         escenario: 'normal', 'nino_moderado' o 'nino_fuerte'.
         profundidad_oxiclina: si se da, reemplaza la del escenario.
         intensidad: si se da (0 = normal, 1 = El Niño fuerte), la oxiclina y la
             temperatura se interpolan entre los dos escenarios (barrido de la
             fase 5). El escenario moderado actual es intensidad 0.5 [derivado].
+        profundidad_fondo: si se da, reemplaza la de parametros.py (LHS-PRCC).
         """
         if escenario not in P.ESCENARIOS:
             raise ValueError("Escenario desconocido: " + escenario)
@@ -55,7 +57,7 @@ class Ambiente:
         v = P.VOLUMEN
         self.largo_x = v["largo_x"]
         self.ancho_y = v["ancho_y"]
-        self.profundidad_fondo = v["profundidad_fondo"]
+        self.profundidad_fondo = float(v["profundidad_fondo"] if profundidad_fondo is None else profundidad_fondo)
         self.altura_aire = v["altura_aire"]
         self.isla = np.array([P.ISLA["x"], P.ISLA["y"], 0.0])
 
@@ -127,6 +129,37 @@ class Ambiente:
                 fraccion = (perfil_t[i - 1] - temperatura) / (perfil_t[i - 1] - perfil_t[i])
                 return float(perfil_z[i - 1] + fraccion * (perfil_z[i] - perfil_z[i - 1]))
         return None
+
+    def piso(self):
+        """
+        Profundidad [m] bajo la cual la anchoveta no puede bajar: la oxiclina o,
+        si está más honda que el fondo (El Niño), el fondo.
+        """
+        return min(self.profundidad_oxiclina, self.profundidad_fondo)
+
+    def hay_zona_sin_oxigeno(self):
+        """True si la oxiclina queda sobre el fondo, es decir, si en la caja hay agua sin oxígeno."""
+        return self.profundidad_oxiclina < self.profundidad_fondo
+
+    def hay_refugio(self, temperatura_maxima, espesor=None):
+        """
+        True si en la columna queda una capa de agua no más cálida que
+        temperatura_maxima de al menos `espesor` metros (por defecto la franja
+        del borde) sobre el piso. Lo usan los cardúmenes que salieron para
+        decidir si vuelven.
+        """
+        espesor = P.ESPESOR_BORDE_OXICLINA if espesor is None else espesor
+        isoterma = self.profundidad_isoterma(temperatura_maxima)
+        return isoterma is None or isoterma < self.piso() - espesor
+
+    def segundos_de_luz(self, segundos):
+        """Segundos de día dentro de los próximos `segundos` del reloj (para los saltos en el tiempo)."""
+        c = P.CICLO_DIA
+        muestras = max(int(np.ceil(segundos / 60.0)), 1)      # una muestra por minuto
+        horas = (self.hora_del_dia() + (np.arange(muestras) + 0.5) * (segundos / muestras)
+                 * c["factor_tiempo"] / 3600.0) % 24.0
+        de_dia = (horas >= c["hora_amanecer"]) & (horas < c["hora_amanecer"] + c["horas_de_luz"])
+        return float(np.mean(de_dia) * segundos)
 
     def distancia_sobre_oxiclina(self, z):
         """Metros entre el punto y la oxiclina (positivo si está por encima, en agua habitable)."""
