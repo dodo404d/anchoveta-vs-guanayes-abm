@@ -17,7 +17,7 @@ Explicar cómo El Niño, al calentar la superficie y hundir la oxiclina, cambia 
 | El guanay bucea más hondo que el piquero (32 m contra 10 m como máximo). | Weimerskirch et al. 2012 | Capturas por especie según la intensidad de El Niño (experimento 4). |
 | Las aves se reúnen en bandadas sobre los cardúmenes (realce local). | Thiebault et al. 2014 | Tamaño de las bandadas (experimento 3). |
 | El guanay sale de la colonia con el rumbo de la balsa; el piquero usa su propia memoria. | Weimerskirch et al. 2010 | Registro de viajes y guía de cada salida (visor y `Aves.viajes`). |
-| En El Niño la anchoveta se repliega hacia la costa. | IMARPE, crucero 9711 | Salida de la caja tras un día de luz sin agua apta (visor, botón "Éxodo a la costa"). |
+| En El Niño la anchoveta se repliega hacia la costa. | IMARPE, crucero 9711 | Salida de la caja tras un día de luz sin agua apta (visor, botón "Migración a la costa"). |
 
 ## 2. Entidades, variables de estado y escalas
 

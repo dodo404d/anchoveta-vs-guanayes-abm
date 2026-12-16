@@ -29,10 +29,10 @@ python visor.py --pantalla 1
 python visor.py --escenario nino_fuerte --hora 17.75
 python visor.py --intensidad 0.7
 python visor.py --captura ../../figuras/visor/normal.png --minutos 5
-python visor.py --exodo
+python visor.py --migracion
 ```
 
-`--exodo` empieza haciendo lo mismo que el botón "Éxodo a la costa"; junto con `--captura` sirve para guardar la imagen de la salida hacia la costa (`figuras/visor/f07_exodo.png`).
+`--migracion` empieza haciendo lo mismo que el botón "Migración a la costa"; junto con `--captura` sirve para guardar la imagen de la salida hacia la costa (`figuras/visor/f07_migracion.png`).
 
 `--pantalla` elige el monitor (0 es el principal). La ventana se puede maximizar, estirar o pasar a pantalla completa con F11.
 
@@ -49,7 +49,7 @@ Los botones de los paneles hacen todo; las teclas son atajos. Al pasar el mouse 
 | Normal, Moderado, Fuerte | 1 / 2 / 3 | escenario, en vivo (intensidad 0, 0.5 y 1) |
 | deslizador de El Niño | — | intensidad de 0 a 1 en pasos de 0.025 (oxiclina y temperatura interpoladas, como el barrido de la fase 5), en vivo; el número va a la derecha de la barra |
 | Ventana del guanay | — | El Niño a 0.475: el cardumen queda a ~32 m, al alcance del guanay (32 m) y no del piquero (10 m) |
-| Éxodo a la costa | — | Pasa a El Niño fuerte si queda agua apta y salta en el tiempo, sin simular, hasta 10 s de luz antes de que la primera anchoveta se vaya. Desde ahí se ve en vivo cómo el cardumen baja al fondo y nada hacia la costa (violeta) |
+| Migración a la costa | — | Pasa a El Niño fuerte si queda agua apta y salta en el tiempo, sin simular, hasta 10 s de luz antes de que la primera anchoveta se vaya. Desde ahí se ve en vivo cómo el cardumen baja al fondo y nada hacia la costa (violeta) |
 | 07:00 / 17:45 | — | hora de inicio; reinicia (17:45 para ver el anochecer) |
 | Realce local / Contagio | E / C | activar o desactivar las reglas en vivo |
 | Aprendizaje | — | regla de salida de cada especie: balsa del guanay y memoria propia del piquero (línea azul y puntos verdes en la escena) |

@@ -655,9 +655,9 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 - Quedan desactualizados: experimentos 3 y 4 (moderado y fuerte), barrido de la fase 5 y los dos LHS-PRCC. Hay que repetirlos en Google Cloud (consultar antes).
 - Visor: el fondo marino se dibuja, la zona sin oxígeno solo aparece si la oxiclina queda sobre el fondo, color violeta para EMIGRAR y "Se fueron a la costa" en el estado.
 
-### Visor: éxodo a la costa, agua evitada y arena (15/12/2026)
+### Visor: migración a la costa, agua evitada y arena (15/12/2026)
 
-- Botón "Éxodo a la costa" en la sección de El Niño: pasa a El Niño fuerte si queda agua apta y salta en el tiempo, sin simular, hasta que a la primera anchoveta le faltan 10 s de luz en el fondo para irse (`Simulacion.segundos_hasta_la_salida`, búsqueda por bisección). Las horas de luz de un salto ahora se calculan exactas (`Ambiente.segundos_de_luz`), sin muestrear por minuto. Desde las 7:00 el salto es de ~24 h; la primera anchoveta emigra ~23 s después (los 10 s más el descenso al fondo).
+- Botón "Migración a la costa" en la sección de El Niño: pasa a El Niño fuerte si queda agua apta y salta en el tiempo, sin simular, hasta que a la primera anchoveta le faltan 10 s de luz en el fondo para irse (`Simulacion.segundos_hasta_la_salida`, búsqueda por bisección). Las horas de luz de un salto ahora se calculan exactas (`Ambiente.segundos_de_luz`), sin muestrear por minuto. Desde las 7:00 el salto es de ~24 h; la primera anchoveta emigra ~23 s después (los 10 s más el descenso al fondo).
 - El bloque naranja marca el agua que la anchoveta evita de día: 19 °C o más (20 °C menos 1 °C de anticipación, A9). Antes marcaba 20 °C y no se veía en la ventana del guanay (0.475), donde el agua de 19 °C baja a ~34 m y la de 20 °C no existe.
 - Bloque sin oxígeno más opaco (se perdía sobre el fondo) y granos de arena en el fondo, solo como textura.
 - Revisión de un caso visto en el visor (año normal, semilla 1, minuto 13-15): un ave sigue zambulléndose sobre una sola anchoveta-agente. Es un superindividuo de ~960 peces que quedó a ~200 m de su cardumen, a 36-43 m; cada captura se lleva un pez de los 1000, así que el agente sigue ahí. El guanay lo alcanza solo cuando sube de 32 m. Los piqueros siguen a los guanayes que se zambullen (realce local) pero no ven al pez (bucean hasta 10 m) y se quedan en RECLUTAR varios minutos. Sin cambios en el modelo: queda para decidir si un agente que pierde a su cardumen debe volver a él y si el reclutamiento tiene un límite de tiempo.
@@ -712,7 +712,7 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 | Ventana del guanay (0.475) | 33.8 m | 3.00 | 0.55 |
 | El Niño fuerte | 58.9 m | 0.00 | 0.00 |
 
-- Capturas `figuras/visor/f07_*` con el panel actual. Se agregó la opción `--exodo` al visor (hace lo mismo que el botón) para poder capturar la salida hacia la costa.
+- Capturas `figuras/visor/f07_*` con el panel actual. Se agregó la opción `--migracion` al visor (hace lo mismo que el botón) para poder capturar la salida hacia la costa.
 - Artículo en `articulo/` (elsarticle, 11 páginas): introducción, métodos (ambiente, agentes, experimentos), resultados, discusión y conclusiones. No usa las fuentes de mortandad de aves de `FUENTES.txt` porque siguen POR VERIFICAR; la mortandad se menciona solo como limitación, sin cifras.
 - README con la sección de resultados principales.
 

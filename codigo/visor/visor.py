@@ -40,7 +40,7 @@ Uso (desde codigo/visor/):
   python visor.py --pantalla 1                          (segundo monitor)
   python visor.py --escenario nino_fuerte --aves 60 --semilla 3
   python visor.py --captura ../../figuras/visor/normal.png --minutos 5
-  python visor.py --exodo                               (empieza como el botón Éxodo a la costa)
+  python visor.py --migracion                           (empieza como el botón Migración a la costa)
 """
 
 import argparse
@@ -112,8 +112,8 @@ INTENSIDAD_VENTANA_GUANAY = 0.475
 # El agua que la anchoveta evita de día: desde su máximo menos la anticipación (19 °C, A9)
 TEMPERATURA_EVITADA = P.ANCHOVETA["temperatura_maxima"] - P.ANCHOVETA["anticipacion_temperatura"]
 COLOR_VENTANA_GUANAY = (0.85, 0.62, 0.10)
-# Botón "Éxodo a la costa": salta hasta 10 s de luz antes de que la anchoveta se vaya
-MARGEN_EXODO = 10.0          # [s]
+# Botón "Migración a la costa": salta hasta 10 s de luz antes de que la anchoveta se vaya
+MARGEN_MIGRACION = 10.0          # [s]
 # Saltos en el tiempo: adelantan el reloj del día sin simular (texto, horas)
 SALTOS = (("+30 min", 0.5), ("+1 h", 1.0), ("+3 h", 3.0), ("+6 h", 6.0))
 COLOR_MARCA_NINO = (200, 160, 255)
@@ -852,23 +852,23 @@ class Visor:
             self.sim.ambiente.cambiar_intensidad(self.intensidad)
             self.isoterma = self.sim.ambiente.profundidad_isoterma(TEMPERATURA_EVITADA)
 
-    def exodo(self):
+    def migracion(self):
         """
-        Botón "Éxodo a la costa": si todavía hay agua apta pasa a El Niño fuerte
+        Botón "Migración a la costa": si todavía hay agua apta pasa a El Niño fuerte
         y salta en el tiempo (sin simular) hasta que a la primera anchoveta le
-        faltan MARGEN_EXODO segundos de luz en el fondo para irse. Desde ahí la
+        faltan MARGEN_MIGRACION segundos de luz en el fondo para irse. Desde ahí la
         salida se ve en vivo: el cardumen baja al fondo y nada hacia la costa.
         """
         tmax = P.ANCHOVETA["temperatura_maxima"]
         if self.sim.ambiente.hay_refugio(tmax, espesor=0.0):
             self.elegir_intensidad(1.0)
         self.completar_cambio_nino()
-        segundos = self.sim.segundos_hasta_la_salida(MARGEN_EXODO)
+        segundos = self.sim.segundos_hasta_la_salida(MARGEN_MIGRACION)
         if segundos is None:
             return
         if segundos > 0.0:
             self.sim.saltar(segundos)
-            self.historial.marcas.append((self.sim.tiempo / 60.0, f"éxodo (+{segundos / 3600.0:.1f} h)",
+            self.historial.marcas.append((self.sim.tiempo / 60.0, f"migración (+{segundos / 3600.0:.1f} h)",
                                           COLOR_PEZ[EMIGRAR]))
             self.historial.registrar(self.sim)
         self.pausa = False
@@ -1421,14 +1421,14 @@ class Visor:
             imgui.push_style_color(imgui.Col_.button_hovered, c4(violeta, 0.85))
             imgui.push_style_color(imgui.Col_.text, c4((1, 1, 1)))
             imgui.begin_disabled(not hay_peces)
-            if imgui.button(ICONO["anchoveta"] + "  Éxodo a la costa##exodo", imgui.ImVec2(-1, 0)):
-                self.exodo()
+            if imgui.button(ICONO["anchoveta"] + "  Migración a la costa##migracion", imgui.ImVec2(-1, 0)):
+                self.migracion()
             imgui.end_disabled()
             imgui.pop_style_color(3)
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
                 tolerancia = P.ANCHOVETA["tolerancia_sin_refugio"] / 3600.0
                 imgui.set_tooltip(f"Pasa a El Niño fuerte (si queda agua apta) y salta en el tiempo, sin simular,\n"
-                                  f"hasta {MARGEN_EXODO:.0f} s antes de que la anchoveta se vaya: tras {tolerancia:.0f} h de luz\n"
+                                  f"hasta {MARGEN_MIGRACION:.0f} s antes de que la anchoveta se vaya: tras {tolerancia:.0f} h de luz\n"
                                   "sin agua bajo 20 °C, baja al fondo y nada hacia la costa (estado EMIGRAR,\n"
                                   "violeta). Vuelve sola si eliges un año con agua apta."
                                   if hay_peces else "No quedan anchovetas en la caja.")
@@ -1956,8 +1956,8 @@ def main():
     parser.add_argument("--segundos", type=float,
                         help="cierra la ventana tras estos segundos e imprime los cuadros por segundo medios")
     parser.add_argument("--velocidad", type=int, default=1, choices=[1, 4, 16, 64], help="pasos por cuadro")
-    parser.add_argument("--exodo", action="store_true",
-                        help="al empezar, hace lo mismo que el botón Éxodo a la costa")
+    parser.add_argument("--migracion", action="store_true",
+                        help="al empezar, hace lo mismo que el botón Migración a la costa")
     args = parser.parse_args()
 
     if hasattr(sys.stdout, "reconfigure"):
@@ -1973,8 +1973,8 @@ def main():
         if args.intensidad is not None:
             visor.fijar_objetivo_nino(args.intensidad)
         visor.crear()
-    if args.exodo:
-        visor.exodo()
+    if args.migracion:
+        visor.migracion()
     if args.giro is not None:
         visor.camara[0] = math.radians(args.giro)
     if args.inclinacion is not None:

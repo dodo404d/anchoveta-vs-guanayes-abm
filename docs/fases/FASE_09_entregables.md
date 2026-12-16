@@ -26,7 +26,7 @@ Dejar listo lo que se presenta el sábado 19/12/2026.
 En curso (16/12/2026):
 
 - [x] Notebook completo (`notebook/guanayes_anchoveta_nino.ipynb`) y versión práctica corta (`guanayes_anchoveta_nino_practico.ipynb`), ejecutados completos; las cifras de sus conclusiones salen de sus salidas y se repiten en cada ejecución.
-- [x] Capturas del visor en `figuras/visor/` (año normal, ventana del guanay, El Niño fuerte y éxodo a la costa); se generan con `visor.py --captura` (el éxodo con `--exodo`).
+- [x] Capturas del visor en `figuras/visor/` (año normal, ventana del guanay, El Niño fuerte y migración a la costa); se generan con `visor.py --captura` (el migración con `--migracion`).
 - [x] Artículo con figuras en `articulo/` (decisión G2), 11 páginas.
 - [x] Sección de resultados principales en `README.md`.
 - [ ] Presentación en Canva (G4), guion y detalle de presentación.
