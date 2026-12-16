@@ -23,3 +23,12 @@ Documentar el modelo como lo pide el curso: autómatas en blanco y negro y una d
 ## Nota (13/12/2026)
 
 Hay un borrador de los diagramas de la anchoveta, el guanay y el piquero (máquinas de Moore), hecho antes de tiempo. Se retoma en esta fase, después de las fases 3 y 4, porque los estados y las entradas pueden cambiar al programar a los agentes y con las decisiones C4, A2, A4 y A6. El borrador no se sube al repositorio.
+
+## Estado
+
+Terminada el 16/12/2026 (ver `docs/AVANCE.md`). Los diagramas salen del código actual; el borrador del 13/12/2026 no se usó.
+
+- `docs/AUTOMATAS.md` y `figuras/automatas/anchoveta.png` y `aves.png` (`codigo/automatas/dibujar_automatas.py`).
+- `codigo/automatas/verificar_automatas.py`: corre el modelo y comprueba que cada cambio de estado sea una flecha de los diagramas.
+- `docs/DESCRIPCION_MODELO.md` (ODD).
+- `docs/PARAMETROS.md`, generada desde `parametros.py` con `codigo/automatas/tabla_parametros.py`.

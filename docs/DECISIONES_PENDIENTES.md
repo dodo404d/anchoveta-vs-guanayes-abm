@@ -12,7 +12,7 @@ Cada decisión lleva un código, la fase a la que bloquea, las opciones y una re
 - [x] Fase 5: escenarios de El Niño y experimentos (14/12/2026)
 - [x] Fase 6: sensibilidad LHS-PRCC (14/12/2026)
 - [x] Fase 7: visor 3D (15/12/2026)
-- [ ] Fase 8: autómatas y descripción del modelo
+- [x] Fase 8: autómatas y descripción del modelo (16/12/2026)
 - [ ] Fase 9: entregables y ensayo
 
 ## Generales del proyecto

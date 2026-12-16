@@ -56,17 +56,17 @@ ISLA = {
 # columna_temperatura: columna del CSV de perfiles (datos IMARPE + WOA23).
 ESCENARIOS = {
     "normal": {
-        "profundidad_oxiclina": 50.0,
+        "profundidad_oxiclina": 50.0,       # [m] [fuente] Bertrand et al. 2010
         "columna_temperatura": "temp_normal_C",
         "descripcion": "Año normal (oxiclina de Bertrand et al. 2010; temperatura IMARPE julio 1996)",
     },
     "nino_moderado": {
-        "profundidad_oxiclina": 85.0,
+        "profundidad_oxiclina": 85.0,       # [m] [derivado] punto medio
         "columna_temperatura": "temp_nino_moderado_C",
         "descripcion": "El Niño moderado (punto medio entre normal y fuerte)",
     },
     "nino_fuerte": {
-        "profundidad_oxiclina": 120.0,
+        "profundidad_oxiclina": 120.0,      # [m] [fuente] Castillo et al. 2025
         "columna_temperatura": "temp_nino_fuerte_C",
         "descripcion": "El Niño fuerte (ZMO de 2023, Castillo et al. 2025; temperatura IMARPE junio 1997)",
     },
@@ -138,6 +138,7 @@ CARDUMEN = {
     "ruido": 0.05,              # [rad] [fuente] Couzin 2002, Fig. 3
     "paso_tiempo": 0.1,         # [s] [fuente] Couzin 2002
     # Regla métrica (decisión C1): se atiende a todas las vecinas visibles dentro de ra
+
     # Anchovetas-agente por cardumen. Decisión C2: 300 en total; desde la fase 4
     # se reparten en 3 cardúmenes de 100 (el experimento 2 usa uno de 300)
     "numero": 100,              # [supuesto]
@@ -249,14 +250,14 @@ AVES = {
     # Decisión A4: recuerda la última zona con peces durante unos minutos
     "memoria": 300.0,                # [s] [supuesto]
     # Decisión A2: energía en unidades arbitrarias, todo [supuesto] → LHS-PRCC
-    "energia_inicial": 1.0,
-    "gasto_vuelo": 1.0 / (4 * 3600.0),     # [1/s] sin comer, muere en 4 h de vuelo
-    "gasto_buceo": 3.0 / (4 * 3600.0),     # [1/s] bucear cuesta el triple
-    "gasto_reposo": 1.0 / (24 * 3600.0),   # [1/s] en la isla
-    "ganancia_por_pez": 0.02,        # por anchoveta capturada
-    "capacidad_buche": 20,           # anchovetas antes de volver a la isla
-    "descanso_isla": 600.0,          # [s] en la isla antes de volver a salir
-    "fraccion_guanay": 2.0 / 3.0,    # resto: piqueros
+    "energia_inicial": 1.0,          # [supuesto] energía al salir de la isla el primer día
+    "gasto_vuelo": 1.0 / (4 * 3600.0),     # [1/s] [supuesto] sin comer, muere en 4 h de vuelo
+    "gasto_buceo": 3.0 / (4 * 3600.0),     # [1/s] [supuesto] bucear cuesta el triple
+    "gasto_reposo": 1.0 / (24 * 3600.0),   # [1/s] [supuesto] en la isla
+    "ganancia_por_pez": 0.02,        # [supuesto] por anchoveta capturada
+    "capacidad_buche": 20,           # [supuesto] anchovetas antes de volver a la isla
+    "descanso_isla": 600.0,          # [s] [supuesto] en la isla antes de volver a salir
+    "fraccion_guanay": 2.0 / 3.0,    # [supuesto] resto: piqueros
 }
 
 # Aprendizaje entre viajes (revisión del 15/12/2026): cada especie elige el rumbo

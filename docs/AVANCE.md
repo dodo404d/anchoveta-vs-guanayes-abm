@@ -682,3 +682,14 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 - LHS-PRCC en El Niño moderado (100 muestras, 31 parámetros, a los 30 min): capturas por ave con temperatura máxima +0.89, anticipación −0.59, velocidad de huida −0.40, capacidad del buche +0.38 y velocidad de buceo del guanay +0.36. El fondo (30-100 m) no es significativo.
 - LHS-PRCC en año normal: capturas por ave con escala −0.61, velocidad de huida −0.50, velocidad de buceo del guanay +0.48, capacidad del buche +0.36 y descanso en la isla −0.31. El fondo tampoco es significativo.
 - Figuras regeneradas: f03, f04, f05 y f06.
+
+## Fase 8: autómatas y descripción del modelo (16/12/2026)
+
+### Hecho
+
+- Diagramas en blanco y negro de los autómatas de la anchoveta y de las aves (guanay y piquero comparten el autómata), con la notación de Segovia-Juárez et al. (2004, Fig. 4): estados en círculos, estado final con doble círculo, flechas con la condición, entidades del ambiente en rectángulos punteados y grupos de estados en rectángulos de trazos. Salen del código actual (`codigo/automatas/dibujar_automatas.py` → `figuras/automatas/`); el borrador del 13/12/2026 no se usó.
+- `docs/AUTOMATAS.md`: definición M = (Q, Σ, δ, q0, F) de cada autómata, entradas con su cálculo en el código, tablas de transición, variables de memoria, acción de cada estado (Moore), diferencias entre especies y cómo se conectan los dos autómatas.
+- Comprobación contra el modelo (`codigo/automatas/verificar_automatas.py`, ~5 min): corre año normal, El Niño fuerte con salida hacia la costa y regreso, y la ventana del guanay; los 22 tipos de cambio de estado observados son flechas de los diagramas.
+- `docs/DESCRIPCION_MODELO.md`: descripción con el protocolo ODD (Grimm et al. 2020): propósito y patrones, entidades y escalas, orden de ejecución, conceptos de diseño, inicialización, datos de entrada y submodelos.
+- `docs/PARAMETROS.md`: tabla final de 81 parámetros con su origen (17 de fuente, 4 derivados y 60 supuestos; 30 entran al LHS-PRCC con su rango), generada desde `parametros.py` con `codigo/automatas/tabla_parametros.py`. Para que cada parámetro tenga su marca, en `parametros.py` se agregaron marcas en los comentarios de la oxiclina de cada escenario y de la energía de las aves (no cambia ningún valor; las tres comprobaciones del modelo pasan).
+

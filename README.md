@@ -17,7 +17,8 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 │   ├── modelo/           Ambiente, agentes (anchoveta y aves), simulación y métricas
 │   ├── experimentos/     Experimentos 1-4 con réplicas en paralelo
 │   ├── sensibilidad/     LHS-PRCC
-│   └── visor/            Visor 3D (pygame + PyOpenGL)
+│   ├── automatas/        Diagramas de los autómatas, su comprobación y la tabla de parámetros
+│   └── visor/            Visor 3D (Dear ImGui + PyOpenGL)
 ├── nube/                 Scripts para correr los experimentos en Google Cloud (ver docs/GUIA_GOOGLE_CLOUD.md)
 ├── pruebas/              Prototipos del estudio previo y sus salidas
 ├── datos/
@@ -45,6 +46,9 @@ python codigo/experimentos/exp2_ataque.py           # experimento 2 (unos 40 min
 python codigo/experimentos/exp3_realce_local.py     # experimento 3 (unos 45 min en 2 núcleos)
 python codigo/experimentos/exp4_barrido_nino.py     # experimento 4 (unas 3 h en 2 núcleos)
 python codigo/sensibilidad/lhs_prcc.py              # LHS-PRCC (unas 1.5 h en 2 núcleos)
+python codigo/automatas/dibujar_automatas.py        # diagramas de los autómatas
+python codigo/automatas/verificar_automatas.py      # comprueba los diagramas contra el modelo (unos 5 min)
+python codigo/automatas/tabla_parametros.py         # docs/PARAMETROS.md
 ```
 
-El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 6. Los prototipos del estudio previo están en `pruebas/`.
+El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 8. La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. Los prototipos del estudio previo están en `pruebas/`.
