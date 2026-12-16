@@ -27,3 +27,7 @@ Responder la pregunta central: ¿a qué profundidad del hábitat de la anchoveta
 
 - Cada curva tiene al menos el número de réplicas acordado en E1.
 - Las conclusiones se escriben como comparaciones dentro del modelo, no como predicciones.
+
+## Estado
+
+Terminada el 14/12/2026. Los experimentos 2, 3 y 4 se repitieron con el modelo final en Google Cloud el 15/12/2026 (segunda ronda, ver `docs/AVANCE.md`).

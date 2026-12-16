@@ -32,3 +32,7 @@ Programar la anchoveta con las reglas de zonas de Couzin et al. (2002) y demostr
 ## Decisiones de esta fase
 
 C1, C2, C3 (ver `docs/DECISIONES_PENDIENTES.md`).
+
+## Estado
+
+Terminada el 13/12/2026 (ver `docs/AVANCE.md`).

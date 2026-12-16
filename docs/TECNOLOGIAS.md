@@ -1,6 +1,6 @@
 # Tecnologías
 
-Todo corre en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB de RAM y Windows 11. No hace falta nube ni GPU.
+El modelo y el visor corren en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB de RAM y Windows 11. Las corridas largas (experimentos 2-4 y LHS-PRCC) se hicieron en una VM de Google Cloud con 32 núcleos (`GUIA_GOOGLE_CLOUD.md`). No hace falta GPU.
 
 ## Base
 
@@ -14,9 +14,9 @@ Todo corre en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB d
 | Dibujo 3D del visor | PyOpenGL | 3.1.10 | instalado |
 | Paneles del visor (botones, gráficas, leyenda) | imgui-bundle (Dear ImGui + ImPlot) | 1.93.101 | instalado (decisión V2) |
 | Réplicas en paralelo | `multiprocessing` (biblioteca estándar) | — | incluido en Python |
-| Sensibilidad | LHS-PRCC en Python (`scipy.stats.qmc.LatinHypercube` y correlación de rangos parcial), como en la PC3 | — | por programar en la fase 6 |
-| Notebook final | Jupyter | — | por confirmar si está instalado |
-| Control de versiones | Git y GitHub | — | ver `DECISIONES_PENDIENTES.md` (G1) |
+| Sensibilidad | LHS-PRCC en Python (`scipy.stats.qmc.LatinHypercube` y correlación de rangos parcial), como en la PC3 | — | hecho (`codigo/sensibilidad/lhs_prcc.py`) |
+| Notebook final | Jupyter | — | no instalado todavía (fase 9) |
+| Control de versiones | Git y GitHub | — | repositorio propio (G1) |
 
 Instalación: `pip install -r requirements.txt`.
 
@@ -45,6 +45,8 @@ Consecuencias:
 2. La variante topológica (cada pez atiende solo a sus k vecinos más cercanos; Ballerini et al. 2008) es entre 15 y 50 veces más rápida y además es la forma natural de la "memoria y percepción limitadas" que pide el profesor.
 3. Un bucle por pez en Python puro es 30-80 veces más lento que la versión con numpy. El núcleo del paso irá vectorizado y explicado línea por línea; las reglas de decisión de cada agente (autómatas de las aves y estados de la anchoveta) sí pueden ir con bucles explícitos.
 4. Presupuesto del visor: a 30 cuadros por segundo hay ~33 ms por cuadro. Caben ~1 000-1 500 anchovetas con la regla topológica y unas 100 aves.
+
+Decisión final (C1 y C3): se usa la regla métrica de Couzin con 3 cardúmenes de 100 superindividuos; cada cardumen calcula sus vecinas por separado, así que el costo queda en el rango de 100 peces. El modelo completo con 60 aves tarda ~4.9 ms por paso y el visor corre a 54-57 cuadros por segundo.
 
 ## Reutilizado como referencia (solo lectura)
 

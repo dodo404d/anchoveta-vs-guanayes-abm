@@ -70,3 +70,7 @@ Hallazgos para las fases siguientes:
 - Si El Niño reduce el plancton (A5), también cambia el resultado; no hay cifra verificada.
 - La escala de tiempo (E4) limita cuánto se puede simular: ver `DECISIONES_PENDIENTES.md`.
 - La fracción de la capa habitable al alcance del buceo (0.64 del guanay en año normal frente a 0.27 en El Niño fuerte) es pura geometría y no se presenta como resultado.
+
+## Estado
+
+Terminada el 13/12/2026. Cambio posterior (15/12/2026, decisión A12): el fondo pasó de 250 m al fondo real de 61 m (ETOPO 2022 alrededor de Isla Pescadores); con El Niño la oxiclina queda bajo el fondo y la caja no tiene agua sin oxígeno.

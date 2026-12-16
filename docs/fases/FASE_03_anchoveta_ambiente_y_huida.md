@@ -36,3 +36,7 @@ La prueba 03 mostró expansión y hueco alrededor del depredador, pero no bola d
 ## Decisiones de esta fase
 
 D1, D3, A3, C4, C5.
+
+## Estado
+
+Terminada el 13/12/2026. Cambios posteriores (15/12/2026): la anchoveta evita el agua desde 1 °C antes de su máximo (A9) y tiene un quinto estado, EMIGRAR, para irse hacia la costa tras 12 h de luz sin agua apta (A13).

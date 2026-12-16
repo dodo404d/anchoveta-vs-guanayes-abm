@@ -21,6 +21,8 @@ Ver la decisión D1.
 
 ### Tabla de parámetros
 
+Esta es la tabla de la fase 0. La tabla final, con los valores del modelo terminado, está en `PARAMETROS.md`.
+
 Origen: [fuente] valor tomado de una fuente leída; [derivado] calculado a partir de fuentes; [supuesto] sin fuente, entra al LHS-PRCC; [por verificar] visto en buscador, no se usa hasta leerlo.
 
 #### Cardumen (anchoveta, modelo de Couzin)
@@ -490,7 +492,7 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
   - ventana que se maximiza, se estira y pasa a pantalla completa (F11); `--pantalla` elige el monitor.
 - La hora de inicio se cambia solo dentro del proceso del visor; el modelo no cambia.
 - Optimización del modelo sin cambiar resultados: la percepción de amenazas y la elección de estados de la anchoveta van vectorizadas, el contagio recorre listas de Python y algunas normas y recortes usan operaciones equivalentes con menos costo por llamada. El estado final de tres corridas de prueba (3000 pasos, dos escenarios, 60 y 150 aves) es idéntico bit a bit antes y después, y las tres verificaciones pasan. Tiempo por paso con 60 aves: de 6.8 a 4.9 ms; con 150 aves, de 10.7 a 7.9 ms.
-- Capturas en `figuras/visor/` (semilla 1): `f07_normal_volumen.png` y `f07_normal_grupo.png` (5 min), `f07_nino_fuerte_lateral.png` (5 min) y `f07_nino_fuerte_anochecer.png` (inicio a las 17:45, 25 min).
+- Capturas en `figuras/visor/` (semilla 1): `f07_normal_volumen.png` y `f07_normal_grupo.png` (5 min), `f07_nino_fuerte_lateral.png` (5 min) y `f07_nino_fuerte_anochecer.png` (inicio a las 17:45, 25 min). Eran del panel de pygame y no se subieron; las capturas finales del visor se toman en la fase 9.
 
 ### Criterio de terminado
 

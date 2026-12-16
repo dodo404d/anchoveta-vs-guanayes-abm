@@ -23,3 +23,7 @@ Tener las fuentes verificadas, la tabla de parámetros con su origen y una decis
 ## Queda abierto
 
 - Leer el texto completo de Weimerskirch et al. (2012) y Zavalaga et al. (2010) (el sitio de la revista bloqueó las descargas el 12/12).
+
+## Estado
+
+Terminada el 12-13/12/2026 (ver `docs/AVANCE.md`). La tabla final de parámetros con su origen está en `docs/PARAMETROS.md` (fase 8).

@@ -25,3 +25,7 @@ Medir qué parámetros supuestos controlan los resultados, como en la PC3 (Marin
 ## Criterio de terminado
 
 - Tabla de PRCC con p-valores para las salidas principales (capturas por ave, aves vivas, polarización).
+
+## Estado
+
+Terminada el 14/12/2026. Repetida con el modelo final en Google Cloud el 15/12/2026 (31 parámetros, en El Niño moderado y en año normal; ver `docs/AVANCE.md`).

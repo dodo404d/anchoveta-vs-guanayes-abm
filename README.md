@@ -10,7 +10,7 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 .
 ├── README.md
 ├── requirements.txt
-├── docs/                 Documentación: requisitos, plan, estudio previo, fases, decisiones, tecnologías, avance y fuentes
+├── docs/                 Documentación: descripción ODD, autómatas, parámetros, requisitos, plan, fases, decisiones, avance y fuentes
 │   └── fases/            Un archivo por fase, en orden
 ├── codigo/
 │   ├── datos/            Descarga y procesamiento de perfiles (WOA23 e IMARPE)
@@ -49,6 +49,8 @@ python codigo/sensibilidad/lhs_prcc.py              # LHS-PRCC (unas 1.5 h en 2 
 python codigo/automatas/dibujar_automatas.py        # diagramas de los autómatas
 python codigo/automatas/verificar_automatas.py      # comprueba los diagramas contra el modelo (unos 5 min)
 python codigo/automatas/tabla_parametros.py         # docs/PARAMETROS.md
+cd codigo/visor
+python visor.py                                     # visor 3D en vivo (ver codigo/visor/README.md)
 ```
 
 El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 8. La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. Los prototipos del estudio previo están en `pruebas/`.

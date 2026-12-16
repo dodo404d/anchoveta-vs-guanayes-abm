@@ -34,3 +34,7 @@ Programar el segundo grupo de agentes, con el objetivo opuesto, y demostrar que 
 ## Decisiones de esta fase
 
 A1, A2, A4, D6.
+
+## Estado
+
+Terminada el 14/12/2026. Cambio posterior (15/12/2026, A10): aprendizaje entre viajes (balsa del guanay y memoria propia del piquero).

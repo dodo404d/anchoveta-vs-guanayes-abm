@@ -1,6 +1,6 @@
 # Estudio previo: agentes, realismo y ambiente
 
-Fecha: 13/12/2026. Combina una revisión en línea (referencias completas en `FUENTES.txt`) con pruebas internas en la laptop (`pruebas/`, salidas en `pruebas/salidas/`). Las cifras de las pruebas son de prototipos con parámetros de prueba: sirven para decidir el diseño, no son resultados del proyecto.
+Fecha: 13/12/2026. Es el estudio con el que se diseñó el modelo; algunas cifras cambiaron después (por ejemplo, el fondo pasó de 250 m a 61 m, decisión A12). El modelo final está descrito en `DESCRIPCION_MODELO.md`. Combina una revisión en línea (referencias completas en `FUENTES.txt`) con pruebas internas en la laptop (`pruebas/`, salidas en `pruebas/salidas/`). Las cifras de las pruebas son de prototipos con parámetros de prueba: sirven para decidir el diseño, no son resultados del proyecto.
 
 Marcadores de las tablas: ☑ ya decidido (con la decisión de `DECISIONES_PENDIENTES.md` que lo respalda), ☐ todavía abierto.
 
