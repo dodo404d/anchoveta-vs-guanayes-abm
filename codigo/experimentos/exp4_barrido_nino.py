@@ -39,11 +39,12 @@ CADA = 300               # mediciones cada 30 s
 NUMERO_AVES = 60         # dentro del rango del plan (60-150) [supuesto]
 OXICLINA_NORMAL = P.ESCENARIOS["normal"]["profundidad_oxiclina"]
 OXICLINA_FUERTE = P.ESCENARIOS["nino_fuerte"]["profundidad_oxiclina"]
-# Oxiclina de 50 a 120 m cada 10 m, más el moderado (85 m)
-OXICLINAS = (50.0, 60.0, 70.0, 80.0, 85.0, 90.0, 100.0, 110.0, 120.0)
+# Oxiclina de 50 a 120 m cada 10 m, más la ventana del guanay (83.25 m,
+# intensidad 0.475, la del botón del visor) y el moderado (85 m)
+OXICLINAS = (50.0, 60.0, 70.0, 80.0, 83.25, 85.0, 90.0, 100.0, 110.0, 120.0)
 RESUMEN = ["capturas_por_ave", "energia_media", "aves_vivas", "anchovetas_vivas", "profundidad_media",
            "polarizacion", "bandada_media", "fraccion_zambullendo", "capturas_guanay", "capturas_piquero"]
-TABLA = {"Normal": 50.0, "El Niño moderado": 85.0, "El Niño fuerte": 120.0}
+TABLA = {"Normal": 50.0, "Ventana del guanay": 83.25, "El Niño moderado": 85.0, "El Niño fuerte": 120.0}
 
 
 def intensidad_de(oxiclina):
@@ -122,7 +123,7 @@ def figura_umbral(plt):
                          marker="s", markersize=3, label=especie)
             eje.legend(frameon=False, fontsize=8, loc="center left")
         eje.set_title(titulo, fontsize=10)
-        eje.set_xlabel("profundidad de la oxiclina [m]  (50 = normal, 85 = moderado, 120 = fuerte)")
+        eje.set_xlabel("oxiclina [m]   (50 normal · 85 moderado · 120 fuerte)")
         eje.grid(color="#e7e7e7", linewidth=0.8)
     ejes[0].set_ylim(bottom=0)
     for especie, estilo in (("guanay", ":"), ("piquero", "--")):
@@ -130,6 +131,8 @@ def figura_umbral(plt):
         ejes[1].axhline(maximo, color=TINTA, linestyle=estilo, linewidth=1)
         ejes[1].text(51, maximo - 1.5, f"buceo máximo del {especie} ({maximo:.0f} m)", fontsize=8, color=TINTA)
     ejes[1].plot(OXICLINAS, OXICLINAS, color=TINTA, linewidth=1, linestyle="-.", label="oxiclina")
+    fondo = P.VOLUMEN["profundidad_fondo"]
+    ejes[1].axhline(fondo, color="#8a6d3b", linewidth=1.4, label=f"fondo marino ({fondo:.0f} m)")
     ejes[1].invert_yaxis()
     ejes[1].legend(frameon=False, fontsize=8, loc="lower left")
     fig.text(0.5, 0.005, f"{NUMERO_AVES} aves, 3 cardúmenes, 30 min de día. Cada punto es una réplica; "

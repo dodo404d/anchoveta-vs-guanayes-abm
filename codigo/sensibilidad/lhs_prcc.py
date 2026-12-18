@@ -119,6 +119,9 @@ def lista_parametros():
     # Fondo marino real (revisión del 15/12/2026): percentiles 10 y 90 de ETOPO 2022
     # dentro del radio de forrajeo de 20 km de la isla. La tolerancia sin refugio
     # y el regreso no entran: en corridas de 30 min nunca se alcanza un día de luz
+    # Inclinación máxima del nado (revisión del 17/12/2026): de 10° a 45°
+    lista.insert(3, ("inclinacion_maxima", ("CARDUMEN", "inclinacion_maxima"), 10.0,
+                     base("CARDUMEN", "inclinacion_maxima"), 45.0, False))
     lista.append(("profundidad_fondo", ("VOLUMEN", "profundidad_fondo"), 30.0,
                   base("VOLUMEN", "profundidad_fondo"), 100.0, False))
     lista.append(("ficticio", None, 0.5, 1.0, 1.5, False))

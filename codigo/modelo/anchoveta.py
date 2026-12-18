@@ -139,6 +139,24 @@ def nuevo_rumbo(direcciones, deseada, generador, sigma, angulo_maximo):
     return girar_hacia(direcciones, con_ruido, angulo_maximo)
 
 
+def limitar_inclinacion(direcciones, grados):
+    """
+    Limita el ángulo de cada rumbo con la horizontal a los grados dados: la
+    componente vertical se recorta y la horizontal se reescala para que el
+    rumbo siga siendo unitario. Con 90° no cambia nada.
+    """
+    if grados >= 90.0:
+        return direcciones
+    limite = np.sin(np.radians(grados))
+    vertical = np.minimum(np.maximum(direcciones[:, 2:3], -limite), limite)
+    horizontal = direcciones[:, :2]
+    largo = np.linalg.norm(horizontal, axis=1, keepdims=True)
+    # Un rumbo vertical puro no tiene dirección horizontal: se toma el eje x
+    unitario = np.where(largo > 1e-9, horizontal / np.maximum(largo, 1e-9), np.array([1.0, 0.0]))
+    nuevo_largo = np.sqrt(1.0 - vertical ** 2)
+    return np.hstack([unitario * nuevo_largo, vertical])
+
+
 def paso_libre(posiciones, direcciones, delta_ro, delta_ra, generador, p=P.CARDUMEN):
     """
     Un paso de tiempo en espacio abierto, sin ambiente (unidades de Couzin).
@@ -429,6 +447,9 @@ class Cardumen:
         giro[huye] *= self.h["factor_giro"]
         self.direcciones = nuevo_rumbo(self.direcciones, deseada, self.generador,
                                        self.p["ruido"], giro)
+        # Los peces nadan casi en horizontal: el rumbo no se inclina más de
+        # inclinacion_maxima (también al bajar o al huir, que lo hacen más despacio)
+        self.direcciones = limitar_inclinacion(self.direcciones, self.p.get("inclinacion_maxima", 90.0))
         velocidad = np.full((self.numero, 1), self.p["velocidad"] * self.unidad)
         velocidad[huye] *= self.h["factor_velocidad"]
         self.posiciones = self.posiciones + velocidad * self.p["paso_tiempo"] * self.direcciones

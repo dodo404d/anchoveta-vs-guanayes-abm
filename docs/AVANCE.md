@@ -716,3 +716,32 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 - Artículo en `articulo/` (elsarticle, 11 páginas): introducción, métodos (ambiente, agentes, experimentos), resultados, discusión y conclusiones. No usa las fuentes de mortandad de aves de `FUENTES.txt` porque siguen POR VERIFICAR; la mortandad se menciona solo como limitación, sin cifras.
 - README con la sección de resultados principales.
 
+
+## Revisión del modelo y tercera ronda en la nube (17/12/2026)
+
+Revisión a partir de las observaciones de Bianca:
+
+- Vaivén vertical: sin límite de inclinación, el cardumen subía y bajaba unos 20 m cada ~45 s entre la superficie y la oxiclina, incluso sin aves. Se agregó `inclinacion_maxima` = 30° [supuesto] en `CARDUMEN` y la función `limitar_inclinacion` en `anchoveta.py` (solo en el modelo con ambiente; el experimento 1 en espacio abierto no la usa). El parámetro entra al LHS-PRCC con rango 10-45°. Ahora son 82 parámetros: 17 de fuente, 4 derivados y 61 supuestos, de los cuales 31 entran al LHS-PRCC.
+- El barrido del experimento 4 incluye la intensidad 0.475 (oxiclina 83.25 m, "Ventana del guanay"), para dar esa cifra con réplicas en lugar de una sola corrida de 5 minutos.
+- `f05_umbral`: etiqueta del eje x completa y línea del fondo marino (61 m).
+- `verificar_ambiente.py` funciona sin la climatología WOA23: avisa cómo descargarla y omite esa curva.
+- Artículo: la discusión pone la emergencia como resultado principal y el umbral como resultado cualitativo cuya posición depende del supuesto de 20 °C; nueva lista de limitaciones (superindividuos, escala 1 unidad = 1 m y 3 m/s, inclinación máxima, escalas de espacio y tiempo, modelo caótico).
+- Notebooks: nota de que las corridas cortas varían algo entre computadoras; conclusiones con las cifras de réplicas.
+
+Tercera ronda en Google Cloud (18/12/2026 00:37-01:15 hora de la VM, 38 min; experimentos 2, 3, 4 y los dos LHS-PRCC). La ronda 2 quedó en `~/ronda2/` de la VM y en `NO-GITHUB/nube_ronda2/`. La VM queda apagada, no borrada.
+
+| Resultado | Ronda 2 | Ronda 3 (30°) |
+|---|---|---|
+| Ataque desde arriba, individual → contagiada | 18.23 → 12.43 | 20.30 → 9.00 (−56 %, p = 7.3·10⁻¹¹) |
+| Ataque lateral | sin diferencia | 13.07 → 11.50 (p = 1.5·10⁻³) |
+| Realce local, 150 aves: primer hallazgo | 1.84 → 1.07 min | 1.45 → 0.99 min |
+| Realce local, 150 aves: bandada media | 3.21 → 4.41 | 2.15 → 3.17 |
+| Profundidad de día: normal / moderado / fuerte | 16.9 / 47.2 / 59.1 m | 6.1 / 50.1 / 60.7 m |
+| Capturas por ave en 0.429 (guanay / piquero) | 38.09 / 39.50 | 39.84 / 41.92 |
+| Ventana 0.475 (guanay / piquero, profundidad) | 3.00 / 0.55, 33.8 m (1 corrida de 5 min) | 8.93 / 0.80, 32.4 m (20 réplicas de 30 min) |
+| Capturas por ave en 0.5 | 1.28 / 0.69 | 0.05 / 0 |
+| PRCC moderado, primero | temperatura máxima +0.89 | temperatura máxima +0.86; luego velocidad de huida −0.49 |
+| PRCC normal, primeros | escala −0.61, huida −0.50 | huida −0.61, escala −0.59, buche +0.56, buceo del guanay +0.56 |
+| PRCC de la inclinación máxima | — | −0.01 (moderado), +0.13 (normal), no significativo |
+
+La profundidad de 6 m en año normal queda cerca de la mediana de 7 m observada frente a la zona (Weimerskirch et al. 2012). El umbral se mantiene entre 0.43 y 0.5.

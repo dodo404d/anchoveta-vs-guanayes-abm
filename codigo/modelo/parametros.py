@@ -137,6 +137,12 @@ CARDUMEN = {
     "velocidad": 3.0,           # [unidades/s] [fuente] Couzin 2002, Fig. 3
     "ruido": 0.05,              # [rad] [fuente] Couzin 2002, Fig. 3
     "paso_tiempo": 0.1,         # [s] [fuente] Couzin 2002
+    # Inclinación máxima del rumbo respecto a la horizontal (revisión del 17/12/2026).
+    # Sin límite, el cardumen nadaba inclinado y subía y bajaba unos 20 m cada
+    # ~45 s entre la superficie y la oxiclina o el fondo. Con 30° el año normal
+    # queda entre 4 y 13 m de profundidad. Solo en el modelo con ambiente
+    # (Cardumen.paso); el experimento 1 en espacio abierto no la usa.
+    "inclinacion_maxima": 30.0,  # [grados] [supuesto] entra al LHS-PRCC
     # Regla métrica (decisión C1): se atiende a todas las vecinas visibles dentro de ra
 
     # Anchovetas-agente por cardumen. Decisión C2: 300 en total; desde la fase 4

@@ -103,7 +103,7 @@ Los perfiles procesados están en `datos/procesados/perfiles_escenarios.csv` (`c
 
 ### 7.1 Movimiento del cardumen (Couzin et al. 2002)
 
-Cada anchoveta mira a sus vecinas en tres zonas: repulsión (1 m), orientación y atracción (anchos de 5 y 10 m). Si hay vecinas en la zona de repulsión se aleja de ellas; si no, promedia la dirección de las vecinas en orientación y el rumbo hacia las de atracción. No ve detrás de sí (campo de 270°). Gira como máximo 40°/s, suma un ruido de 0.05 rad y avanza a 3 m/s (`direccion_deseada`, `nuevo_rumbo`).
+Cada anchoveta mira a sus vecinas en tres zonas: repulsión (1 m), orientación y atracción (anchos de 5 y 10 m). Si hay vecinas en la zona de repulsión se aleja de ellas; si no, promedia la dirección de las vecinas en orientación y el rumbo hacia las de atracción. No ve detrás de sí (campo de 270°). Gira como máximo 40°/s, suma un ruido de 0.05 rad y avanza a 3 m/s (`direccion_deseada`, `nuevo_rumbo`). El rumbo no se inclina más de 30° respecto a la horizontal (`limitar_inclinacion`, supuesto del 17/12/2026): los peces nadan casi en horizontal, y sin este límite el cardumen subía y bajaba unos 20 m cada ~45 s entre la superficie y la oxiclina. El experimento 1, en espacio abierto, no lo usa.
 
 ### 7.2 Estados de la anchoveta
 
@@ -139,7 +139,7 @@ Al llegar a la isla con peces, el guanay deja en la balsa el rumbo de la zona do
 
 ## 8. Análisis de sensibilidad
 
-Los 30 parámetros supuestos que más pueden cambiar el resultado, más uno ficticio de control, entran a un LHS-PRCC (Marino et al. 2008) con distribuciones triangulares (decisión E2): ±50 % del valor base, salvo la temperatura máxima (17-24 °C), la anticipación (0-2 °C) y el fondo (30-100 m). Los rangos están en `PARAMETROS.md` y el método en `codigo/sensibilidad/lhs_prcc.py`; los resultados de la segunda ronda están en `AVANCE.md`.
+Los 31 parámetros supuestos que más pueden cambiar el resultado, más uno ficticio de control, entran a un LHS-PRCC (Marino et al. 2008) con distribuciones triangulares (decisión E2): ±50 % del valor base, salvo la temperatura máxima (17-24 °C), la anticipación (0-2 °C), la inclinación máxima (10-45°) y el fondo (30-100 m). Los rangos están en `PARAMETROS.md` y el método en `codigo/sensibilidad/lhs_prcc.py`; los resultados de la tercera ronda están en `AVANCE.md`.
 
 ## Referencias
 

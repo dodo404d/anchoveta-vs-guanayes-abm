@@ -54,17 +54,17 @@ cd codigo/visor
 python visor.py                                     # visor 3D en vivo (ver codigo/visor/README.md)
 ```
 
-Los notebooks de `notebook/` necesitan Jupyter (`pip install notebook`). `guanayes_anchoveta_nino.ipynb` recorre el ambiente, los autómatas, tres simulaciones en vivo y todos los experimentos; `guanayes_anchoveta_nino_practico.ipynb` es la versión corta. Cada uno tarda alrededor de un minuto. El artículo se compila con `pdflatex` en `articulo/`.
+Los notebooks de `notebook/` necesitan Jupyter (`pip install notebook`). `guanayes_anchoveta_nino.ipynb` recorre el ambiente, los autómatas, tres simulaciones en vivo y todos los experimentos; `guanayes_anchoveta_nino_practico.ipynb` es la versión corta. Cada uno tarda alrededor de un minuto. Las corridas cortas en vivo del notebook pueden dar cifras algo distintas en otra computadora, porque el modelo es caótico; las cifras de arriba son medias de réplicas. El artículo se compila con `pdflatex` en `articulo/`.
 
 ## Resultados principales
 
 - Estados colectivos del cardumen: con solo las zonas de Couzin et al. (2002) aparecen enjambre (p = 0.18), toro (m = 0.90), paralelo dinámico (p = 0.90) y muy paralelo (p = 1.00) (experimento 1).
-- Huida contagiada: frente a un ataque desde arriba las capturas bajan de 18.23 a 12.43 por réplica (p = 9.8·10⁻¹²); frente a un ataque lateral no hay diferencia significativa (experimento 2).
-- Realce local: con 150 aves el primer hallazgo pasa de 1.84 a 1.07 minutos y la bandada media de 3.21 a 4.41 aves (experimento 3).
-- Profundidad del cardumen de día: 16.9 m en año normal, 47.2 m en El Niño moderado y 59.1 m (junto al fondo) en El Niño fuerte; de noche sube a unos 17 m en los tres (experimento 2).
-- El Niño como umbral: unas 39 capturas por ave en 30 minutos hasta una intensidad de 0.429; 1.28 (guanay) y 0.69 (piquero) en 0.5; ninguna desde 0.571. El cardumen pasa de 15.1 m a 47.9 m (experimento 4, 20 réplicas por intensidad).
-- Ventana del guanay: con intensidad 0.475 el cardumen baja a 33.8 m; en 5 minutos el guanay captura 3.00 anchovetas por ave y el piquero 0.55 (notebook).
-- Sensibilidad (LHS-PRCC, 30 parámetros supuestos): en El Niño moderado domina la temperatura máxima que tolera la anchoveta (PRCC +0.89), seguida de la anticipación térmica (−0.59); en año normal, la escala del cardumen (−0.61) y la velocidad de huida (−0.50). El parámetro ficticio de control no es significativo.
+- Huida contagiada: frente a un ataque desde arriba las capturas bajan de 20.30 a 9.00 por réplica, un 56 % menos (p = 7.3·10⁻¹¹); frente a un ataque lateral, de 13.07 a 11.50 (p = 1.5·10⁻³) (experimento 2).
+- Realce local: con 150 aves el primer hallazgo pasa de 1.45 a 0.99 minutos y la bandada media de 2.15 a 3.17 aves (experimento 3).
+- Profundidad del cardumen de día: 6.1 m en año normal, 50.1 m en El Niño moderado y 60.7 m (junto al fondo) en El Niño fuerte; de noche sube a unos 6 m en los tres (experimento 2).
+- El Niño como umbral: unas 40 capturas por ave en 30 minutos hasta una intensidad de 0.429; 0.05 (guanay) y 0 (piquero) en 0.5; ninguna desde 0.571. El cardumen pasa de 9.5 m a 45.4 m (experimento 4, 20 réplicas por intensidad).
+- Ventana del guanay: con intensidad 0.475 el cardumen baja a 32.4 m; en 30 minutos el guanay captura 8.93 anchovetas por ave y el piquero 0.80 (experimento 4, 20 réplicas).
+- Sensibilidad (LHS-PRCC, 31 parámetros supuestos): en El Niño moderado domina la temperatura máxima que tolera la anchoveta (PRCC +0.86), seguida de la velocidad de huida (−0.49); en año normal, la velocidad de huida (−0.61), la escala del cardumen (−0.59), la capacidad del buche (+0.56) y la velocidad de buceo del guanay (+0.56). La inclinación máxima del nado y el parámetro ficticio de control no son significativos.
 
 La temperatura máxima de la anchoveta (20 °C) es un supuesto y fija la posición del umbral; el detalle y las limitaciones están en el artículo.
 

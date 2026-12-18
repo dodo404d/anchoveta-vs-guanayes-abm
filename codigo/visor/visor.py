@@ -1413,7 +1413,7 @@ class Visor:
                 imgui.set_tooltip(f"El Niño a {INTENSIDAD_VENTANA_GUANAY:.3f}: el agua de 19 °C o más baja a ~34 m\n"
                                   "y el cardumen, que la evita, se refugia a ~32 m. El guanay (bucea hasta 32 m)\n"
                                   "todavía lo alcanza; el piquero (10 m) casi no come.\n"
-                                  "30 min de día: guanay ~19 capturas por ave, piquero ~5.")
+                                  "30 min de día (20 réplicas): guanay ~9 capturas por ave, piquero ~1.")
             # Botón para ver la salida de la anchoveta hacia la costa
             hay_peces = any(c.numero > 0 for c in self.sim.cardumenes)
             violeta = COLOR_PEZ[EMIGRAR]

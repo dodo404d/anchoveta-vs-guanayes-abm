@@ -2,6 +2,7 @@ parametro,clave,minimo,moda,maximo,entero
 escala_m,CARDUMEN/metros_por_unidad,0.5,1,1.5,0
 temperatura_maxima,ANCHOVETA/temperatura_maxima,17,20,24,0
 anticipacion_temperatura,ANCHOVETA/anticipacion_temperatura,0,1,2,0
+inclinacion_maxima,CARDUMEN/inclinacion_maxima,10,30,45,0
 margen_temperatura,ANCHOVETA/margen_temperatura,0.5,1,1.5,0
 umbral_comer,ANCHOVETA/umbral_comer,0.1,0.2,0.3,0
 consumo_plancton,ANCHOVETA/consumo_por_paso,5e-05,0.0001,0.00015,0

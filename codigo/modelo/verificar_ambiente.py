@@ -95,8 +95,15 @@ def figura_perfiles():
         amb = Ambiente(escenario, np.random.default_rng(0))
         eje_t.plot(amb.temperatura(-z), z, color=COLORES[escenario], label=NOMBRES[escenario])
         eje_t.axhline(amb.profundidad_oxiclina, color=COLORES[escenario], linestyle="--", linewidth=1)
-    perfiles = datos.leer_woa("woa23_decav_t00an01.csv.gz")
-    eje_t.plot(perfiles[1], perfiles[0], color="gray", linestyle=":", label="Climatología WOA23")
+    # La climatología WOA23 no está en el repositorio (17 MB): si falta, la
+    # figura sale sin esa curva y se avisa cómo bajarla
+    ruta_woa = os.path.join(datos.CRUDOS, "woa23", "woa23_decav_t00an01.csv.gz")
+    if os.path.exists(ruta_woa):
+        perfiles = datos.leer_woa("woa23_decav_t00an01.csv.gz")
+        eje_t.plot(perfiles[1], perfiles[0], color="gray", linestyle=":", label="Climatología WOA23")
+    else:
+        print("Aviso: falta la climatología WOA23; la figura sale sin esa curva. "
+              "Para incluirla: python codigo/datos/descargar_perfiles.py")
     for especie, estilo in [("guanay", "-"), ("piquero", "-.")]:
         eje_t.axhspan(0, P.BUCEO_MAXIMO[especie], color="green", alpha=0.08 if especie == "guanay" else 0.15)
         eje_t.text(11.2, P.BUCEO_MAXIMO[especie] - 1.5, f"buceo máx. {especie} {P.BUCEO_MAXIMO[especie]:.0f} m",

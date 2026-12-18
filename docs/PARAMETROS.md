@@ -8,7 +8,7 @@ Origen:
 - derivado: calculado a partir de fuentes o datos.
 - supuesto: sin fuente; entra al análisis LHS-PRCC (fase 6) con el rango de la última columna (triangular, con el valor base como moda).
 
-Total: 81 parámetros (17 de fuente, 4 derivados y 60 supuestos; 30 entran al LHS-PRCC).
+Total: 82 parámetros (17 de fuente, 4 derivados y 61 supuestos; 31 entran al LHS-PRCC).
 
 
 ## Volumen de simulación
@@ -83,6 +83,7 @@ Total: 81 parámetros (17 de fuente, 4 derivados y 60 supuestos; 30 entran al LH
 | `velocidad` | 3 | unidades/s | fuente | Couzin 2002, Fig. 3 |  |
 | `ruido` | 0.05 | rad | fuente | Couzin 2002, Fig. 3 |  |
 | `paso_tiempo` | 0.1 | s | fuente | Couzin 2002 |  |
+| `inclinacion_maxima` | 30 | grados | supuesto | Inclinación máxima del rumbo respecto a la horizontal (revisión del 17/12/2026). — entra al LHS-PRCC | 10 a 45 |
 | `numero` | 100 |  | supuesto | Anchovetas-agente por cardumen. Decisión C2: 300 en total; desde la fase 4 se reparten en 3 cardúmenes de 100 (el experimento 2 usa uno de 300) |  |
 | `metros_por_unidad` | 1 | m | supuesto | Decisión C3 (revisada el 14/12/2026 para la fase 4): cada anchoveta-agente es un superindividuo (Scheffer et al. 1995), un grupo de anchovetas que se mueve junto, y 1 unidad de Couzin = 1 m . | 0.5 a 1.5 |
 | `peces_por_agente` | 1000 |  | supuesto | Anchovetas que representa cada superindividuo; una captura le resta una |  |
