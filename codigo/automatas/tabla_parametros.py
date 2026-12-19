@@ -209,7 +209,7 @@ def escribir(filas, rangos):
         "",
         "Tabla generada con `python codigo/automatas/tabla_parametros.py` a partir de "
         "`codigo/modelo/parametros.py`; no se edita a mano. Las fuentes completas están en "
-        "`docs/FUENTES.txt` y las decisiones en `docs/DECISIONES_PENDIENTES.md`.",
+        "`docs/FUENTES.txt` y las decisiones en `docs/proceso/DECISIONES_PENDIENTES.md`.",
         "",
         "Origen:",
         "",

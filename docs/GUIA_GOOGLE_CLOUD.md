@@ -141,7 +141,7 @@ Revisar en **Compute Engine → Instancias de VM** y **Discos** que no quede nad
 
 ## 9. Después de bajar los resultados
 
-Falta escribir en `docs/AVANCE.md` los resultados nuevos (sección "Revisión del 15/12/2026"), comparándolos con los anteriores:
+Falta escribir en `docs/proceso/AVANCE.md` los resultados nuevos (sección "Revisión del 15/12/2026"), comparándolos con los anteriores:
 
 - experimento 3: si el realce local sigue mejorando la búsqueda y el tamaño de las bandadas con el radio social de 150 m y las bandadas medidas por cercanía;
 - experimento 4: capturas del guanay y del piquero por separado a lo largo del barrido;

@@ -182,7 +182,7 @@ la temperatura. Con El Niño la oxiclina se hunde y la anchoveta baja con ella.
 - Tutorial de LHS en BioComp/Sem13/Massey_2019_LHS_Tutorial_overview.pdf.
 
 7. ESTUDIO PREVIO DE AGENTES, REALISMO Y AMBIENTE (13/12/2026)
-Ver docs/ESTUDIO_AGENTES_Y_AMBIENTE.md. Solo se leyeron resúmenes o registros
+Ver docs/proceso/ESTUDIO_AGENTES_Y_AMBIENTE.md. Solo se leyeron resúmenes o registros
 bibliográficos; las cifras que se usen se verifican en el texto antes de citarlas.
 - Grimm, V. et al. (2005). Pattern-oriented modeling of agent-based complex systems:
   lessons from ecology. Science 310: 987-991. DOI 10.1126/science.1116681.

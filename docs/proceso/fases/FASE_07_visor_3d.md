@@ -26,4 +26,4 @@ Mostrar en vivo, en la laptop, la emergencia que las fases 2-5 midieron.
 
 ## Estado
 
-Terminada el 15/12/2026 (ver `docs/AVANCE.md`).
+Terminada el 15/12/2026 (ver `docs/proceso/AVANCE.md`).

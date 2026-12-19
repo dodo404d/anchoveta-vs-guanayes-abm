@@ -5,7 +5,7 @@ Cada forma es una malla de triángulos en metros, en el sistema del modelo:
 x hacia adelante (el rumbo del agente), y hacia la izquierda, z hacia arriba.
 - guanay: esfera; piquero: octaedro; anchoveta: pez simple (solo para el panel).
 - Si existe modelos/guanay.obj o modelos/piquero.obj (hechos en Blender, ver
-  docs/GUIA_BLENDER.md), se usa ese modelo en lugar de la forma simple. Poses
+  docs/proceso/GUIA_BLENDER.md), se usa ese modelo en lugar de la forma simple. Poses
   opcionales: <especie>_buceo.obj (al zambullirse) y <especie>_posado.obj (en
   la isla); si faltan, se usa la pose de vuelo.
 

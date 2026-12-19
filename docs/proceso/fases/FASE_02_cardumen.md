@@ -1,6 +1,6 @@
 # Fase 2: cardumen 3D (anchoveta social)
 
-**Estado:** hecha (13/12/2026). Resultados en `docs/AVANCE.md`. Queda pendiente comparar a la vista las figuras con las Fig. 3 y 4 del paper.
+**Estado:** hecha (13/12/2026). Resultados en `docs/proceso/AVANCE.md`. Queda pendiente comparar a la vista las figuras con las Fig. 3 y 4 del paper.
 
 ## Objetivo
 
@@ -31,8 +31,8 @@ Programar la anchoveta con las reglas de zonas de Couzin et al. (2002) y demostr
 
 ## Decisiones de esta fase
 
-C1, C2, C3 (ver `docs/DECISIONES_PENDIENTES.md`).
+C1, C2, C3 (ver `docs/proceso/DECISIONES_PENDIENTES.md`).
 
 ## Estado
 
-Terminada el 13/12/2026 (ver `docs/AVANCE.md`).
+Terminada el 13/12/2026 (ver `docs/proceso/AVANCE.md`).

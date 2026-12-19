@@ -1,12 +1,12 @@
 # Avance: guanayes contra anchoveta durante El Niño (3D)
 
-Registro de lo hecho y de las decisiones. Fuentes completas en `FUENTES.txt`.
+Registro de lo hecho y de las decisiones. Fuentes completas en `../FUENTES.txt`.
 
 ## Fase 0: fuentes y parámetros (12/12/2026)
 
 ### Hecho
 
-- `FUENTES.txt` revisado: cada fuente lleva la marca [VERIFICADO], [CITA VERIFICADA] o [POR VERIFICAR].
+- `../FUENTES.txt` revisado: cada fuente lleva la marca [VERIFICADO], [CITA VERIFICADA] o [POR VERIFICAR].
 - Verificados con el texto: Couzin et al. (2002, PDF completo), Bertrand et al. (2010), Castillo et al. (2025, El Niño 2023) y el resumen de Weimerskirch et al. (2012).
 - No se pudieron leer hoy: el texto completo de Weimerskirch et al. (2012) y Zavalaga et al. (2010), porque int-res.com bloqueó las descargas (error 429). Se reintenta en la fase 1.
 
@@ -21,7 +21,7 @@ Ver la decisión D1.
 
 ### Tabla de parámetros
 
-Esta es la tabla de la fase 0. La tabla final, con los valores del modelo terminado, está en `PARAMETROS.md`.
+Esta es la tabla de la fase 0. La tabla final, con los valores del modelo terminado, está en `../PARAMETROS.md`.
 
 Origen: [fuente] valor tomado de una fuente leída; [derivado] calculado a partir de fuentes; [supuesto] sin fuente, entra al LHS-PRCC; [por verificar] visto en buscador, no se usa hasta leerlo.
 
@@ -106,7 +106,7 @@ Pasaron a `DECISIONES_PENDIENTES.md` (D5 se renombró como A1).
 
 ### Hecho
 
-- Estudio en línea de agentes, realismo y ambiente, y cinco pruebas internas con prototipos: `ESTUDIO_AGENTES_Y_AMBIENTE.md` y `../pruebas/`.
+- Estudio en línea de agentes, realismo y ambiente, y cinco pruebas internas con prototipos: `ESTUDIO_AGENTES_Y_AMBIENTE.md` y `../../pruebas/`.
 - Carpetas reorganizadas para subir a GitHub: `docs/` (con `fases/`), `codigo/` (modelo, experimentos, sensibilidad, visor), `pruebas/`, `datos/`, `resultados/`, `figuras/` y `notebook/`. Se agregaron `.gitignore` y `requirements.txt`.
 - Un archivo por fase en `fases/` (fases 0 a 9, solo en orden; el reparto del trabajo se decide aparte).
 - Nuevos documentos: `TECNOLOGIAS.md` y `DECISIONES_PENDIENTES.md`.
@@ -165,7 +165,7 @@ Se hizo un borrador de los diagramas de estados, pero se pospone a la fase 8, de
 - C1: regla métrica de Couzin, según la recomendación de `DECISIONES_PENDIENTES.md`.
 - C2 (supuesto de trabajo): 300 anchovetas-agente en el modelo y 100 en el diagrama de fases, como la Fig. 3 del paper.
 - C3 (supuesto de trabajo): 1 unidad = 14 cm. Con esto el cardumen de 300 peces mide solo 1.8-3.4 m de diámetro en un volumen de 600 m. Hay que revisarlo antes de la fase 4.
-- Se corrigió `REQUISITOS.md`: con la regla métrica cada pez no ve a "unas pocas" vecinas, sino a todas las que están dentro de su radio y su campo de visión.
+- Se corrigió `../REQUISITOS.md`: con la regla métrica cada pez no ve a "unas pocas" vecinas, sino a todas las que están dentro de su radio y su campo de visión.
 
 ### Hecho
 
@@ -422,7 +422,7 @@ Ajustes que salieron de revisar las fases 3 a 6. Los experimentos que cambian se
 - **Capturas por especie.** El experimento 4 guarda las capturas del guanay y del piquero por separado, y `f05_umbral.png` las dibuja; es el contraste de alcance de buceo (32 m frente a 10 m) que estaba en el plan.
 - **LHS-PRCC también en año normal** (`--escenario normal`, resultados en `resultados/lhs_prcc_normal/`). En El Niño moderado la superficie está a 19.9 °C, justo en el umbral de 20 °C, así que era de esperar que la temperatura máxima dominara; en año normal se ve qué pesa lejos del umbral.
 - Comprobaciones: `verificar_aves.py` tiene 2 nuevas (radio social y bandadas por cercanía), 20 en total; `verificar_cardumen.py` tiene 28 (antes se anotaron 29 por error).
-- Menores: se borró la copia vieja `docs/FASE_03_anchoveta_ambiente_y_huida.md` (la vigente está en `docs/fases/`) y se corrigió el título cortado de `f02_diagrama_fases.png`.
+- Menores: se borró la copia vieja `docs/FASE_03_anchoveta_ambiente_y_huida.md` (la vigente está en `docs/proceso/fases/`) y se corrigió el título cortado de `f02_diagrama_fases.png`.
 
 ### Qué corre de nuevo
 
@@ -610,7 +610,7 @@ Figuras: `f04_realce_local`, `f04_escenarios`, `f05_umbral` (con guanay y piquer
 
 - Cada especie tiene su forma (`codigo/visor/formas.py`): guanay como esfera (80 caras) y piquero como octaedro alargado hacia su rumbo. Las dos van sombreadas y con el color del estado, dibujadas 8 veces más grandes que en la realidad (`ESCALA_AVE`). Al zambullirse se inclinan hacia abajo.
 - Panel "Nuestros agentes" en la columna izquierda: la anchoveta, el guanay y el piquero girando, con su nombre científico, cuántos agentes hay y su regla principal.
-- Lector de `.obj` de Blender, con colores del `.mtl` y poses opcionales de buceo y posado. Si hay un modelo, reemplaza a la forma simple en la escena y en el panel, y el estado se marca con un punto sobre el ave. Probado con un `.obj` de prueba. Guía en `docs/GUIA_BLENDER.md`, con tres opciones por especie; se recomienda la de vuelo y buceo.
+- Lector de `.obj` de Blender, con colores del `.mtl` y poses opcionales de buceo y posado. Si hay un modelo, reemplaza a la forma simple en la escena y en el panel, y el estado se marca con un punto sobre el ave. Probado con un `.obj` de prueba. Guía en `docs/proceso/GUIA_BLENDER.md`, con tres opciones por especie; se recomienda la de vuelo y buceo.
 - Los nombres de la regla de buceo y de los límites del agua ya no se encuentran entre sí (por ejemplo "guanay 32 m" y "20 °C a 38 m").
 - ~33 cuadros por segundo a 1600 × 900.
 - Paneles más limpios: sin el contador de cuadros por segundo en la columna izquierda, el detalle de cada zona del agua aparece al pasar el mouse, y Simulación, Reglas y Vista empiezan plegadas en el panel derecho.
@@ -697,7 +697,7 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 
 ### Autómatas más simples, uno por especie (16/12/2026)
 
-- Los diagramas se rehicieron al estilo de la Fig. 4 de Segovia-Juárez et al. (2004): en cada flecha va el nombre corto del proceso ("Ataque", "Agua cálida", "Ve peces a ≤ 32 m", "Sigue la balsa") en vez de la fórmula lógica, sin bucles, sin recuadro de leyenda y con pocos recuadros de entidades. Las condiciones exactas quedan en las tablas de `AUTOMATAS.md`.
+- Los diagramas se rehicieron al estilo de la Fig. 4 de Segovia-Juárez et al. (2004): en cada flecha va el nombre corto del proceso ("Ataque", "Agua cálida", "Ve peces a ≤ 32 m", "Sigue la balsa") en vez de la fórmula lógica, sin bucles, sin recuadro de leyenda y con pocos recuadros de entidades. Las condiciones exactas quedan en las tablas de `../AUTOMATAS.md`.
 - Ahora son tres: anchoveta, guanay y piquero. El guanay y el piquero tienen los mismos estados porque en el código son la misma clase (`Aves`); sus diagramas cambian en el alcance de buceo, el tiempo bajo el agua y la regla de salida.
 - La comprobación acepta una flecha o dos seguidas en el mismo paso (por ejemplo, Huir → Nadar → Comer al olvidar la amenaza).
 
@@ -713,7 +713,7 @@ Barrido de El Niño (experimento 4; 60 aves, 30 min de día, 20 réplicas; captu
 | El Niño fuerte | 58.9 m | 0.00 | 0.00 |
 
 - Capturas `figuras/visor/f07_*` con el panel actual. Se agregó la opción `--migracion` al visor (hace lo mismo que el botón) para poder capturar la salida hacia la costa.
-- Artículo en `articulo/` (elsarticle, 11 páginas): introducción, métodos (ambiente, agentes, experimentos), resultados, discusión y conclusiones. No usa las fuentes de mortandad de aves de `FUENTES.txt` porque siguen POR VERIFICAR; la mortandad se menciona solo como limitación, sin cifras.
+- Artículo en `articulo/` (elsarticle, 11 páginas): introducción, métodos (ambiente, agentes, experimentos), resultados, discusión y conclusiones. No usa las fuentes de mortandad de aves de `../FUENTES.txt` porque siguen POR VERIFICAR; la mortandad se menciona solo como limitación, sin cifras.
 - README con la sección de resultados principales.
 
 

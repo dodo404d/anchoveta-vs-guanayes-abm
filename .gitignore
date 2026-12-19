@@ -18,3 +18,10 @@ datos/crudos/woa23/
 
 # Paquetes para subir y bajar de Google Cloud
 *.tar.gz
+
+# Ejecutable del visor armado (se entrega aparte por su tamaño)
+empaquetado/build/
+empaquetado/dist/
+
+# Carpeta de entrega para la plataforma del curso
+ENTREGABLE-DEF/

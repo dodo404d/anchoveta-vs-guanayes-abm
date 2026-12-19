@@ -11,14 +11,14 @@ Tener las fuentes verificadas, la tabla de parámetros con su origen y una decis
 | Archivo | Contenido |
 |---|---|
 | `docs/FUENTES.txt` | Fuentes con marca de verificación |
-| `docs/AVANCE.md` | Tabla de parámetros con su origen y registro |
-| `docs/ESTUDIO_AGENTES_Y_AMBIENTE.md` | Estudio en línea y conclusiones de las pruebas internas |
+| `docs/proceso/AVANCE.md` | Tabla de parámetros con su origen y registro |
+| `docs/proceso/ESTUDIO_AGENTES_Y_AMBIENTE.md` | Estudio en línea y conclusiones de las pruebas internas |
 | `pruebas/` | Prototipos p01-p05 y sus salidas en `pruebas/salidas/` |
 
 ## Criterio de terminado
 
 - Cada parámetro tiene origen [fuente], [derivado], [supuesto] o [por verificar].
-- Las decisiones que bloquean la fase 1 están en `docs/DECISIONES_PENDIENTES.md`.
+- Las decisiones que bloquean la fase 1 están en `docs/proceso/DECISIONES_PENDIENTES.md`.
 
 ## Queda abierto
 
@@ -26,4 +26,4 @@ Tener las fuentes verificadas, la tabla de parámetros con su origen y una decis
 
 ## Estado
 
-Terminada el 12-13/12/2026 (ver `docs/AVANCE.md`). La tabla final de parámetros con su origen está en `docs/PARAMETROS.md` (fase 8).
+Terminada el 12-13/12/2026 (ver `docs/proceso/AVANCE.md`). La tabla final de parámetros con su origen está en `docs/PARAMETROS.md` (fase 8).

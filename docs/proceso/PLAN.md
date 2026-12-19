@@ -1,10 +1,10 @@
 # Plan: guanayes contra anchoveta durante El Niño (3D)
 
-Proyecto final de Biología Computacional (UNI 2026-2), modelo basado en agentes. Los requisitos están en `REQUISITOS.md`, las fuentes en `FUENTES.txt`, el estudio previo en `ESTUDIO_AGENTES_Y_AMBIENTE.md`, las fases en `fases/` y las decisiones abiertas en `DECISIONES_PENDIENTES.md`.
+Proyecto final de Biología Computacional (UNI 2026-2), modelo basado en agentes. Los requisitos están en `../REQUISITOS.md`, las fuentes en `../FUENTES.txt`, el estudio previo en `ESTUDIO_AGENTES_Y_AMBIENTE.md`, las fases en `fases/` y las decisiones abiertas en `DECISIONES_PENDIENTES.md`.
 
 > Actualización del 13/12/2026: el estudio previo mostró que la profundidad de la anchoveta la fija sobre todo la oxiclina (no solo la temperatura) y que la regla métrica de Couzin es la que reproduce los estados del cardumen. Donde este plan y las fases difieran, mandan las fases.
 
-> Actualización del 16/12/2026: el modelo terminado está descrito en `DESCRIPCION_MODELO.md` (protocolo ODD), sus autómatas en `AUTOMATAS.md` y sus parámetros en `PARAMETROS.md`. Este plan se conserva como la idea inicial.
+> Actualización del 16/12/2026: el modelo terminado está descrito en `../DESCRIPCION_MODELO.md` (protocolo ODD), sus autómatas en `../AUTOMATAS.md` y sus parámetros en `../PARAMETROS.md`. Este plan se conserva como la idea inicial.
 
 ## 1. Idea central
 
@@ -81,7 +81,7 @@ Experimentos:
 | Sensibilidad | LHS-PRCC (como en la PC3) |
 | Entregables | Notebook, Markdown y, si se pide, LaTeX |
 
-El modelo y el visor corren en la laptop el día de la presentación; las corridas largas (experimentos y LHS-PRCC) se hicieron en Google Cloud (`GUIA_GOOGLE_CLOUD.md`).
+El modelo y el visor corren en la laptop el día de la presentación; las corridas largas (experimentos y LHS-PRCC) se hicieron en Google Cloud (`../GUIA_GOOGLE_CLOUD.md`).
 
 ## 6. Fases
 

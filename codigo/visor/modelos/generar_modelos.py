@@ -5,7 +5,7 @@ Arma cada ave con piezas simples (cuerpo, cuello y cabeza como tubos de
 sección hexagonal, pico, alas, cola y patas) en tres poses y guarda en esta
 carpeta guanay.obj, guanay_buceo.obj, guanay_posado.obj y lo mismo para el
 piquero, cada uno con su .mtl (pico a +X, dorso a +Z, en metros). Los
-archivos se pueden abrir y retocar en Blender (ver docs/GUIA_BLENDER.md).
+archivos se pueden abrir y retocar en Blender (ver docs/proceso/GUIA_BLENDER.md).
 
 Las proporciones y los colores son aproximados: representan la silueta y el
 plumaje de cada especie, no son medidas.

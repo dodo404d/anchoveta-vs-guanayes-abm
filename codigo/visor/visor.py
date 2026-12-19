@@ -24,7 +24,7 @@ Paneles:
   - arriba al centro, el reloj con los saltos en el tiempo (sin simular);
   - abajo a la izquierda, la leyenda con la fracción de agentes en cada estado y
     las tres zonas del agua (profundidad, temperatura, oxígeno y anchovetas);
-  - a la derecha, los controles y cuatro gráficas en el tiempo; al pasar el mouse
+  - a la derecha, los controles y tres gráficas en el tiempo; al pasar el mouse
     por una gráfica aparece una lectura fija de ese momento.
 
 Teclas (atajos de los botones): espacio pausa, R reinicia, + / - velocidad,
@@ -107,7 +107,7 @@ PASO_INTENSIDAD = 0.025
 # cardumen queda a ~32 m, al alcance del guanay (bucea hasta
 # 32 m) y fuera del piquero (10 m). En 30 min de día, 4 semillas: guanay 19.4
 # capturas por ave, piquero 4.8 (en año normal, ~38 y ~40) [derivado de corridas
-# del modelo, docs/AVANCE.md]
+# del modelo, docs/proceso/AVANCE.md]
 INTENSIDAD_VENTANA_GUANAY = 0.475
 # El agua que la anchoveta evita de día: desde su máximo menos la anticipación (19 °C, A9)
 TEMPERATURA_EVITADA = P.ANCHOVETA["temperatura_maxima"] - P.ANCHOVETA["anticipacion_temperatura"]
@@ -1292,7 +1292,7 @@ class Visor:
 
     def datos_graficas(self):
         """
-        Las cuatro gráficas: (clave, título, series, mínimo, máximo, invertir,
+        Las tres gráficas: (clave, título, series, mínimo, máximo, invertir,
         referencias). Las usan el panel de pygame y la previa con ImGui.
         """
         h = self.historial
@@ -1313,8 +1313,6 @@ class Visor:
              0.0, max(5.0, max(h.capturas_guanay + h.capturas_piquero) * 1.1), False, []),
             ("energia", "Energía media de las aves", [(h.energia, (255, 210, 90), "")],
              0.0, max(1.2, max(h.energia) * 1.1), False, [(P.AVES["energia_inicial"], TEXTO_SUAVE, "inicial")]),
-            ("polarizacion", "Polarización del cardumen", [(h.polarizacion, (160, 255, 160), "")],
-             0.0, 1.0, False, []),
         ]
 
     def leer_grafica(self, clave, minuto):
@@ -1487,7 +1485,7 @@ class Visor:
 
     def graficas(self):
         """
-        Las cuatro gráficas una debajo de otra, en una zona con barra de
+        Las tres gráficas una debajo de otra, en una zona con barra de
         desplazamiento. Al pasar el mouse se toma una lectura que queda fija
         mientras el mouse no se mueva, aunque la gráfica siga avanzando.
         """

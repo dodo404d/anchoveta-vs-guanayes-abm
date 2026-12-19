@@ -1,6 +1,6 @@
 # Fase 3: anchoveta frente al ambiente y al peligro
 
-**Estado:** hecha (13/12/2026). Resultados en `docs/AVANCE.md`. Con la escala de la fase 4 (1 unidad = 1 m) se repitió el experimento 2: el contagio reduce las capturas de forma significativa con los dos tipos de ataque.
+**Estado:** hecha (13/12/2026). Resultados en `docs/proceso/AVANCE.md`. Con la escala de la fase 4 (1 unidad = 1 m) se repitió el experimento 2: el contagio reduce las capturas de forma significativa con los dos tipos de ataque.
 
 ## Objetivo
 

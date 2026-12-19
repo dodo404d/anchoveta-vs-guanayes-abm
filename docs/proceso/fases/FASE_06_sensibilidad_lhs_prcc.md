@@ -1,6 +1,6 @@
 # Fase 6: sensibilidad LHS-PRCC
 
-**Estado:** hecha (14/12/2026). Resultados en `docs/AVANCE.md`. Los parámetros que más pesan son la temperatura máxima de la anchoveta (A6) y la escala del cardumen (C3).
+**Estado:** hecha (14/12/2026). Resultados en `docs/proceso/AVANCE.md`. Los parámetros que más pesan son la temperatura máxima de la anchoveta (A6) y la escala del cardumen (C3).
 
 ## Objetivo
 
@@ -13,7 +13,7 @@ Medir qué parámetros supuestos controlan los resultados, como en la PC3 (Marin
 
 ## Tareas
 
-1. Lista de parámetros [supuesto] de `docs/AVANCE.md` con su rango (por defecto ±50 %, distribución por decidir en E2).
+1. Lista de parámetros [supuesto] de `docs/proceso/AVANCE.md` con su rango (por defecto ±50 %, distribución por decidir en E2).
 2. Muestreo LHS (`scipy.stats.qmc.LatinHypercube`) y corridas en paralelo.
 3. PRCC por salida y en varios tiempos, con su significancia.
 4. Figuras: PRCC en el tiempo y barras en el tiempo final.
@@ -28,4 +28,4 @@ Medir qué parámetros supuestos controlan los resultados, como en la PC3 (Marin
 
 ## Estado
 
-Terminada el 14/12/2026. Repetida con el modelo final en Google Cloud el 15/12/2026 (31 parámetros, en El Niño moderado y en año normal; ver `docs/AVANCE.md`).
+Terminada el 14/12/2026. Repetida con el modelo final en Google Cloud el 15/12/2026 (31 parámetros, en El Niño moderado y en año normal; ver `docs/proceso/AVANCE.md`).

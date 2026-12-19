@@ -1,6 +1,6 @@
 # Pruebas internas del estudio previo
 
-Prototipos pequeños para decidir el diseño del modelo (ver `docs/ESTUDIO_AGENTES_Y_AMBIENTE.md`). No son el modelo final. Las salidas están en `salidas/`.
+Prototipos pequeños para decidir el diseño del modelo (ver `docs/proceso/ESTUDIO_AGENTES_Y_AMBIENTE.md`). No son el modelo final. Las salidas están en `salidas/`.
 
 | Archivo | Pregunta |
 |---|---|

@@ -1,6 +1,6 @@
 # Fase 5: escenarios de El Niño y experimentos con réplicas
 
-**Estado:** hecha (14/12/2026). Resultados en `docs/AVANCE.md`. El colapso es un umbral entre 90 y 100 m de oxiclina.
+**Estado:** hecha (14/12/2026). Resultados en `docs/proceso/AVANCE.md`. El colapso es un umbral entre 90 y 100 m de oxiclina.
 
 ## Objetivo
 
@@ -30,4 +30,4 @@ Responder la pregunta central: ¿a qué profundidad del hábitat de la anchoveta
 
 ## Estado
 
-Terminada el 14/12/2026. Los experimentos 2, 3 y 4 se repitieron con el modelo final en Google Cloud el 15/12/2026 (segunda ronda, ver `docs/AVANCE.md`).
+Terminada el 14/12/2026. Los experimentos 2, 3 y 4 se repitieron con el modelo final en Google Cloud el 15/12/2026 (segunda ronda, ver `docs/proceso/AVANCE.md`).

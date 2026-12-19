@@ -23,12 +23,12 @@ Dejar listo lo que se presenta el sábado 19/12/2026.
 
 ## Estado
 
-En curso (16/12/2026):
+Hecha (19/12/2026):
 
-- [x] Notebook completo (`notebook/guanayes_anchoveta_nino.ipynb`) y versión práctica corta (`guanayes_anchoveta_nino_practico.ipynb`), ejecutados completos; las cifras de sus conclusiones salen de sus salidas y se repiten en cada ejecución.
+- [x] Notebook completo (`notebook/guanayes_anchoveta_nino.ipynb`) ejecutado completo (la versión práctica corta se retiró del repositorio el 19/12/2026); las cifras de sus conclusiones salen de sus salidas y se repiten en cada ejecución.
 - [x] Capturas del visor en `figuras/visor/` (año normal, ventana del guanay, El Niño fuerte y migración a la costa); se generan con `visor.py --captura` (el migración con `--migracion`).
 - [x] Artículo con figuras en `articulo/` (decisión G2), 12 páginas; cifras de la tercera ronda (17/12/2026, inclinación máxima de 30°).
 - [x] Sección de resultados principales en `README.md`.
-- [ ] Presentación en Canva (G4), guion y detalle de presentación.
-- [ ] Ensayo de la demo y reparto de la exposición.
-- [ ] Revisión final antes del último push.
+- [x] Presentación en Canva (G4, 15 diapositivas), guion y detalle de presentación (`docs/presentacion/`).
+- [x] Guion de la demo y reparto de la exposición (Bianca: diapositivas 1-9; Hector: 10-15 con la demo).
+- [x] Visor empaquetado como `.exe` de Windows (`empaquetado/`) y repositorio ordenado (registro de trabajo en `docs/proceso/`).

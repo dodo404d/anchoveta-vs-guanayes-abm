@@ -1,6 +1,6 @@
 # Fase 4: aves guaneras (guanay y piquero)
 
-**Estado:** hecha (14/12/2026). Resultados en `docs/AVANCE.md`. Cambió la escala del cardumen (C3) y se agregaron 3 cardúmenes (A7).
+**Estado:** hecha (14/12/2026). Resultados en `docs/proceso/AVANCE.md`. Cambió la escala del cardumen (C3) y se agregaron 3 cardúmenes (A7).
 
 ## Objetivo
 

@@ -10,8 +10,11 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 .
 ├── README.md
 ├── requirements.txt
-├── docs/                 Documentación: descripción ODD, autómatas, parámetros, requisitos, plan, fases, decisiones, avance y fuentes
-│   └── fases/            Un archivo por fase, en orden
+├── articulo/             Artículo en LaTeX y su PDF
+├── notebook/             Notebook con el ambiente, los autómatas, simulaciones en vivo y los experimentos
+├── docs/                 Descripción ODD, autómatas, parámetros, requisitos y fuentes
+│   ├── presentacion/     Guion y detalle de la presentación
+│   └── proceso/          Registro de trabajo: plan, fases, decisiones y avance
 ├── codigo/
 │   ├── datos/            Descarga y procesamiento de perfiles (WOA23 e IMARPE)
 │   ├── modelo/           Ambiente, agentes (anchoveta y aves), simulación y métricas
@@ -19,16 +22,19 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 │   ├── sensibilidad/     LHS-PRCC
 │   ├── automatas/        Diagramas de los autómatas, su comprobación y la tabla de parámetros
 │   └── visor/            Visor 3D (Dear ImGui + PyOpenGL)
+├── empaquetado/          Receta para armar el visor como .exe de Windows
 ├── nube/                 Scripts para correr los experimentos en Google Cloud (ver docs/GUIA_GOOGLE_CLOUD.md)
 ├── pruebas/              Prototipos del estudio previo y sus salidas
 ├── datos/
 │   ├── crudos/           Datos descargados sin modificar
 │   └── procesados/       Perfiles por escenario listos para el modelo
 ├── resultados/           Series de tiempo y tablas de los experimentos (CSV)
-├── figuras/              Figuras generadas por los scripts (autómatas y capturas del visor en subcarpetas)
-├── notebook/             Notebook completo y versión práctica corta
-└── articulo/             Artículo en LaTeX y su PDF
+└── figuras/              Figuras generadas por los scripts (autómatas y capturas del visor en subcarpetas)
 ```
+
+## Visor 3D sin instalar nada
+
+En Windows, el visor se puede armar como ejecutable (`VisorGuanayes.exe`) que se abre sin instalar Python; la receta y el uso están en `empaquetado/README.md`.
 
 ## Cómo ejecutar
 
@@ -54,7 +60,7 @@ cd codigo/visor
 python visor.py                                     # visor 3D en vivo (ver codigo/visor/README.md)
 ```
 
-Los notebooks de `notebook/` necesitan Jupyter (`pip install notebook`). `guanayes_anchoveta_nino.ipynb` recorre el ambiente, los autómatas, tres simulaciones en vivo y todos los experimentos; `guanayes_anchoveta_nino_practico.ipynb` es la versión corta. Cada uno tarda alrededor de un minuto. Las corridas cortas en vivo del notebook pueden dar cifras algo distintas en otra computadora, porque el modelo es caótico; las cifras de arriba son medias de réplicas. El artículo se compila con `pdflatex` en `articulo/`.
+El notebook de `notebook/` necesita Jupyter (`pip install notebook`). `guanayes_anchoveta_nino.ipynb` recorre el ambiente, los autómatas, tres simulaciones en vivo y todos los experimentos, y tarda alrededor de un minuto. Las corridas cortas en vivo del notebook pueden dar cifras algo distintas en otra computadora, porque el modelo es caótico; las cifras de abajo son medias de réplicas. El artículo se compila con `pdflatex` en `articulo/`.
 
 ## Resultados principales
 
@@ -68,4 +74,4 @@ Los notebooks de `notebook/` necesitan Jupyter (`pip install notebook`). `guanay
 
 La temperatura máxima de la anchoveta (20 °C) es un supuesto y fija la posición del umbral; el detalle y las limitaciones están en el artículo.
 
-El modelo se construye por fases (ver `docs/README.md`); hoy están hechas las fases 0 a 8 y la fase 9 (notebooks, artículo y capturas) está en curso. La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. Los prototipos del estudio previo están en `pruebas/`.
+La descripción del modelo (protocolo ODD) está en `docs/DESCRIPCION_MODELO.md`, los autómatas en `docs/AUTOMATAS.md` y los parámetros con su origen en `docs/PARAMETROS.md`. El modelo se construyó en diez fases (0 a 9), todas terminadas; su registro está en `docs/proceso/`. Los prototipos del estudio previo están en `pruebas/`.

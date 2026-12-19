@@ -1,6 +1,6 @@
 # Tecnologías
 
-El modelo y el visor corren en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB de RAM y Windows 11. Las corridas largas (experimentos 2-4 y LHS-PRCC) se hicieron en una VM de Google Cloud con 32 núcleos (`GUIA_GOOGLE_CLOUD.md`). No hace falta GPU.
+El modelo y el visor corren en local, en una laptop con i5-13420H (8 núcleos, 12 hilos), 32 GB de RAM y Windows 11. Las corridas largas (experimentos 2-4 y LHS-PRCC) se hicieron en una VM de Google Cloud con 32 núcleos (`../GUIA_GOOGLE_CLOUD.md`). No hace falta GPU.
 
 ## Base
 

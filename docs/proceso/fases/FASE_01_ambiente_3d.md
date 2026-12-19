@@ -38,7 +38,7 @@ Construir el "mundo" donde viven los agentes, sin agentes todavía: el volumen d
 
 ## Decisiones de esta fase
 
-D1, D2, D4, D6, A3 (ver `docs/DECISIONES_PENDIENTES.md`).
+D1, D2, D4, D6, A3 (ver `docs/proceso/DECISIONES_PENDIENTES.md`).
 
 ## Lo hecho (13/12/2026)
 
