@@ -23,6 +23,7 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 │   ├── automatas/        Diagramas de los autómatas, su comprobación y la tabla de parámetros
 │   └── visor/            Visor 3D (Dear ImGui + PyOpenGL)
 ├── empaquetado/          Receta para armar el visor como .exe de Windows
+├── web/                  Simulación en línea (Pyodide + three.js)
 ├── nube/                 Scripts para correr los experimentos en Google Cloud (ver docs/GUIA_GOOGLE_CLOUD.md)
 ├── pruebas/              Prototipos del estudio previo y sus salidas
 ├── datos/
@@ -31,6 +32,12 @@ Equipo: Hector Espinoza Benavente y Bianca Grazia Merchan Torres. Presentación:
 ├── resultados/           Series de tiempo y tablas de los experimentos (CSV)
 └── figuras/              Figuras generadas por los scripts (autómatas y capturas del visor en subcarpetas)
 ```
+
+## Simulación en línea
+
+El modelo corre en el navegador, sin instalar nada: https://dodo404d.github.io/anchoveta-vs-guanayes-abm/
+
+La página (`web/`) carga el mismo código de `codigo/modelo/` con Pyodide (Python en el navegador) y lo dibuja en 3D con three.js. Permite cambiar El Niño en vivo, la ventana del guanay, la migración a la costa, las reglas y la velocidad, con las gráficas de profundidad, capturas y energía. La primera carga tarda unos segundos.
 
 ## Visor 3D sin instalar nada
 

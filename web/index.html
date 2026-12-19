@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guanayes contra anchoveta durante El Niño · simulación 3D</title>
+<style>
+  :root {
+    --fondo: #0b1120; --panel: rgba(14, 20, 36, 0.92); --borde: #24304a; --texto: #e6ebf0;
+    --suave: #94a0b4; --acento: #5fd4ff; --activo: #2b6cb0; --boton: #1a2438;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--texto);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; overflow: hidden; }
+  #escena { position: fixed; inset: 0; }
+  .panel { position: fixed; top: 0; bottom: 0; width: 320px; background: var(--panel);
+    border-color: var(--borde); border-style: solid; overflow-y: auto; padding: 12px 14px; z-index: 2; }
+  #izquierda { left: 0; border-width: 0 1px 0 0; }
+  #derecha { right: 0; border-width: 0 0 0 1px; width: 340px; }
+  h1 { font-size: 15px; margin: 0 0 2px; line-height: 1.3; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--acento);
+    margin: 16px 0 6px; border-bottom: 1px solid var(--borde); padding-bottom: 4px; }
+  .suave { color: var(--suave); }
+  .fila { display: flex; justify-content: space-between; gap: 8px; margin: 3px 0; }
+  .fila b { font-variant-numeric: tabular-nums; }
+  .botones { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0; }
+  button { background: var(--boton); color: var(--texto); border: 1px solid var(--borde); border-radius: 5px;
+    padding: 5px 9px; font: inherit; cursor: pointer; flex: 1 1 auto; }
+  button:hover { border-color: var(--acento); }
+  button.activo { background: var(--activo); border-color: var(--acento); }
+  button.ancho { width: 100%; }
+  button.ventana { border-color: #d99e1a; color: #ffcf66; }
+  button.migracion { border-color: #cc73ff; color: #e2b8ff; }
+  input[type=range] { width: 100%; accent-color: var(--acento); }
+  .leyenda { display: grid; grid-template-columns: 14px 1fr auto; gap: 3px 7px; align-items: center; }
+  .muestra { width: 12px; height: 12px; border-radius: 2px; }
+  .reloj { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  canvas.grafica { width: 100%; height: 120px; display: block; background: #0d1526; border: 1px solid var(--borde);
+    border-radius: 4px; margin: 3px 0 10px; }
+  .titulo-grafica { font-size: 12px; margin-top: 6px; }
+  #carga { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--fondo); z-index: 10; gap: 14px; text-align: center; padding: 20px; }
+  #carga .barra { width: 280px; height: 6px; background: var(--boton); border-radius: 3px; overflow: hidden; }
+  #carga .avance { height: 100%; width: 5%; background: var(--acento); transition: width .3s; }
+  .nota { font-size: 11px; color: var(--suave); line-height: 1.45; }
+  a { color: var(--acento); }
+  #ayuda { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 1; color: var(--suave);
+    font-size: 11px; background: rgba(11,17,32,.7); padding: 4px 10px; border-radius: 4px; pointer-events: none; }
+  @media (max-width: 900px) {
+    .panel { position: static; width: 100% !important; border-width: 0 0 1px 0; }
+    body { overflow: auto; display: flex; flex-direction: column; }
+    #escena { position: relative; height: 60vh; order: 0; } #derecha { order: 1; } #izquierda { order: 2; }
+    #ayuda { display: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="carga">
+  <h1>Guanayes contra anchoveta durante El Niño</h1>
+  <div class="suave" id="carga-texto">Cargando Python en el navegador…</div>
+  <div class="barra"><div class="avance" id="carga-avance"></div></div>
+  <div class="nota">El modelo corre aquí mismo, con el mismo código Python del repositorio.<br>La primera carga tarda unos segundos.</div>
+</div>
+
+<div id="escena"></div>
+<div id="ayuda">Arrastrar: girar · clic derecho: desplazar · rueda: acercar</div>
+
+<div class="panel" id="izquierda">
+  <h1>Guanayes contra anchoveta durante El Niño</h1>
+  <div class="suave">Modelo basado en agentes en 3D · Isla Pescadores</div>
+
+  <h2>Reloj</h2>
+  <div class="reloj" id="reloj">07:00</div>
+  <div class="fila"><span class="suave">Simulado</span><b id="simulado">0.0 min</b></div>
+  <div class="fila"><span class="suave">Escenario</span><b id="escenario">Año normal</b></div>
+  <div class="fila"><span class="suave">Agua de 19 °C o más hasta</span><b id="isoterma">—</b></div>
+  <div class="fila"><span class="suave">Oxiclina</span><b id="oxiclina">—</b></div>
+
+  <h2>Anchoveta (300 agentes)</h2>
+  <div class="leyenda" id="ley-peces"></div>
+  <div class="fila"><span class="suave">Profundidad media</span><b id="prof">—</b></div>
+  <div class="fila"><span class="suave">Anchovetas en la caja</span><b id="peces">—</b></div>
+  <div class="nota">Cada agente representa 1000 anchovetas.</div>
+
+  <h2>Aves (60)</h2>
+  <div class="leyenda" id="ley-aves"></div>
+  <div class="fila"><span class="suave">Capturas por guanay</span><b id="cap-g">—</b></div>
+  <div class="fila"><span class="suave">Capturas por piquero</span><b id="cap-p">—</b></div>
+  <div class="nota">Guanay: esfera, bucea hasta 32 m. Piquero: octaedro, hasta 10 m. En la regla junto a la isla, la marca azul es el buceo del guanay y la celeste el del piquero.</div>
+
+  <h2>Zonas del agua</h2>
+  <div class="leyenda">
+    <div class="muestra" style="background:#ff8c1a"></div><span>Agua caliente que la anchoveta evita de día</span><span></span>
+    <div class="muestra" style="background:#4dccff"></div><span>Agua apta</span><span></span>
+    <div class="muestra" style="background:#e62626"></div><span>Sin oxígeno (bajo la oxiclina)</span><span></span>
+  </div>
+
+  <h2>Sobre el modelo</h2>
+  <div class="nota">Cada pez sigue las zonas de Couzin et al. (2002), huye de las aves y evita el agua caliente y sin oxígeno. Cada ave busca, sigue a las que se zambullen y aprende entre viajes. Nadie programa el cardumen ni el colapso de la alimentación en El Niño: emergen de esas reglas.<br><br>
+  Código, artículo y datos: <a href="https://github.com/dodo404d/anchoveta-vs-guanayes-abm" target="_blank" rel="noopener">repositorio en GitHub</a>.</div>
+</div>
+
+<div class="panel" id="derecha">
+  <h2 style="margin-top:0">Simulación</h2>
+  <div class="botones">
+    <button id="b-pausa">Pausa</button><button id="b-reiniciar">Reiniciar</button>
+  </div>
+  <div class="suave">Velocidad (pasos por cuadro)</div>
+  <div class="botones" id="velocidades"></div>
+  <div class="suave">Hora de inicio (reinicia)</div>
+  <div class="botones">
+    <button data-hora="7">07:00</button><button data-hora="17.75">17:45</button>
+  </div>
+  <div class="suave">Adelantar el reloj sin simular</div>
+  <div class="botones">
+    <button data-salto="0.5">+30 min</button><button data-salto="1">+1 h</button><button data-salto="3">+3 h</button><button data-salto="6">+6 h</button>
+  </div>
+
+  <h2>El Niño (cambia en vivo)</h2>
+  <div class="botones">
+    <button data-int="0">Normal</button><button data-int="0.5">Moderado</button><button data-int="1">Fuerte</button>
+  </div>
+  <div class="fila"><span class="suave">Intensidad</span><b id="int-valor">0.000</b></div>
+  <input type="range" id="intensidad" min="0" max="1" step="0.025" value="0">
+  <button class="ancho ventana" id="b-ventana" title="El agua de 19 °C baja a ~34 m y el cardumen se refugia a ~32 m: el guanay todavía lo alcanza y el piquero casi no come.">Ventana del guanay (0.475)</button>
+  <div style="height:5px"></div>
+  <button class="ancho migracion" id="b-migracion" title="Pasa a El Niño fuerte y adelanta el reloj hasta poco antes de que la anchoveta se vaya hacia la costa.">Migración a la costa</button>
+
+  <h2>Reglas</h2>
+  <div class="botones">
+    <button id="r-realce" title="Un ave que ve a otra zambulléndose vuela hacia ella.">Realce local</button>
+    <button id="r-contagio" title="Una anchoveta huye si huye alguna de sus 7 vecinas más cercanas.">Contagio</button>
+    <button id="r-aprendizaje" title="Guanay: sale con el rumbo de los que volvieron con peces. Piquero: vuelve al sitio de su último viaje con peces.">Aprendizaje</button>
+  </div>
+
+  <h2>Gráficas</h2>
+  <div class="titulo-grafica">Profundidad del cardumen [m]</div>
+  <canvas class="grafica" id="g-prof"></canvas>
+  <div class="titulo-grafica">Capturas por ave <span style="color:#4682ff">● guanay</span> <span style="color:#64e6ff">● piquero</span></div>
+  <canvas class="grafica" id="g-cap"></canvas>
+  <div class="titulo-grafica">Energía media de las aves</div>
+  <canvas class="grafica" id="g-ene"></canvas>
+  <div class="nota">Eje horizontal: minutos simulados. Las líneas verticales marcan cambios de El Niño y saltos en el tiempo. <span id="rendimiento"></span></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/";
+const MODELO = ["parametros", "ambiente", "anchoveta", "aves", "metricas", "simulacion"];
+
+// Colores del visor de escritorio (estados de los agentes)
+const COLOR_PEZ = [[0.75, 0.85, 1.00], [0.30, 0.95, 0.40], [1.00, 0.60, 0.10], [1.00, 0.15, 0.15], [0.80, 0.45, 1.00]];
+const NOMBRE_PEZ = ["Nadar", "Comer", "Profundizar", "Huir", "Emigrar"];
+const COLOR_AVE = [[1, 1, 1], [1, 0.95, 0.2], [1, 0.2, 0.9], [0.55, 0.55, 0.55], [0.35, 0.35, 0.35], [0, 0, 0]];
+const NOMBRE_AVE = ["Buscar", "Reclutar", "Zambullirse", "Volver", "Descansar", "Muerta"];
+const NOMBRE_ESCENARIO = { normal: "Año normal", nino_moderado: "El Niño moderado", nino_fuerte: "El Niño fuerte" };
+const ESCALA_AVE = 8.0, LARGO_FLECHA = 3.0;
+
+const $ = (id) => document.getElementById(id);
+const css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+
+// ------------------------------------------------------------------
+// Carga de Python y del modelo
+// ------------------------------------------------------------------
+function avance(texto, fraccion) { $("carga-texto").textContent = texto; $("carga-avance").style.width = `${fraccion * 100}%`; }
+
+async function cargarPython() {
+  avance("Cargando Python en el navegador…", 0.05);
+  await new Promise((ok, mal) => {
+    const s = document.createElement("script");
+    s.src = PYODIDE + "pyodide.js"; s.onload = ok; s.onerror = mal; document.head.appendChild(s);
+  });
+  const py = await loadPyodide({ indexURL: PYODIDE });
+  avance("Cargando numpy y scipy…", 0.35);
+  await py.loadPackage(["numpy", "scipy"]);
+  avance("Cargando el modelo…", 0.8);
+  py.FS.mkdirTree("/proyecto/codigo/modelo");
+  py.FS.mkdirTree("/proyecto/datos/procesados");
+  py.FS.mkdirTree("/proyecto/web");
+  const archivos = MODELO.map((m) => [`../codigo/modelo/${m}.py`, `/proyecto/codigo/modelo/${m}.py`]);
+  archivos.push(["../datos/procesados/perfiles_escenarios.csv", "/proyecto/datos/procesados/perfiles_escenarios.csv"]);
+  archivos.push(["puente.py", "/proyecto/web/puente.py"]);
+  for (const [url, ruta] of archivos) {
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) throw new Error(`No se pudo leer ${url}`);
+    py.FS.writeFile(ruta, await r.text());
+  }
+  avance("Creando la simulación…", 0.92);
+  py.runPython(`
+import sys
+sys.path[:0] = ["/proyecto/codigo/modelo", "/proyecto/web"]
+import puente
+modelo = puente.Puente()
+`);
+  return py;
+}
+
+// ------------------------------------------------------------------
+// Escena 3D: el sistema del modelo (z hacia arriba) pasa a three.js (y hacia arriba)
+// ------------------------------------------------------------------
+let K;          // constantes de la escena
+const gl = (x, y, z) => [x - K.largo_x / 2, z, -(y - K.ancho_y / 2)];
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+$("escena").appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, 1, 1, 6000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const sol = new THREE.DirectionalLight(0xffffff, 1.1); sol.position.set(300, 600, 200); scene.add(sol);
+
+function tamanoEscena() {
+  const ancho = window.innerWidth, alto = window.innerHeight;
+  const angosto = ancho <= 900;
+  const izq = angosto ? 0 : $("izquierda").offsetWidth, der = angosto ? 0 : $("derecha").offsetWidth;
+  const w = angosto ? ancho : Math.max(200, ancho - izq - der), h = angosto ? alto * 0.6 : alto;
+  const el = $("escena");
+  el.style.left = angosto ? "" : izq + "px";
+  el.style.width = angosto ? "" : w + "px";
+  el.style.height = angosto ? "" : h + "px";
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  $("ayuda").style.left = angosto ? "50%" : `${izq + w / 2}px`;
+}
+window.addEventListener("resize", tamanoEscena);
+
+let peces, aves = {}, bloques = {}, bordes = {}, regla;
+
+function construirEscena() {
+  const lx = K.largo_x, ly = K.ancho_y;
+  // Aristas del volumen (el fondo se ajusta en cada cuadro)
+  const caja = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x597399 }));
+  caja.name = "caja"; scene.add(caja);
+  // Superficie y fondo marino
+  const plano = (color, opacidad) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(lx, ly),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, side: THREE.DoubleSide, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2; scene.add(m); return m;
+  };
+  plano(0x408cf2, 0.20);
+  bloques.fondo = plano(0x6b5c45, 0.85);
+  // Arena: puntos al azar sobre el fondo, solo como textura
+  const n = 9000, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  let semilla = 7; const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < n; i++) {
+    const t = azar();
+    pos.set([azar() * lx - lx / 2, 0, azar() * ly - ly / 2], i * 3);
+    col.set([0.45 + t * 0.41, 0.38 + t * 0.40, 0.28 + t * 0.32], i * 3);
+  }
+  const ga = new THREE.BufferGeometry();
+  ga.setAttribute("position", new THREE.BufferAttribute(pos, 3)); ga.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  bloques.arena = new THREE.Points(ga, new THREE.PointsMaterial({ size: 2, vertexColors: true, sizeAttenuation: false }));
+  scene.add(bloques.arena);
+  // Bloques de agua: caliente, apta y sin oxígeno
+  const bloque = (color, opacidad) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(lx, 1, ly),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, depthWrite: false }));
+    scene.add(m); return m;
+  };
+  bloques.caliente = bloque(0xff8c1a, 0.11);
+  bloques.apta = bloque(0x4dccff, 0.07);
+  bloques.sin_oxigeno = bloque(0xe62626, 0.22);
+  const borde = (color) => {
+    const g = new THREE.BufferGeometry().setFromPoints([[-lx/2, 0, -ly/2], [lx/2, 0, -ly/2], [lx/2, 0, ly/2], [-lx/2, 0, ly/2]].map((p) => new THREE.Vector3(...p)));
+    const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.8 })); scene.add(l); return l;
+  };
+  bordes.caliente = borde(0xff8c1a); bordes.sin_oxigeno = borde(0xe62626);
+  // Isla como medio disco y regla de profundidades de buceo
+  const [ix, iy, radio] = K.isla;
+  const forma = new THREE.Shape();
+  forma.moveTo(0, -radio); forma.absarc(0, 0, radio, -Math.PI / 2, Math.PI / 2, false); forma.lineTo(0, -radio);
+  const isla = new THREE.Mesh(new THREE.ShapeGeometry(forma, 24), new THREE.MeshBasicMaterial({ color: 0x8c806b, side: THREE.DoubleSide }));
+  isla.rotation.x = -Math.PI / 2; isla.position.set(...gl(ix, iy, 0.6)); scene.add(isla);
+  regla = new THREE.Group(); scene.add(regla);
+  // Anchovetas: una flecha corta por agente (cola oscura, punta clara)
+  const maxPeces = 2000;
+  const gp = new THREE.BufferGeometry();
+  gp.setAttribute("position", new THREE.BufferAttribute(new Float32Array(maxPeces * 6), 3));
+  gp.setAttribute("color", new THREE.BufferAttribute(new Float32Array(maxPeces * 6), 3));
+  peces = new THREE.LineSegments(gp, new THREE.LineBasicMaterial({ vertexColors: true }));
+  scene.add(peces);
+  // Aves: guanay esfera y piquero octaedro, de 1 m de diámetro dibujado 8 veces más grande
+  const material = new THREE.MeshLambertMaterial({ flatShading: true });
+  aves.guanay = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 10, 8), material, 200);
+  aves.piquero = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.5), material, 200);
+  for (const m of Object.values(aves)) { m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(m); }
+  // Cámara inicial como en el visor de escritorio (giro 35°, inclinación 18°, 900 m)
+  const giro = THREE.MathUtils.degToRad(35), incl = THREE.MathUtils.degToRad(18), d = 900;
+  camera.position.set(d * Math.cos(incl) * Math.sin(giro), d * Math.sin(incl), d * Math.cos(incl) * Math.cos(giro));
+  controls.target.set(0, -10, 0); controls.update();
+}
+
+function actualizarCaja(fondo) {
+  const lx = K.largo_x, ly = K.ancho_y, esquinas = [[0, 0], [lx, 0], [lx, ly], [0, ly]], p = [];
+  for (const z of [-fondo, K.altura_aire])
+    for (let i = 0; i < 4; i++) p.push(...gl(...esquinas[i], z), ...gl(...esquinas[(i + 1) % 4], z));
+  for (const [x, y] of esquinas) p.push(...gl(x, y, -fondo), ...gl(x, y, K.altura_aire));
+  scene.getObjectByName("caja").geometry.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+}
+
+function actualizarRegla(fondo) {
+  regla.clear();
+  const [ix, iy, radio] = K.isla, xr = ix + 2, yr = iy - radio - 10;
+  const linea = (a, b, color) => regla.add(new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]),
+    new THREE.LineBasicMaterial({ color })));
+  linea(gl(xr, yr, 0), gl(xr, yr, -fondo), 0xe6e6e6);
+  linea(gl(xr - 15, yr, -K.buceo.piquero), gl(xr + 15, yr, -K.buceo.piquero), 0x66e6ff);
+  linea(gl(xr - 15, yr, -K.buceo.guanay), gl(xr + 15, yr, -K.buceo.guanay), 0x3380ff);
+}
+
+function ponerBloque(m, arriba, abajo) {
+  // arriba y abajo son alturas del modelo (z negativo bajo la superficie)
+  const alto = arriba - abajo;
+  m.visible = alto > 0.01;
+  if (!m.visible) return;
+  m.scale.y = alto; m.position.y = (arriba + abajo) / 2;
+}
+
+function colorCielo(hora) {
+  const dia = [0.10, 0.17, 0.28], noche = [0.01, 0.015, 0.04];
+  const amanecer = K.amanecer, atardecer = amanecer + K.horas_de_luz;
+  let luz = 0;
+  if (hora >= amanecer + 0.5 && hora < atardecer - 0.5) luz = 1;
+  else if (hora >= atardecer - 0.5 && hora < atardecer + 0.5) luz = atardecer + 0.5 - hora;
+  else if (hora >= amanecer - 0.5 && hora < amanecer + 0.5) luz = hora - amanecer + 0.5;
+  return dia.map((d, i) => noche[i] + luz * (d - noche[i]));
+}
+
+// ------------------------------------------------------------------
+// Dibujo de cada cuadro con el estado que entrega Python
+// ------------------------------------------------------------------
+const matriz = new THREE.Matrix4(), cuaternion = new THREE.Quaternion(), euler = new THREE.Euler(0, 0, 0, "YXZ"),
+  escala = new THREE.Vector3(ESCALA_AVE, ESCALA_AVE, ESCALA_AVE), posicion = new THREE.Vector3(), color = new THREE.Color();
+
+function dibujarPeces(datos) {
+  const n = datos.length / 7, pos = peces.geometry.attributes.position.array, col = peces.geometry.attributes.color.array;
+  for (let i = 0; i < n; i++) {
+    const k = i * 7, x = datos[k], y = datos[k + 1], z = datos[k + 2];
+    const c = COLOR_PEZ[datos[k + 6]] || COLOR_PEZ[0];
+    pos.set(gl(x - datos[k + 3] * LARGO_FLECHA, y - datos[k + 4] * LARGO_FLECHA, z - datos[k + 5] * LARGO_FLECHA), i * 6);
+    pos.set(gl(x, y, z), i * 6 + 3);
+    col.set([c[0] * 0.35, c[1] * 0.35, c[2] * 0.35, c[0], c[1], c[2]], i * 6);
+  }
+  peces.geometry.setDrawRange(0, n * 2);
+  peces.geometry.attributes.position.needsUpdate = true; peces.geometry.attributes.color.needsUpdate = true;
+  return n;
+}
+
+function dibujarAves(datos) {
+  const n = datos.length / 7, cuenta = { guanay: 0, piquero: 0 }, porEstado = [0, 0, 0, 0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const k = i * 7, estado = datos[k + 4];
+    porEstado[estado]++;
+    if (estado === 5) continue;
+    const especie = datos[k + 5] ? "piquero" : "guanay", m = aves[especie], j = cuenta[especie]++;
+    // Rumbo en el plano y cabeceo al zambullirse (nariz abajo al bajar, arriba al subir)
+    const cabeceo = estado === 2 ? (datos[k + 6] ? 1.2 : -1.2) : 0;
+    euler.set(cabeceo, datos[k + 3], 0);
+    cuaternion.setFromEuler(euler);
+    posicion.set(...gl(datos[k], datos[k + 1], datos[k + 2]));
+    matriz.compose(posicion, cuaternion, escala);
+    m.setMatrixAt(j, matriz);
+    m.setColorAt(j, color.setRGB(...COLOR_AVE[estado]));
+  }
+  for (const [especie, m] of Object.entries(aves)) {
+    m.count = cuenta[especie]; m.instanceMatrix.needsUpdate = true;
+    if (m.instanceColor) m.instanceColor.needsUpdate = true;
+  }
+  return porEstado;
+}
+
+function dibujarAmbiente(e) {
+  const fondo = e.fondo;
+  if (fondo !== dibujarAmbiente.fondo) {
+    dibujarAmbiente.fondo = fondo; actualizarCaja(fondo); actualizarRegla(fondo);
+    bloques.fondo.position.y = -fondo; bloques.arena.position.y = -fondo + 0.15;
+  }
+  ponerBloque(bloques.sin_oxigeno, e.sin_oxigeno ? -e.oxiclina : 0, e.sin_oxigeno ? -fondo : 0);
+  bordes.sin_oxigeno.visible = e.sin_oxigeno; bordes.sin_oxigeno.position.y = -e.oxiclina;
+  let techoApto = 0;
+  if (e.isoterma != null) {
+    const abajo = -Math.min(e.isoterma, fondo);
+    ponerBloque(bloques.caliente, 0, abajo);
+    // De noche la anchoveta no evita el calor: solo se marca el borde
+    bloques.caliente.material.opacity = e.de_dia ? 0.11 : 0.0;
+    bordes.caliente.visible = true; bordes.caliente.position.y = abajo;
+    if (e.de_dia) techoApto = -Math.min(e.isoterma, e.piso);
+  } else { bloques.caliente.visible = false; bordes.caliente.visible = false; }
+  ponerBloque(bloques.apta, techoApto, -e.piso);
+  scene.background = new THREE.Color(...colorCielo(e.hora));
+}
+
+// ------------------------------------------------------------------
+// Paneles
+// ------------------------------------------------------------------
+function leyenda(id, nombres, colores, cuentas, total) {
+  $(id).innerHTML = nombres.map((nombre, i) =>
+    `<div class="muestra" style="background:${css(colores[i])};${i === 5 && id === "ley-aves" ? "border:1px solid #666" : ""}"></div>` +
+    `<span>${nombre}</span><b>${cuentas ? Math.round((100 * cuentas[i]) / Math.max(total, 1)) + " %" : ""}</b>`).join("");
+}
+
+function hora(h) { h = ((h % 24) + 24) % 24; return `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`; }
+
+function grafica(canvas, minutos, series, minimo, maximo, invertir, referencias, marcas) {
+  const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+  if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  const c = canvas.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
+  const m = { i: 30, d: 6, a: 6, b: 16 }, x0 = minutos[0] || 0, x1 = Math.max(minutos[minutos.length - 1] || 1, x0 + 0.5);
+  const X = (x) => m.i + ((x - x0) / (x1 - x0)) * (w - m.i - m.d);
+  const Y = (y) => { let t = (y - minimo) / (maximo - minimo); if (invertir) t = 1 - t; return h - m.b - t * (h - m.a - m.b); };
+  c.font = "10px system-ui"; c.fillStyle = "#94a0b4"; c.strokeStyle = "#24304a"; c.lineWidth = 1;
+  for (const v of [minimo, (minimo + maximo) / 2, maximo]) {
+    c.beginPath(); c.moveTo(m.i, Y(v)); c.lineTo(w - m.d, Y(v)); c.stroke(); c.fillText(v.toFixed(v < 10 ? 1 : 0), 2, Y(v) + 3);
+  }
+  c.fillText(x0.toFixed(0), m.i, h - 4); c.fillText(x1.toFixed(0) + " min", w - m.d - 40, h - 4);
+  for (const [minuto] of marcas) {
+    if (minuto < x0) continue;
+    c.strokeStyle = "rgba(200,160,255,.6)"; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(X(minuto), m.a); c.lineTo(X(minuto), h - m.b); c.stroke(); c.setLineDash([]);
+  }
+  for (const [valor, col] of referencias) {
+    if (valor < minimo || valor > maximo) continue;
+    c.strokeStyle = col; c.setLineDash([2, 4]); c.beginPath(); c.moveTo(m.i, Y(valor)); c.lineTo(w - m.d, Y(valor)); c.stroke(); c.setLineDash([]);
+  }
+  for (const [valores, col] of series) {
+    c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); let empezado = false;
+    for (let i = 0; i < valores.length; i++) {
+      const v = valores[i]; if (v === null || Number.isNaN(v)) { empezado = false; continue; }
+      if (!empezado) { c.moveTo(X(minutos[i]), Y(v)); empezado = true; } else c.lineTo(X(minutos[i]), Y(v));
+    }
+    c.stroke();
+  }
+}
+
+// ------------------------------------------------------------------
+// Bucle principal
+// ------------------------------------------------------------------
+let py, modelo, pausa = false, pasosPorCuadro = 1, ultimoPanel = 0, msPorPaso = 0;
+
+// Lee un valor de Python como objeto de JavaScript y libera el objeto de Python
+function leer(proxy) {
+  const valor = proxy.toJs({ dict_converter: Object.fromEntries });
+  proxy.destroy();
+  return valor;
+}
+let F;   // métodos del puente, leídos una sola vez
+
+function cuadro(ahora) {
+  requestAnimationFrame(cuadro);
+  if (!pausa) {
+    const t = performance.now();
+    F.avanzar(pasosPorCuadro);
+    msPorPaso = 0.9 * msPorPaso + 0.1 * ((performance.now() - t) / pasosPorCuadro);
+  }
+  const datosPeces = leer(F.peces()), datosAves = leer(F.aves());
+  dibujarPeces(datosPeces);
+  const avesPorEstado = dibujarAves(datosAves);
+  const e = leer(F.estado());
+  dibujarAmbiente(e);
+  controls.update();
+  renderer.render(scene, camera);
+  if (ahora - ultimoPanel > 250) { ultimoPanel = ahora; paneles(e, datosPeces, avesPorEstado); }
+}
+
+function paneles(e, datosPeces, avesPorEstado) {
+  $("reloj").textContent = hora(e.hora) + (e.de_dia ? " ☀" : " ☾");
+  $("simulado").textContent = `${(e.tiempo / 60).toFixed(1)} min`;
+  const nombre = e.escenario ? NOMBRE_ESCENARIO[e.escenario] : `El Niño, intensidad ${e.intensidad.toFixed(3)}`;
+  $("escenario").textContent = Math.abs(e.objetivo - e.intensidad) > 1e-9 ? `${nombre} → ${e.objetivo.toFixed(3)}` : nombre;
+  $("isoterma").textContent = e.isoterma == null ? "no hay" : `${e.isoterma.toFixed(1)} m`;
+  $("oxiclina").textContent = e.sin_oxigeno ? `${e.oxiclina.toFixed(0)} m` : `${e.oxiclina.toFixed(0)} m (bajo el fondo de ${e.fondo.toFixed(0)} m)`;
+  const porEstado = [0, 0, 0, 0, 0]; const n = datosPeces.length / 7;
+  for (let i = 0; i < n; i++) porEstado[datosPeces[i * 7 + 6]]++;
+  leyenda("ley-peces", NOMBRE_PEZ, COLOR_PEZ, porEstado, n);
+  leyenda("ley-aves", NOMBRE_AVE, COLOR_AVE, avesPorEstado, 60);
+  $("prof").textContent = Number.isNaN(e.profundidad) ? "—" : `${e.profundidad.toFixed(1)} m`;
+  $("peces").textContent = `${e.peces.toLocaleString("es-PE")}` + (e.peces_afuera ? ` (${e.peces_afuera.toLocaleString("es-PE")} se fueron)` : "");
+  $("cap-g").textContent = e.capturas.guanay.toFixed(2); $("cap-p").textContent = e.capturas.piquero.toFixed(2);
+  $("int-valor").textContent = e.objetivo.toFixed(3);
+  if (document.activeElement !== $("intensidad")) $("intensidad").value = e.objetivo;
+  document.querySelectorAll("[data-int]").forEach((b) => b.classList.toggle("activo", Math.abs(+b.dataset.int - e.objetivo) < 1e-9));
+  $("b-ventana").classList.toggle("activo", Math.abs(e.objetivo - K.ventana) < 1e-9);
+  document.querySelectorAll("[data-hora]").forEach((b) => b.classList.toggle("activo", Math.abs(+b.dataset.hora - e.hora_inicio) < 1e-9));
+  for (const r of ["realce", "contagio", "aprendizaje"]) $("r-" + r).classList.toggle("activo", e[r]);
+  $("b-pausa").textContent = pausa ? "Seguir" : "Pausa";
+  $("rendimiento").textContent = `Modelo: ${msPorPaso.toFixed(0)} ms por paso de 0.1 s.`;
+  // Series de las gráficas (los últimos 30 minutos simulados)
+  const s = leer(modelo.series), marcas = leer(modelo.marcas);
+  let desde = 0; const ultimo = s.minuto[s.minuto.length - 1];
+  while (desde < s.minuto.length - 1 && s.minuto[desde] < ultimo - 30) desde++;
+  const corte = (v) => v.slice(desde), min = corte(s.minuto);
+  const capMax = Math.max(5, ...corte(s.guanay).filter(Number.isFinite), ...corte(s.piquero).filter(Number.isFinite)) * 1.1;
+  grafica($("g-prof"), min, [[corte(s.profundidad), "#b4dcff"]], 0, e.fondo + 5, true,
+    [[K.buceo.piquero, "#64e6ff"], [K.buceo.guanay, "#4682ff"], [e.fondo, "#c8af82"]], marcas);
+  grafica($("g-cap"), min, [[corte(s.guanay), "#4682ff"], [corte(s.piquero), "#64e6ff"]], 0, capMax, false, [], marcas);
+  const eneMax = Math.max(1.2, ...corte(s.energia)) * 1.1;
+  grafica($("g-ene"), min, [[corte(s.energia), "#ffd25a"]], 0, eneMax, false, [[1, "#94a0b4"]], marcas);
+}
+
+function conectar() {
+  $("b-pausa").onclick = () => { pausa = !pausa; };
+  $("b-reiniciar").onclick = () => modelo.crear();
+  $("velocidades").innerHTML = [1, 2, 4, 8].map((v) => `<button data-vel="${v}">x${v}</button>`).join("");
+  const marcarVelocidad = () => document.querySelectorAll("[data-vel]").forEach((b) => b.classList.toggle("activo", +b.dataset.vel === pasosPorCuadro));
+  document.querySelectorAll("[data-vel]").forEach((b) => (b.onclick = () => { pasosPorCuadro = +b.dataset.vel; marcarVelocidad(); }));
+  marcarVelocidad();
+  document.querySelectorAll("[data-hora]").forEach((b) => (b.onclick = () => modelo.elegir_hora(+b.dataset.hora)));
+  document.querySelectorAll("[data-salto]").forEach((b) => (b.onclick = () => modelo.saltar_horas(+b.dataset.salto)));
+  document.querySelectorAll("[data-int]").forEach((b) => (b.onclick = () => modelo.elegir_intensidad(+b.dataset.int)));
+  $("intensidad").onchange = (ev) => modelo.elegir_intensidad(+ev.target.value);
+  $("b-ventana").onclick = () => modelo.ventana_guanay();
+  $("b-migracion").onclick = () => { modelo.migracion(); pausa = false; };
+  for (const r of ["realce", "contagio", "aprendizaje"]) $("r-" + r).onclick = () => modelo.alternar(r);
+}
+
+try {
+  py = await cargarPython();
+  modelo = py.globals.get("modelo");
+  F = { avanzar: modelo.avanzar, peces: modelo.peces, aves: modelo.aves, estado: modelo.estado };
+  K = leer(modelo.constantes());
+  construirEscena();
+  conectar();
+  tamanoEscena();
+  avance("Listo", 1);
+  $("carga").style.display = "none";
+  requestAnimationFrame(cuadro);
+} catch (error) {
+  console.error(error);
+  avance("No se pudo cargar la simulación: " + error.message, 1);
+}
+</script>
+</body>
+</html>
