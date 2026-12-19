@@ -48,7 +48,8 @@
     font-size: 11px; background: rgba(11,17,32,.7); padding: 4px 10px; border-radius: 4px; pointer-events: none; }
   @media (max-width: 900px) {
     .panel { position: static; width: 100% !important; border-width: 0 0 1px 0; }
-    body { overflow: auto; display: flex; flex-direction: column; }
+    html, body { height: auto; } body { overflow: auto; display: flex; flex-direction: column; }
+    .panel, #escena { flex-shrink: 0; }
     #escena { position: relative; height: 60vh; order: 0; } #derecha { order: 1; } #izquierda { order: 2; }
     #ayuda { display: none; }
   }
